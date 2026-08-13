@@ -365,6 +365,8 @@ validate_inside_out_tasks() {
 
   [[ -f "$task_file" ]] || { fail "inside-out task file does not exist: $task_file"; return; }
   [[ -f "$routing_file" ]] || { fail "workflow routing file does not exist: $routing_file"; return; }
+  rg -q 'WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW' "$routing_file" \
+    || fail "$routing_file does not route the mandatory final context-snapshot gate"
 
   while IFS= read -r layer; do
     [[ -n "$layer" ]] && layers+=("$layer")
@@ -463,14 +465,14 @@ if [[ "$risk_level" == "L2" || "$risk_level" == "L3" ]]; then
   [[ "$has_acceptance" -eq 1 ]] || fail "L2/L3 change has no acceptance.feature"
   [[ "$has_traceability" -eq 1 ]] || fail "L2/L3 change has no traceability.yaml"
   [[ "$has_tasks" -eq 1 ]] || fail "L2/L3 change has no inside-out tasks.md"
-  [[ "$has_workflow_routing" -eq 1 ]] || fail "L2/L3 change has no workflow-routing.md for scoped Gate 3 and layer gates"
+  [[ "$has_workflow_routing" -eq 1 ]] || fail "L2/L3 change has no workflow-routing.md for scoped Gate 3, layer gates, and the final context-snapshot gate"
   [[ "$has_report" -eq 1 || "$has_verification" -eq 1 ]] || fail "L2/L3 change has no red-green-refactor.md or verification.md evidence"
 fi
 
 if [[ "$risk_level" == "L1" && "$has_production" -eq 1 ]]; then
   [[ "$has_spec" -eq 1 ]] || fail "L1 production change has no owning spec or refactor artifact under specs/features"
   [[ "$has_tasks" -eq 1 ]] || fail "L1 production change has no inside-out tasks.md"
-  [[ "$has_workflow_routing" -eq 1 ]] || fail "L1 production change has no workflow-routing.md for scoped Gate 3 and layer gates"
+  [[ "$has_workflow_routing" -eq 1 ]] || fail "L1 production change has no workflow-routing.md for scoped Gate 3, layer gates, and the final context-snapshot gate"
   [[ "$has_report" -eq 1 || "$has_verification" -eq 1 ]] || fail "L1 production change has no red-green-refactor.md or manual verification evidence"
 fi
 

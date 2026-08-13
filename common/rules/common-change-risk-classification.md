@@ -30,7 +30,7 @@ Examples: isolated presentation changes, copy, styling, a local component refact
 Required for a production or executable behavior change:
 
 - owning spec or documented refactor intent;
-- focused component/unit test or explicit manual QA evidence;
+- focused executable unit/component/integration/contract test selected through `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; manual QA may supplement it but cannot replace it;
 - typecheck/lint/build and relevant accessibility checks;
 - Red → Green → Refactor report when production behavior changes.
 
@@ -83,7 +83,7 @@ Required:
 
 ## Exceptions And Escalation
 
-- Documentation, generated code, migrations, or emergency fixes must record the exception and the compensating verification in `verification.md`.
+- Documentation-only work has no production-test requirement. Generated code, migrations, or emergency fixes still require the closest correctly classified executable RED before production behavior changes, plus any exception and compensating verification in `verification.md`.
 - A missing test harness is not permission to skip evidence; use the closest deterministic boundary and document the gap.
 - A change that crosses levels uses the higher level's gates.
 - Never lower a level to avoid a failing gate.

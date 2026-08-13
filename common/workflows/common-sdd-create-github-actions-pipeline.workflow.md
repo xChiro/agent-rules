@@ -6,7 +6,7 @@ description: "Create SDD-aligned GitHub Actions pipelines with only unit and int
 
 # Common Create GitHub Actions Pipeline Workflow
 
-Use this workflow to create or change CI/CD. Pipeline behavior is versioned behavior: show the read-only SDD plan and obtain Gate 1 before spec writes, create/evolve abstract BDD acceptance expectations, map affected layers, and obtain Gate 2 before RED. Apply `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: prove Domain and Application first when affected, or record their gates as evidence-backed `not_affected`; then create the focused pipeline/public-boundary RED and obtain Gate 3-BOUNDARY before workflow production changes. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` through `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`, and record every scoped Gate 3 and layer gate in `verification.md`.
+Use this workflow to create or change CI/CD. Pipeline behavior is versioned behavior: show the read-only SDD plan and obtain Gate 1 before spec writes, create/evolve abstract BDD acceptance expectations, map affected layers, and obtain Gate 2 before RED. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: prove Domain and Application first when affected, or record their gates as evidence-backed `not_affected`; then create a `test_type: contract`, `test_layer: composition` executable pipeline/policy RED with its expected failure and mapped workflow files, and obtain Gate 3-BOUNDARY before workflow production changes. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` through `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`, and record every scoped Gate 3 and layer gate in `verification.md`.
 
 ## Canonical Backend Test Jobs
 
@@ -123,6 +123,8 @@ For SAM/Lambda:
 ## Verification
 
 Before final validation of the pipeline change, invoke `common-sdd-update-documentation.workflow.md` through `RULE-COMMON_SDD_DOCUMENTATION_GATE` to reconcile CI documentation, developer commands, operations/runbooks, the active SDD, and `workflow-routing.md`. If no documentation surface is affected, record the workflow's inspected-surface `no_documentation_change_reason` in `spec.md`, `verification.md`, and `change-summary.md`.
+
+Route the last convergence task to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` inside `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; capture reusable CI commands/constraints and the final spec path, or evidence-backed `context_scope: none`.
 
 - Validate YAML and action expressions with the repository's existing checker.
 - Confirm PRs cannot deploy or assume cloud roles.

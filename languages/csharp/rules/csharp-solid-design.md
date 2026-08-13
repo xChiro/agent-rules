@@ -94,9 +94,12 @@ Every implementation of a port must honor the same contract.
 Clients should not depend on members they do not use.
 
 - Prefer small ports such as `ICreateBrandCommand`, `IGetBrandById`, `IBrandExistsChecker`.
-- Keep commands, queries, and checkers separate when use cases consume them separately.
+- Classify every port as a command or query; checkers/validators/providers are query-shaped when they do not mutate state.
+- Give every interface exactly one executable operation for one behavior. Put filters, pagination, optional criteria, or other variations of that behavior in a typed request/options record.
+- Keep commands and queries separate and compose multiple interfaces when a use case needs multiple behaviors.
 - Define port interfaces in Application, near the use case or application module that consumes them.
-- Avoid "god" services like `IBrandRepository` when use cases need only one operation.
+- Reject "god" services, entity-wide repositories, and renamed repositories such as `IBrandDataAccess` that group CRUD or multiple queries.
+- Require one Infrastructure adapter class/file per focused port behavior. Shared provider clients/mappers remain private; one class must not implement several unrelated ports.
 - Do not introduce an interface just to fake a private helper in tests.
 
 ## Dependency Inversion Principle

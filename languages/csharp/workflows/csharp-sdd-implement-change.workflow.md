@@ -6,7 +6,7 @@ description: "Implement any small C# backend change through the common SDD/ATDD 
 
 # C# SDD Implement Change Workflow
 
-This is the only C# backend implementation workflow. It is a global workflow. Do not search for it under the current project's `.windsurf/workflows/`; invoke it as `/csharp-sdd-implement-change`. Its common parent workflows are sibling global workflows: `common-sdd-spec.workflow.md` and `common-sdd-change-lifecycle.workflow.md`.
+This is the only C# backend implementation workflow. It is a global workflow. Do not search for it under the current project's `.windsurf/workflows/`; invoke it as `/csharp-sdd-implement-change`. Its common parent workflows are sibling global workflows: `common-sdd-spec.workflow.md` and `common-sdd-change-lifecycle.workflow.md`. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT` to every production behavior partition.
 
 ## Select The Work Type
 
@@ -33,7 +33,7 @@ Do not switch workflows when a vertical slice crosses work types. Split it into 
 
 ## Required Test Order
 
-1. Show the read-only SDD plan, including exact sequential/parallel tasks and agent slots, and obtain Gate 1 before spec writes.
+1. Show the read-only SDD plan, including exact sequential/parallel tasks and agent slots, and obtain Gate 1 before spec writes. For each behavior partition record `test_type`, `test_layer`, optional `integration_scope`, `TEST-*`, test path, standalone command, expected RED reason, and mapped C# production files.
 2. Create/evolve User Stories, abstract BDD scenarios, layer scope, inside-out tasks, execution waves, tracks, and traceability.
 3. Show the written artifacts and obtain Gate 2 before creating, modifying, or running tests.
 4. Write Domain RED, obtain Gate 3-DOMAIN, then complete Domain GREEN/refactor and pass `LAYER-GATE-DOMAIN` when affected.
@@ -44,6 +44,10 @@ Do not switch workflows when a vertical slice crosses work types. Split it into 
 9. Make HTTP or message-boundary evidence green through real local resources, and make Infrastructure-scope evidence green through the use case and real adapter implementation.
 10. Refactor with tests green and converge the spec and layer gates.
 11. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` by invoking `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` before final validation; record affected surfaces or the workflow's explicit no-change result.
+
+Every production task declares `unlocked_by_test_id` and the approved scoped Gate 3. During GREEN, change only the C# files mapped to the current RED and write only enough code for that test. If another type, interface, DTO, port, controller, adapter, configuration, or wiring responsibility is needed but not mapped, stop and create its owning RED before editing it. Manual verification, build, format, lint/analyzers, coverage, or a test added later never unlocks production code.
+
+For every Application port touched or created, record whether it is one command or one query, its single executable operation, and any typed request/options record carrying same-behavior variations. Reject generic/entity-wide/multi-query repositories and renamed equivalents. Map each port to one Infrastructure adapter class/file that implements only that behavior; shared provider clients and mappers remain private.
 
 Domain and Application code must use provider-neutral names for files, namespaces, ports, types, DTOs, events, and errors. Names such as `DynamoDB`, `Cosmos`, and `Kafka` belong only to Infrastructure adapters, mapping, and composition; name inner elements after the business capability they serve.
 

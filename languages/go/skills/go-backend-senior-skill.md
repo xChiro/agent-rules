@@ -40,6 +40,8 @@ Use the existing backend style in the current repository.
 
 - Use concrete types inside a package unless an interface protects a real boundary or enables real substitution.
 - Define interfaces near consumers; keep them small and named by behavior.
+- Make every Application port exactly one command/query behavior with one `Execute` method; encode same-behavior filters, pagination, and optional criteria in a typed request.
+- Implement each focused port with one Infrastructure adapter type. Shared provider clients/mappers stay private; reject adapters that implement multiple unrelated ports or recreate a broad repository.
 - Pass `context.Context` only through request-scoped I/O/application paths, never through pure domain objects.
 - Use `errors.Is/As` for decisions and avoid comparing error strings.
 - Prefer composition over embedding for reuse.

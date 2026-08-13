@@ -8,7 +8,7 @@ description: "Implement a static or lightweight web frontend change without Reac
 
 ## SDD Baseline
 
-This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, create the smallest BDD-linked UI RED or record the approved automation gap, apply the common test rules, obtain Gate 3 before production behavior, and refactor only while evidence stays green. Do not duplicate or reorder the parent lifecycle here.
+This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, create the smallest correctly classified BDD-linked UI RED, apply the common test rules, obtain Gate 3 before production behavior, and refactor only while evidence stays green. An automation gap pauses production behavior work; it is not an exception. Do not duplicate or reorder the parent lifecycle here.
 
 
 Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in projects that are not React apps.
@@ -22,19 +22,30 @@ Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in p
 - Identify whether the change affects layout, navigation, forms, assets, API calls, or deployment.
 - Inspect the existing HTML/CSS/script organization before editing.
 - Preserve the current visual language unless the task asks for a redesign.
+- Classify each behavior partition before implementation: `unit` for pure script logic, `component` for DOM interaction/accessibility/layout state in the available frontend harness, or `integration` for a real browser/network boundary. Record its `TEST-*`, path, standalone command, expected RED reason, and mapped production files.
 
-## 2. Implement Narrowly
+## 2. RED
+
+- Write and run the smallest executable test at the selected level.
+- Confirm the test fails for the intended missing behavior while the mapped HTML, CSS, JavaScript, or TypeScript production files remain unchanged.
+- Obtain the applicable Gate 3 before editing those production files.
+- Treat browser/manual/visual QA as supplemental only. Build, lint, screenshots without executable assertions, or an automation-gap note do not unlock production code.
+- When no suitable harness exists, add only the minimum behavior-free test harness first, record those harness files, and then produce RED.
+
+## 3. GREEN And Refactor
 
 - Change the smallest set of files that owns the behavior.
 - Keep semantic HTML and accessible labels.
 - Keep CSS responsive with explicit constraints.
 - Keep scripts small and event-driven.
 - Do not add backend-style layers, ports, or use cases to static frontend work.
-- Keep the SDD/ATDD loop for behavior changes: BDD acceptance first, ATDD-style test code or documented manual QA, then production edits.
+- Edit only production files mapped to the approved RED. A newly discovered responsibility starts a new test-first cycle before its production edit.
+- Make the focused test GREEN, then refactor in small steps while it remains green.
 
-## 3. Validate
+## 4. Validate
 
 - Check mobile and desktop layout when visual behavior changed.
 - Run the project build or static check if one exists.
 - Verify links, forms, assets, and API calls touched by the change.
 - Make sure no secrets or environment-only values were committed into frontend code.
+- Confirm every changed production file maps to its preceding RED, test type, scoped Gate 3 decision, and GREEN command.

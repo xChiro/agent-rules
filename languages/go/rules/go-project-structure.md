@@ -51,7 +51,7 @@ Immediate business understanding, navigation by concept, clear boundaries, stake
 
 **Domain**: `{entity}.go`, `value_objects/{type}.go`, `errors.go`
 **Application**: `{agent_noun}.go`, `requests.go`, `ports/{commands|queries|validation}/`
-**Rule**: One interface per file, <150 physical lines per file
+**Rule**: One command/query interface per file with exactly one `Execute` operation, <150 physical lines per file
 
 ## CQRS Ports
 
@@ -112,6 +112,7 @@ ports/
 
 ### One Type Per File
 - **One interface per file**: Each CQRS port in its own file
+- **One adapter per port behavior**: Each Infrastructure implementation owns one command/query port; provider clients/mappers may be shared privately
 - **One double per file**: Each hand-written fake or spy in its own file
 - **File naming**: `snake_case.go` matching the interface name
 - **Closely coupled private types**: May stay beside the one primary type when splitting would reduce clarity

@@ -6,7 +6,7 @@ description: "Implement any small Go backend change through the common SDD/ATDD 
 
 # Go SDD Implement Change Workflow
 
-This is the only Go backend implementation workflow. It is a global workflow. Do not search for it under the current project's `.windsurf/workflows/`; invoke it as `/go-sdd-implement-change`. Its common parent workflows are sibling global workflows: `common-sdd-spec.workflow.md` and `common-sdd-change-lifecycle.workflow.md`.
+This is the only Go backend implementation workflow. It is a global workflow. Do not search for it under the current project's `.windsurf/workflows/`; invoke it as `/go-sdd-implement-change`. Its common parent workflows are sibling global workflows: `common-sdd-spec.workflow.md` and `common-sdd-change-lifecycle.workflow.md`. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT` to every production behavior partition.
 
 ## Select The Work Type
 
@@ -35,7 +35,7 @@ Do not switch workflows when a vertical slice crosses work types. Split it into 
 
 For each behavior slice:
 
-1. Show the read-only SDD plan, including exact sequential/parallel tasks and agent slots, and obtain Gate 1 before spec writes.
+1. Show the read-only SDD plan, including exact sequential/parallel tasks and agent slots, and obtain Gate 1 before spec writes. For each behavior partition record `test_type`, `test_layer`, optional `integration_scope`, `TEST-*`, test path, standalone command, expected RED reason, and mapped Go production files.
 2. Create or evolve User Stories, abstract BDD scenarios, layer scope, inside-out tasks, execution waves, tracks, and traceability.
 3. Show the written artifacts and obtain Gate 2 before creating, modifying, or running tests.
 4. When domain is affected, write Domain RED using real domain values; obtain Gate 3-DOMAIN, implement/refactor Domain GREEN, and pass `LAYER-GATE-DOMAIN`.
@@ -46,6 +46,10 @@ For each behavior slice:
 9. Make HTTP or message-boundary evidence green through the real composition root and local resources, and make infrastructure-scope evidence green through the use case and real adapter implementation.
 10. Refactor each layer with tests green and converge all spec artifacts and layer-gate evidence.
 11. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` by invoking `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` before final validation; record affected surfaces or the workflow's explicit no-change result.
+
+Every production task declares `unlocked_by_test_id` and the approved scoped Gate 3. During GREEN, change only the Go files mapped to the current RED and write only enough code for that test. If another type, interface, DTO, port, handler, adapter, configuration, or wiring responsibility is needed but not mapped, stop and create its owning RED before editing it. Manual verification, build, vet, lint, coverage, or a test added later never unlocks production code.
+
+For every Application port touched or created, record whether it is one command or one query, its single `Execute` operation, and any typed request carrying same-behavior variations. Reject generic/entity-wide/multi-query repositories. Map each port to one Infrastructure adapter type/file that implements only that behavior; shared provider clients and mappers remain private.
 
 Domain and Application code must use provider-neutral names for files, packages, ports, types, DTOs, events, and errors. Names such as `DynamoDB`, `Cosmos`, and `Kafka` belong only to Infrastructure adapters, mapping, and composition; name inner elements after the business capability they serve.
 

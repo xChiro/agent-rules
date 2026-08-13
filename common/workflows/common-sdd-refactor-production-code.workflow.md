@@ -6,7 +6,7 @@ description: "Refactor backend production code while preserving behavior, Clean 
 
 # Common SDD Refactor Production Code Workflow
 
-Use this tool for behavior-preserving refactors of production code in Domain, Application, Infrastructure, Interface, or Composition. Load `common-sdd-refactor-lifecycle.workflow.md` as the governing parent and use the language-specific refactor adapter when one exists.
+Use this tool for behavior-preserving refactors of production code in Domain, Application, Infrastructure, Interface, or Composition. Load `common-sdd-refactor-lifecycle.workflow.md` as the governing parent, apply the characterization/Green-protection exception in `RULE-COMMON_TEST_FIRST_DEVELOPMENT`, and use the language-specific refactor adapter when one exists.
 
 This workflow may improve structure, ownership, duplication, complexity, naming, or boundaries. It must not change acceptance behavior, public contracts, authorization, security, data semantics, event meaning, or CQRS responsibilities. If any of those must change, stop and route through `common-sdd-spec.workflow.md`.
 
@@ -17,12 +17,12 @@ This workflow may improve structure, ownership, duplication, complexity, naming,
 - Keep every actor-visible backend behavior behind its named Application use case. Do not move business policy into controllers, handlers, adapters, repositories, DTOs, or composition.
 - Keep Domain/Application names abstract and provider-neutral. Refactors must not create or retain names such as `DynamoDB`, `Cosmos`, `Kafka`, `SQS`, `SNS`, or `AWS` in inner-layer files, packages, ports, types, DTOs, events, methods, or errors; provider-specific names belong in outer adapters and composition only.
 - Review all five SOLID principles before and after every structural wave: SRP, OCP, LSP, ISP, and DIP. Record actor, variation boundary, substitutability contract, interface consumer, and dependency direction.
-- Preserve CQRS command/query separation, one behavior per focused port, error identity, cancellation, resource ownership, and public contracts.
+- Preserve CQRS command/query separation, one executable operation and one behavior per focused port, error identity, cancellation, resource ownership, and public contracts. Split repository-shaped or multi-operation ports into one command/query interface per behavior and mirror the split with one Infrastructure adapter implementation per port; keep same-behavior variations in typed request/options values.
 
 ## Execution
 
-1. Show the refactor plan, scope, non-goals, affected actor/use case, files, tracks, and verification commands; obtain Gate 1.
-2. Update the refactor spec, tasks, `TEST-*` protection evidence, routing, and traceability; obtain Gate 2 before test or production edits.
+1. Show the refactor plan, scope, non-goals, affected actor/use case, files, tracks, and verification commands; obtain the parent lifecycle Gate 1, or reuse it when this exact cleanup scope is already approved.
+2. Update the refactor spec, tasks, `TEST-*` protection evidence, routing, and traceability; obtain the parent Gate 2 before test or production edits, without repeating it for an unchanged approved scope.
 3. Protect unchanged behavior with the smallest relevant unit or integration test. Apply exact `// Arrange`, `// Act`, and `// Assert`; `// Act` contains one physical-line call to the layer-appropriate SUT.
 4. Obtain Gate 3 for the protection evidence before production edits. Use `unit` for Domain/Application behavior and the applicable integration scope for outer behavior.
 5. Make one behavior-preserving structural change at a time: rename, move responsibility, remove semantic duplication, extract a named concept, correct dependency direction, or apply one justified Fowler transformation.

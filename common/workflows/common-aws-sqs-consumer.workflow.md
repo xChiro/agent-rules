@@ -6,16 +6,16 @@ description: "Add or evolve an AWS SQS consumer backed by Lambda with idempotent
 
 # Common AWS SQS Consumer Workflow
 
-Use for `message-consumer` work where Lambda consumes Amazon SQS. Invoke `WORKFLOW-COMMON_AWS_SNS_PUBLISH_WORKFLOW` first when the queue is subscribed to SNS.
+Use for `message-consumer` work where Lambda consumes Amazon SQS. Invoke `WORKFLOW-COMMON_AWS_SNS_PUBLISH_WORKFLOW` first when the queue is subscribed to SNS. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`.
 
 ## Required Order
 
 1. Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` and describe the business outcome of processing a valid message.
 2. Define queue ownership, message contract, idempotency key, batch behavior, retry/DLQ policy, ordering, concurrency limit, and downstream capacity.
-3. Obtain Gate 1 and Gate 2; create focused Domain/Application RED for valid, invalid, duplicate, and failure policies.
+3. Obtain Gate 1 and Gate 2; partition valid, invalid, duplicate, and failure policies into small cycles, then create the first focused Domain/Application RED with its test type/layer, expected failure, and mapped production files.
 4. Obtain Gate 3-DOMAIN and/or Gate 3-APPLICATION as affected, implement the core operation, and pass `LAYER-GATE-APPLICATION`.
-5. Create executable consumer-boundary RED and obtain Gate 3-BOUNDARY.
-6. Implement infrastructure dependencies, the thin event-source adapter, and composition/IaC in that order; make boundary evidence GREEN.
+5. Create executable consumer-boundary RED, record its integration scope and mapped outer production files, and obtain Gate 3-BOUNDARY.
+6. Implement only the mapped infrastructure dependencies, thin event-source adapter, and composition/IaC in that order; make boundary evidence GREEN. Start a new RED cycle before editing an unmapped production responsibility.
 7. Create or update the source queue, DLQ, redrive policy, event-source mapping, IAM, alarms, and IaC settings only through checked-in infrastructure; validate them, then run mandatory quality, security, coverage, and operational gates, with mutation selected by risk.
 
 Every Domain, Application, and consumer-boundary command follows `RULE-COMMON_TEST_LAYER_ISOLATION`. The consumer boundary owns queue/DLQ namespace, messages, event-source lifecycle, readiness, and cleanup and must pass without any core test process running first.

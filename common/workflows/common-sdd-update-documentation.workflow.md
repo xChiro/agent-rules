@@ -8,6 +8,8 @@ description: "Converge project, SDD, architecture, testing, AI-context, and oper
 
 Use this workflow for every `documentation` task selected in `workflow-routing.md` and every invocation of `RULE-COMMON_SDD_DOCUMENTATION_GATE`. It keeps documentation synchronized with the approved spec, verified tests, code, architecture, and operational behavior. It replaces the former language-specific documentation-update workflows.
 
+This workflow updates current documentation, including durable AI context. It does not own the final feature snapshot or snapshot index. Route those artifacts to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` after all other gates have converged.
+
 ## Preconditions
 
 - The owning spec and `workflow-routing.md` identify this workflow for the task.
@@ -77,3 +79,4 @@ Ask for verification when documentation changes product behavior, architecture, 
 - Every changed documentation artifact has a stable `ART-*` ID.
 - History is append-only and records conceptual or architecture changes.
 - Broken references, invented commands, stale workflow names, and contradictory test-suite descriptions are absent.
+- Current AI context is ready for the final context-snapshot gate; feature snapshots and their index were not used as a substitute for current documentation.

@@ -37,6 +37,7 @@ When rules, workflows, skills, or their catalog documentation change, also run:
 ```bash
 bash tools/validate-agent-catalog.sh
 bash tools/tests/validate-agent-catalog.test.sh
+bash tools/tests/validate-ai-context.test.sh
 ```
 
 ## Required Checks
@@ -44,10 +45,13 @@ bash tools/tests/validate-agent-catalog.test.sh
 The validator must fail when applicable evidence is absent or inconsistent:
 
 - A production behavior change has no changed test artifact.
+- A changed production file has no recorded `TEST-*`, test type/layer/scope, actual RED reason, scoped Gate 3 decision, and GREEN command mapping.
+- Evidence uses manual QA, build, lint, typecheck, coverage, or a post-implementation test as the primary authorization for a production behavior change.
 - An L2 or L3 change has no spec, acceptance scenario, traceability, and Red → Green → Refactor evidence.
 - An L3 change has no critical E2E evidence and no mutation evidence.
 - The explicit risk is lower than the risk implied by the changed paths.
 - A parallel execution plan has no corresponding role handoff.
+- A completion route omits `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`, or a project with an existing context convention leaves its final snapshot/index stale.
 
 L0 documentation and agent-catalog changes still run syntax and path checks, but do not require production tests. L1 changes use the focused evidence described by `common-change-risk-classification.md`.
 
@@ -55,6 +59,7 @@ L0 documentation and agent-catalog changes still run syntax and path checks, but
 
 - Do not expose secrets, credentials, deployment permissions, or cloud write access to the validator.
 - Do not let the validator infer success from a test name alone; it checks artifact paths and evidence presence, while test runners prove behavior and stable-ID traceability remains part of review.
+- Reject evidence timestamps/history that place the mapped production edit before its RED test, except an approved behavior-preserving refactor protected by pre-existing GREEN characterization evidence.
 - Keep project-specific commands in the repository workflow. This workflow defines the policy contract and canonical job name.
 - A failed `sdd-policy` check blocks merge until the artifact is corrected or the risk is explicitly reclassified by the authorized human gate.
 

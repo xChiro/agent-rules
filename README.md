@@ -120,8 +120,9 @@ No se crea un workflow nuevo por endpoint, use case, repositorio, evento o regis
 | Ejecutar el ciclo completo | [`WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW`](./common/workflows/common-sdd-change-lifecycle.workflow.md) |
 | Corregir un defecto | [`WORKFLOW-COMMON_SDD_FIX_BUG_WORKFLOW`](./common/workflows/common-sdd-fix-bug.workflow.md) |
 | Refactorizar sin cambiar comportamiento | [`WORKFLOW-COMMON_SDD_REFACTOR_LIFECYCLE_WORKFLOW`](./common/workflows/common-sdd-refactor-lifecycle.workflow.md) |
+| Ejecutar el clean-up final de production, tests y componentes | [`WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW`](./common/workflows/common-sdd-clean-up-gate.workflow.md) |
 | Refactorizar production code | [`WORKFLOW-COMMON_SDD_REFACTOR_PRODUCTION_CODE_WORKFLOW`](./common/workflows/common-sdd-refactor-production-code.workflow.md) |
-| Refactorizar unit tests | [`WORKFLOW-COMMON_SDD_REFACTOR_UNIT_TESTS_WORKFLOW`](./common/workflows/common-sdd-refactor-unit-tests.workflow.md) |
+| Refactorizar unit tests o tests frontend de componentes/páginas | [`WORKFLOW-COMMON_SDD_REFACTOR_UNIT_TESTS_WORKFLOW`](./common/workflows/common-sdd-refactor-unit-tests.workflow.md) |
 | Refactorizar integration tests de infraestructura | [`WORKFLOW-COMMON_SDD_REFACTOR_INTEGRATION_TESTS_WORKFLOW`](./common/workflows/common-sdd-refactor-integration-tests.workflow.md) |
 | Refactorizar HTTP integration tests | [`WORKFLOW-COMMON_SDD_REFACTOR_HTTP_TESTS_WORKFLOW`](./common/workflows/common-sdd-refactor-http-tests.workflow.md) |
 | Migrar tests legacy a la estructura canónica | [`WORKFLOW-COMMON_SDD_MIGRATE_LEGACY_TESTS_WORKFLOW`](./common/workflows/common-sdd-migrate-legacy-tests.workflow.md) |
@@ -131,6 +132,7 @@ No se crea un workflow nuevo por endpoint, use case, repositorio, evento o regis
 | Cambiar un frontend web ligero | [`WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW`](./languages/web/workflows/web-implement-frontend-change.workflow.md) |
 | Crear o modificar GitHub Actions | [`WORKFLOW-COMMON_SDD_CREATE_GITHUB_ACTIONS_PIPELINE_WORKFLOW`](./common/workflows/common-sdd-create-github-actions-pipeline.workflow.md) |
 | Revisar un pull request | [`WORKFLOW-COMMON_REVIEW_PULL_REQUEST_WORKFLOW`](./common/workflows/common-review-pull-request.workflow.md) |
+| Actualizar AI context, snapshot e índice final | [`WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`](./common/workflows/common-sdd-context-snapshot-gate.workflow.md) |
 | Validar evidencia y registrar `verified` | [`WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`](./common/workflows/common-sdd-verify-spec.workflow.md) |
 
 La taxonomía completa y las equivalencias heredadas están en [common-workflow-taxonomy.md](./common/rules/common-workflow-taxonomy.md).
@@ -152,6 +154,7 @@ plan read-only
   -> Boundary GREEN a través del composition root real
   -> gates de limpieza, seguridad, cobertura y documentación según el riesgo
   -> convergencia entre spec, código, tests y documentación
+  -> gate final de AI context + snapshot + índice contra la ruta final
   -> validación final de la spec y registro del estado verified
 ```
 
@@ -161,9 +164,33 @@ Los gates humanos de implementación son:
 2. **Gate 2** autoriza crear y ejecutar el primer RED.
 3. **Gate 3** revisa evidencia RED real antes del GREEN de cada capa afectada. La aprobación de Domain no autoriza Application ni Boundary.
 
-La revisión final de evidencia confirma que los artefactos convergen y registra `status: verified`; no renombra la carpeta.
+La revisión final confirma la convergencia, registra `status: verified` y sincroniza la carpeta con el sufijo `-verified` como parte de la misma transición.
 
 La producción de una capa no se modifica hasta que exista un test de esa capa fallando por la razón esperada, se apruebe su Gate 3 y haya pasado el gate de la capa interior. Boundary RED sólo se crea cuando cambia producción externa; si no cambia, se conserva evidencia GREEN y se registra `not_affected`.
+
+### Contrato test-first
+
+Antes de editar código productivo, cada partición de comportamiento declara su `TEST-*`, tipo de test, capa/scope, comando standalone, fallo RED esperado y archivos productivos que desbloquea. El agente ejecuta un microciclo por partición:
+
+```text
+clasificar el test correcto
+  -> escribir y ejecutar RED con producción intacta
+  -> aprobar Gate 3 del scope
+  -> implementar el GREEN mínimo sólo en archivos mapeados
+  -> verificar GREEN
+  -> refactorizar manteniendo GREEN
+```
+
+La selección base es:
+
+- `unit`: Domain, Application y lógica frontend pura;
+- `component`: componentes, hooks, páginas, rutas, accesibilidad e interacción frontend;
+- `integration/http`: entrada pública REST, mensaje, worker o CLI y composición real;
+- `integration/infrastructure`: use case con adapter y recurso local real;
+- `contract`: validación ejecutable de CI, IaC, schemas o configuración;
+- `e2e`: evidencia adicional para journeys críticos, nunca reemplazo del RED propietario.
+
+QA manual/visual, build, lint, typecheck, cobertura o un test agregado después de implementar son evidencia complementaria; nunca desbloquean producción. Si falta el harness, sólo se puede crear el mínimo setup de test sin comportamiento productivo y después demostrar RED.
 
 ## Artefactos de una spec
 

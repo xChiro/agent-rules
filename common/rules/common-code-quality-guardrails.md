@@ -68,6 +68,9 @@ The mandatory threshold means the gate must produce a blocker finding and refact
 - Interface adapters translate requests, sessions, DTOs, errors, and responses; they do not own business policy.
 - Infrastructure implements application-owned ports and performs I/O; it does not move business decisions outward.
 - Commands change state and own authorization/validation decisions; queries read explicit projections and do not mutate state.
+- Every Application port interface represents exactly one command or one query and exposes one executable operation. Same-operation variants belong in a typed request/options/filter value; unrelated reads, writes, and CRUD methods require separate interfaces.
+- Reject generic repositories and repository-shaped interfaces even when they use a domain-specific name. A use case composes its focused command/query ports instead of depending on an entity-wide data-access contract.
+- Require matching granularity in Infrastructure: one adapter implementation per command/query port behavior. Shared provider clients and mapping helpers remain private details; a concrete adapter must not collect multiple commands/queries or implement several unrelated ports.
 - Do not share command-side mutable state with query projections without an explicit consistency and ownership decision.
 - Check dependency direction, cycles, forbidden references, package/module ownership, and composition-root registration.
 - For every changed module and use case, record the actor, reasons to change, use-case owner, port ownership, and evidence for SRP, OCP, LSP, ISP, and DIP. A missing principle review is a clean-up finding.

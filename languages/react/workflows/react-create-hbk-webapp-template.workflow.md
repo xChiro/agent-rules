@@ -9,7 +9,7 @@ reference_project: hbk-identity-webapp
 
 ## SDD Baseline
 
-This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, create the smallest BDD-linked template behavior RED, apply the common test assertion/data rules, obtain Gate 3, implement minimally, and refactor only while tests stay green. Do not duplicate or reorder the parent lifecycle here.
+This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, classify and create the smallest BDD-linked template behavior RED, apply the common test assertion/data rules, obtain Gate 3, implement only the mapped template behavior, and refactor only while tests stay green. Do not duplicate or reorder the parent lifecycle here.
 
 
 This workflow defines how an AI coding agent should create a new HBK React webapp template.
@@ -56,7 +56,7 @@ Do not introduce a component library by default. The HBK template starts with lo
 
 ## Step 2 - Create The Project Skeleton
 
-Create or normalize this structure:
+Plan this target structure:
 
 ```text
 src/
@@ -98,7 +98,9 @@ src/
 └── main.tsx
 ```
 
-Create tests before their production components. At minimum, start with failing tests for:
+Do not pre-create production folders, types, providers, components, hooks, styles, or wiring from this tree. Bootstrap only the minimum behavior-free test runner/configuration needed to execute RED, record those files as `test_harness`, and prove no template behavior exists in them.
+
+Create and run one test before its mapped production component. At minimum, execute separate RED → GREEN → REFACTOR cycles for:
 
 - the HBK theme being the default
 - changing theme through the user control
@@ -106,6 +108,10 @@ Create tests before their production components. At minimum, start with failing 
 - the default shell rendering translated text and accessible controls
 
 Add feature folders only when there is an actual business feature. The base template should not create speculative `features/`, `services/`, or `types/` trees unless the app already needs them.
+
+For every cycle record `test_type: component` (or `unit` for a pure mapper/utility), the `TEST-*`, standalone command, expected RED reason, mapped production files, and Gate 3 decision. Manual browser/visual QA remains supplemental.
+
+Steps 3–9 define GREEN design constraints, not permission to implement them in one batch. Before each production file in those steps, execute the owning RED from Step 2; after the minimal GREEN, rerun the focused test and refactor while it remains green.
 
 ## Step 3 - Establish The Theme Contract
 
@@ -254,7 +260,9 @@ Before completing the task:
 - Run the package manager install if dependencies are missing and the user allows dependency installation.
 - Run `npm run build`.
 - Run `npm run lint`.
+- Confirm handwritten source and tests contain no inline `eslint-disable`, `eslint-disable-next-line`, or `eslint-disable-line` directives.
 - Run the repository's unit/component test command.
+- Confirm every changed production file maps to a template `TEST-*` that was RED first, with its type, Gate 3 decision, and GREEN command.
 - Confirm the app starts with the HBK theme by default.
 - Confirm theme switching works.
 - Confirm language switching works.

@@ -95,7 +95,8 @@ write_backend_evidence() {
     '- Gate 3-APPLICATION' \
     '- Gate 3-BOUNDARY' \
     '- LAYER-GATE-APPLICATION' \
-    '- module-owned DI'
+    '- module-owned DI' \
+    '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
   write_file "$directory/traceability.yaml" 'feature_id: FEAT-0001'
   write_file "$directory/red-green-refactor.md" '# RED Green Refactor'
   write_file "$directory/verification.md" '# Verification'
@@ -139,6 +140,17 @@ l2_list="$(write_list l2 \
   specs/features/0001-notification-policy/traceability.yaml \
   specs/features/0001-notification-policy/red-green-refactor.md)"
 assert_status 0 "L2 change with SDD evidence" "$l2_list" --risk L2
+
+sed -i.bak '/WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW/d' "$project_root/specs/features/0001-notification-policy/workflow-routing.md"
+assert_status 1 "L2 change without final context-snapshot routing" "$l2_list" --risk L2
+rm "$project_root/specs/features/0001-notification-policy/workflow-routing.md.bak"
+write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
+  '- Gate 3-DOMAIN' \
+  '- Gate 3-APPLICATION' \
+  '- Gate 3-BOUNDARY' \
+  '- LAYER-GATE-APPLICATION' \
+  '- module-owned DI' \
+  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
 
 l2_missing_invariants_list="$(write_list l2-missing-invariants \
   src/domain/notification-policy.go \
@@ -185,7 +197,8 @@ write_file 'specs/features/0001-notification-policy/tasks.md' \
   '  depends_on_test_layer: none'
 write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
   '- Gate 3-DOMAIN' \
-  '- Gate 3-APPLICATION'
+  '- Gate 3-APPLICATION' \
+  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
 assert_status 0 "core-only change does not manufacture Boundary RED" "$l2_list" --risk L2
 write_backend_evidence '0001-notification-policy'
 
@@ -235,7 +248,8 @@ write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
   '- AddNotificationsApplication' \
   '- AddNotificationsInfrastructure' \
   '- AddNotificationsInterface' \
-  '- AddNotificationsModule'
+  '- AddNotificationsModule' \
+  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
 csharp_l2_list="$(write_list csharp-l2 \
   src/domain/NotificationPolicy.cs \
   src/domain/NotificationPolicyTests.cs \
@@ -255,7 +269,8 @@ write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
   '- AddNotificationsDomain' \
   '- AddNotificationsApplication' \
   '- AddNotificationsInfrastructure' \
-  '- AddNotificationsModule'
+  '- AddNotificationsModule' \
+  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
 assert_status 1 "C# composition without interface extension is rejected" "$csharp_l2_list" --risk L2
 write_backend_evidence '0001-notification-policy'
 

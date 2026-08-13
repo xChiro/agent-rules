@@ -87,6 +87,8 @@ Create ports for real boundaries:
 
 Define these port interfaces in the Application layer, near the use case or application module that consumes them. Infrastructure adapters implement Application ports; Domain must not define infrastructure, persistence, messaging, clock, session, ID-generation, or external API ports.
 
+Every port must be one command or one query interface in its own file, with exactly one executable operation for one behavior. Treat validation/checker/provider ports as queries when they do not mutate state. Put filters, pagination, optional criteria, and other same-behavior variations in a typed request/options record; use cases compose separate ports for separate operations. Infrastructure provides one adapter class/file per port behavior and may share provider clients/mappers only as private details.
+
 Do not create ports for:
 
 - private helpers
@@ -131,6 +133,7 @@ Keep application records framework-free. No JSON attributes, EF attributes, brok
 - The test failed before production behavior was added.
 - The use case has one actor and one outcome.
 - All ports are used, focused, and defined in Application.
+- Every port and Infrastructure implementation owns one command/query behavior; no generic, entity-wide, multi-query, or renamed repository remains in the changed scope.
 - Domain rules are not hidden in adapters or controllers.
 - Tests cover success and meaningful failure.
 - Domain/application unit coverage remains at 90% or higher with no touched-scope regression.

@@ -76,14 +76,15 @@ For each approved spec, create or update the complete living baseline:
 1. `spec.md`: metadata, objective, actors, User Stories, requirements, out-of-scope, edge/failure behavior, non-functional requirements, and `[NEEDS CLARIFICATION]` markers.
 2. Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` and write business-readable acceptance scenarios.
 3. Capture the domain model and business-policy map before technical layers: capability, terms, policy owner, invariants, transitions, events, examples, and counterexamples. Record an evidence-based `domain: not_affected` reason when applicable.
-4. Update `plan.md`, `change-summary.md`, tasks, tracks, routing, traceability, verification, and history. Every planned change has a `CHG-*` row and every defined entity keeps one canonical title.
-5. Derive inside-out layer scope and gates using `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`; no outer production task may precede the applicable inner gate.
+4. Update `plan.md`, `change-summary.md`, tasks, tracks, routing, traceability, verification, and history. Every planned change has a `CHG-*` row and every defined entity keeps one canonical title. Include a last convergence task routed to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`.
+5. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: for every behavior partition select the lowest correct test type/layer/scope, `TEST-*`, path, standalone command, expected RED reason, and mapped production files. Every production task declares its preceding RED task and `unlocked_by_test_id`; manual QA is supplemental only.
+6. Derive inside-out layer scope and gates using `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`; no outer production task may precede the applicable inner gate.
 
 For discovery-driven changes, pause, preserve the last approved baseline, fill `common/templates/spec-adjustment-request.md`, show evidence, impact, alternatives, affected IDs/files, gates to repeat, and the exact resume action. Obtain approval before changing intent or continuing. Append the approved adjustment to history and rebaseline affected artifacts and gates.
 
 ## Phase 4: Gate 2 and implementation routing
 
-After the spec set is synchronized, show unresolved questions, RED plan, affected layer gates, and implementation routing. Ask for approval to start RED. Then follow the selected language and boundary workflows, including Domain RED/GREEN, Application RED/GREEN, conditional Boundary RED, infrastructure, interface, and composition/IaC in inside-out order. Use the common documentation, clean-up, security, coverage, context-checkpoint, and verification workflows as required by risk and the spec.
+After the spec set is synchronized, show unresolved questions, RED plan, affected layer gates, and implementation routing. Ask for approval to start RED. Then follow the selected language and boundary workflows, including Domain RED/GREEN, Application RED/GREEN, conditional Boundary RED, infrastructure, interface, and composition/IaC in inside-out order. Use the common documentation, clean-up, security, coverage, context-checkpoint, final context-snapshot, and verification workflows as required by risk and the spec.
 
 Each task records one primary workflow, supporting workflow IDs, `work_type`, `development_layer`, `layer_gate`, `track_id`, ownership, dependencies, `can_run_with`, standalone test command, done condition, and verification command. Apply `RULE-COMMON_TEST_LAYER_ISOLATION`.
 
@@ -91,7 +92,7 @@ Each task records one primary workflow, supporting workflow IDs, `work_type`, `d
 
 Before completion, ensure every spec's code, acceptance scenarios, plan, tasks, tracks, traceability, workflow routing, verification, history, documentation result, clean-up review, security review, and coverage evidence agree. Run `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`; if no project surface is affected, record `no_documentation_change_reason` in `spec.md`, `verification.md`, and `change-summary.md`.
 
-When a spec is fully verified, invoke `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` and keep its stable folder path. Report each created spec, each modified spec, and any intentionally untouched candidate.
+When a spec is ready for final review, invoke `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; it synchronizes the status suffix and links transactionally, after which the verified folder path remains stable. Report each created spec, each modified spec, and any intentionally untouched candidate.
 
 ## Non-negotiable rules
 

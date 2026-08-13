@@ -46,6 +46,8 @@ Model the business explicitly. Invalid states should be difficult or impossible 
 - Validation ports answer one business question.
 - One port per behavior; no god repository with unused CRUD methods.
 - Each command, query, or validation port has exactly one method for that behavior; compose focused ports when a use case needs multiple behaviors.
+- Treat validation/checker/provider ports as queries when they do not mutate state. Put filters, pagination, optional criteria, and other variants of the same behavior in one typed request value instead of adding methods.
+- Mirror each port with one Infrastructure adapter type for that behavior. Share provider clients/mappers only as private details; never implement several unrelated ports on one repository-shaped adapter.
 - Each named CQRS struct and interface lives in its own `snake_case.go` file. Do not group multiple named CQRS types in one file.
 
 ## Error Strategy

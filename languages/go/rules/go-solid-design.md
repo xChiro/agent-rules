@@ -116,17 +116,17 @@ Subtypes must be substitutable for their base types without altering correctness
 
 ### Example
 ```go
-// ✅ All implementations honor the contract
-type Repository interface {
-    Save(ctx context.Context, entity Entity) error
+// ✅ All implementations honor the focused command contract
+type CreateEntityCommand interface {
+    Execute(ctx context.Context, entity Entity) error
 }
 
 // Both implementations can substitute each other
-type SQLRepository struct{}
-func (r *SQLRepository) Save(ctx context.Context, entity Entity) error { /* ... */ }
+type SQLCreateEntityCommand struct{}
+func (c *SQLCreateEntityCommand) Execute(ctx context.Context, entity Entity) error { /* ... */ }
 
-type MongoRepository struct{}
-func (r *MongoRepository) Save(ctx context.Context, entity Entity) error { /* ... */ }
+type MongoCreateEntityCommand struct{}
+func (c *MongoCreateEntityCommand) Execute(ctx context.Context, entity Entity) error { /* ... */ }
 ```
 
 ## Interface Segregation Principle (ISP)
@@ -136,7 +136,8 @@ Clients should not depend on interfaces they don't use.
 ### Rules
 - Keep interfaces small and focused on specific needs
 - Prefer multiple specific interfaces over one large interface
-- One interface per file (CQRS pattern)
+- One command/query interface per file with exactly one executable method
+- Represent filters, pagination, and optional criteria for the same operation with a typed request value; never add unrelated query/command methods
 - Define interfaces near the consumer, not next to the provider by default
 - Do not introduce an interface only to wrap a single private helper
 
@@ -164,6 +165,8 @@ type DeleteCommand interface {
     Execute(ctx context.Context, id string) error
 }
 ```
+
+Infrastructure keeps the same segregation: each adapter type implements one focused command/query port. It may reuse private provider clients or mapping helpers, but it must not implement several unrelated ports or act as a broad repository.
 
 ## Dependency Inversion Principle (DIP)
 
@@ -204,7 +207,7 @@ Infrastructure → Application → Domain
 ### SOLID Application
 - **SRP**: Each layer serves one actor (domain=business, application=use cases, infrastructure=technical)
 - **OCP**: Extend via new implementations without modifying existing code
-- **LSP**: All repository implementations are substitutable
+- **LSP**: All focused port implementations are substitutable
 - **ISP**: Small CQRS interfaces (commands/queries/validation)
 - **DIP**: Application depends on interfaces, infrastructure implements them
 
@@ -218,7 +221,7 @@ Infrastructure → Application → Domain
 
 **Avoid SOLID theater**:
 - Interfaces with one implementation and no boundary
-- Generic repositories created before multiple real use cases need them
+- Generic, entity-wide, multi-query, or renamed repositories at any stage
 - Factories/builders for simple constructors
 - Layers that only pass calls through without owning behavior
 - Splitting files or functions until the workflow becomes harder to read

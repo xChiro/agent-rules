@@ -12,11 +12,11 @@ Before implementation, split the work into small `T-* — <action and outcome>` 
 
 ## Non-Negotiable Loop
 
-Every behavior-changing task follows this order and `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`. Risk classification selects additional evidence and scope-specific checks; it never authorizes skipping the approval-gated RED, unit-test-first, or layer-gate sequence for executable behavior:
+Every behavior-changing task follows this order, `RULE-COMMON_TEST_FIRST_DEVELOPMENT`, and `RULE-COMMON_INSIDE_OUT_DEVELOPMENT` when backend layers are involved. Risk classification selects additional evidence and scope-specific checks; it never authorizes skipping test classification, approval-gated RED, or the layer-gate sequence for executable behavior:
 
 1. **Draft the SDD plan read-only**: inspect the repository, classify risk, and prepare the proposed spec folder, files, IDs, User Stories, BDD scenarios, architecture plan, tasks, parallel tracks, role assignments, workflow routing, and verification strategy without writing files.
 2. **Human Gate 1 - Approve spec writes**: show that SDD plan and ask explicitly for permission to create or modify the proposed Markdown/spec artifacts. Do not write under `specs/` before approval.
-3. **Create or evolve the spec**: after approval, create/update the folder, abstract acceptance scenarios, domain model/business-policy map, derived inside-out layer scope, plan, tasks, workflow routing, tracks, traceability, verification, and history. Defining BDD acceptance does not require executable boundary test code yet.
+3. **Create or evolve the spec**: after approval, create/update the folder, abstract acceptance scenarios, domain model/business-policy map, derived inside-out layer scope, plan, tasks, workflow routing, tracks, traceability, verification, and history. For every behavior partition record the lowest correct test type/layer/scope, test path/command, expected RED reason, and mapped production files. Defining BDD acceptance does not require executable boundary test code yet.
 4. **Human Gate 2 - Approve RED**: show exactly what was created or modified and ask explicitly for permission to begin the first affected core RED. Do not create, modify, or run test code before approval.
 5. **Domain cycle**: when affected, write Domain RED, invoke Gate 3-DOMAIN, implement Domain GREEN, refactor, and pass `LAYER-GATE-DOMAIN`.
 6. **Application cycle**: when affected, write Application RED with application-owned ports and hand-written outgoing-port doubles, invoke Gate 3-APPLICATION, implement Application GREEN, refactor, and pass `LAYER-GATE-APPLICATION`.
@@ -29,12 +29,13 @@ Every behavior-changing task follows this order and `RULE-COMMON_INSIDE_OUT_DEVE
 13. **Security Gate**: invoke `common-sdd-security-gate.workflow.md`, review the changed trust boundaries and identity role, and prove no unresolved security findings remain.
 14. **Coverage Gate**: invoke `common-sdd-coverage-gate.workflow.md` for every spec entering final validation and prove at least 90% aggregate coverage across the project production scope when production code is in scope, with no affected-scope regression.
 15. **Converge**: update spec, plan, tasks, layer gates, contracts, docs, clean-up evidence, security review, and verification notes so they match the final code and tests.
-16. **Validate**: invoke `common-sdd-verify-spec.workflow.md` after final evidence is ready; record `status: verified` and rename the feature folder to its `-verified` suffix only after its explicit final approval. Do not create lifecycle artifacts outside the spec.
+16. **Final Context Snapshot Gate**: inside `common-sdd-verify-spec.workflow.md`, invoke `common-sdd-context-snapshot-gate.workflow.md`; converge durable AI context, the indexed feature snapshot, and the final spec path.
+17. **Validate**: report `status: verified` only after explicit final approval and `CONTEXT-SNAPSHOT-GATE: passed`. Do not create lifecycle artifacts outside the spec/context conventions.
 For a reported defect, invoke `common-sdd-fix-bug.workflow.md` before this lifecycle. Reproduce and classify it as a production, spec-contract, test/harness, flaky, HTTP/local-resource, or duplicate/non-reproducible defect. Never weaken the acceptance contract or rewrite a verified spec's history to make the defect disappear.
 
-If a repository has no acceptance harness yet, complete the affected domain/application core first, then use the closest executable boundary: backend `integration/http` test, `integration/infrastructure` test, frontend component/page interaction test, or documented manual QA checklist with clear pass/fail evidence.
+If a repository has no acceptance harness yet, create only the minimum behavior-free test harness needed for the selected RED and record those harness files. Then use the closest executable owning boundary: backend `integration/http`, `integration/infrastructure`, or frontend component/page interaction test. Manual QA may supplement executable evidence but cannot unlock production code.
 
-When a project keeps an optional AI context summary, use only the latest relevant entry as bounded context, then confirm it against the stable spec and repository state before making decisions.
+When a project keeps AI context or snapshots, load the index and only the latest relevant snapshot, then confirm it against the active spec and repository state. Never load every historical snapshot by default.
 
 ## Dynamic Spec Contract
 
@@ -59,6 +60,7 @@ For product behavior, maintain or create:
 - A context checkpoint under `handoffs/context-checkpoints/` whenever the AI context reaches the 60% pause threshold, using `common/templates/context-handoff.md`.
 - A `workflow-routing.md` artifact that selects the primary and supporting workflow for every SDD phase and task.
 - A documentation task using `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`, or an explicit `no_documentation_change_reason` in the spec when no documentation surface is affected.
+- A final context task using `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`, with durable AI-context action, snapshot path/action, index, final spec path, source revision, and validation commands.
 - A final validation route using `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` for verified features.
 - A `spec-adjustment-request` using `common/templates/spec-adjustment-request.md` whenever new evidence changes the approved plan or intent.
 - Tasks that reference User Stories, requirements, scenarios, tracks, test IDs, artifact IDs, execution waves, and agent slots.
@@ -66,6 +68,7 @@ For product behavior, maintain or create:
 - Every backend task explicitly declares `development_layer` and `layer_gate`; outer production tasks depend on `LAYER-GATE-APPLICATION`.
 - Every task explicitly declares `track_id`, `parallelizable`, `depends_on`, `blocked_by`, `can_run_with`, and owned files/modules/contracts.
 - Every task explicitly declares one concrete outcome, `done_when`, `verification_command`, and `next_step`; split any task that crosses unrelated behavior partitions or boundaries.
+- Every test task declares `test_id`, `test_type`, `test_layer`, optional `integration_scope`, standalone command, expected RED reason, mapped production files, and `manual_qa: supplemental | not_applicable`; every production task declares `unlocked_by_test_id` and the scoped Gate 3.
 - A parallel track plan that states `max_parallel_agents`, concrete task-to-agent assignments, file/module ownership, dependencies, execution waves, and merge order.
 - Verification notes that record which checks were run and what remains unverified.
 
@@ -88,6 +91,7 @@ For refactors, maintain or create:
 ## TDD Discipline
 
 - Tests come before production code for every behavior change.
+- Select the test type before writing it: use unit for owned pure policy, component for frontend interaction, integration for real public/resource boundaries, contract for executable CI/IaC/schema/config policy, and risk-selected E2E only as supplemental evidence.
 - A Domain/Application unit-level test is mandatory before editing core production behavior. For a pure infrastructure, delivery-interface, or composition change, the closest executable boundary test is the required prior evidence; acceptance evidence alone never authorizes production changes.
 - Each unit/component/domain/application test that proves behavior should have or map to a stable `TEST-*` ID in `traceability.yaml`.
 - Test code must use ATDD style: test names and scenarios express Given/When/Then behavior, and executable tests use the exact `// Arrange`, `// Act`, and `// Assert` sections defined by `common-test-assertion-structure.md`.
@@ -98,7 +102,7 @@ For refactors, maintain or create:
 - Test data uses fresh Object Mothers/Test Data Builders and scoped fixtures; application doubles replace only outgoing ports, while integration tests keep local infrastructure real and simulate only third-party APIs.
 - Backend `integration/http` tests cover the real HTTP, message, CLI, or worker boundary when the task touches that boundary; `integration/infrastructure` tests invoke the Application use case and cover real adapter/resource wiring. Frontend component/page tests cover frontend boundaries.
 - Domain tests use real domain values. Application tests use small hand-written doubles only for outgoing ports; language rules may prohibit external test libraries.
-- If a true unit test cannot exist for the slice, create the closest unit-level/component test and document the exception in `verification.md` before production code.
+- If a unit test does not own the slice, use the closest correct executable component, integration, or contract boundary. The absence of a harness pauses production behavior work; it does not permit a manual-only exception.
 - Avoid coverage theater: no tests that only instantiate DTOs, call getters, assert constants, or mirror implementation details.
 - Prefer equivalence partitions, edge cases, property-style tests, and mutation-resistant assertions for important rules.
 
@@ -156,7 +160,7 @@ Instructions are not enough. Critical policies should have executable checks whe
 - Context continuity is routed through `common-sdd-context-checkpoint.workflow.md`; `tools/create-sdd-context-checkpoint.sh` creates the append-only handoff when a context meter is available.
 - Performance, security, and observability checks when those criteria are part of the spec.
 
-When a deterministic check does not exist, record the manual verification performed and the risk that remains.
+When an additional deterministic quality check does not exist, record the manual verification performed and the risk that remains. This does not replace the executable RED required before production behavior.
 
 ## Mandatory Human Gates
 

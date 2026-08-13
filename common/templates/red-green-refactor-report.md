@@ -33,7 +33,12 @@ Append one cycle entry per behavior partition. Do not combine unrelated partitio
 - `cycle_title`:
 - `behavior_partition_id`:
 - `behavior_partition_title`:
+- `test_type`: unit | component | integration | contract | e2e | characterization
 - `test_layer`: domain | application | boundary | infrastructure | interface | composition
+- `integration_scope`: not_applicable | http | infrastructure | <equivalent-public-entry>
+- `test_level_rationale`:
+- `mapped_production_files`:
+- `test_harness_files`: none | <files containing no production behavior>
 - `standalone_test_command`:
 - `depends_on_test_layer`: none
 - `isolation_scope`:
@@ -59,6 +64,8 @@ Append one cycle entry per behavior partition. Do not combine unrelated partitio
 - Actual failure:
 - Why the failure proves the intended missing behavior:
 - Production files unchanged: yes | no
+- Production-to-test mapping complete: yes | no
+- Manual QA role: supplemental | not_applicable
 - Scoped Gate 3 decision/history reference:
 
 ## GREEN

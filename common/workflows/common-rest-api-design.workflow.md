@@ -6,7 +6,7 @@ description: "Design or evolve a resource-oriented REST contract with ATDD/TDD, 
 
 # Common REST API Design Workflow
 
-Use this as a supporting workflow for `rest-endpoint`, `lambda-rest-endpoint`, and frontend REST-client tasks. It defines the contract; language workflows define execution details.
+Use this as a supporting workflow for `rest-endpoint`, `lambda-rest-endpoint`, and frontend REST-client tasks. It defines the contract; language workflows define execution details. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`.
 
 ## Order And Test-First Boundary
 
@@ -14,8 +14,8 @@ Use this as a supporting workflow for `rest-endpoint`, `lambda-rest-endpoint`, a
 2. Obtain Gate 1 for the spec and Gate 2 before creating or running tests.
 3. Define the smallest resource/contract partition: one behavior, one endpoint change, or one compatibility decision.
 4. Complete affected domain and application `TEST-*` RED/GREEN/refactor cycles and pass `LAYER-GATE-APPLICATION`.
-5. Create acceptance RED before outer production: use the real public boundary for `integration/http`, or the affected Application use case plus real local resource for `integration/infrastructure`; invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW` as Gate 3-BOUNDARY with the scope recorded.
-6. Implement the smallest infrastructure adapter, delivery interface, and composition change in that order; make the relevant test GREEN with the real implementation/resource and refactor only while green.
+5. Create acceptance RED before outer production: use the real public boundary for `integration/http`, or the affected Application use case plus real local resource for `integration/infrastructure`. Record the `TEST-*`, test type/scope, standalone command, expected failure, and mapped production files; invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW` as Gate 3-BOUNDARY.
+6. Implement the smallest mapped infrastructure adapter, delivery interface, and composition change in that order; make the relevant test GREEN with the real implementation/resource and refactor only while green. A newly discovered production responsibility requires a new RED cycle before it is edited.
 7. Run the applicable HTTP integration, contract, security, quality, and mandatory coverage gates; mutation and critical-E2E gates remain selected by risk.
 
 No controller, router, handler, DTO implementation, schema wiring, or infrastructure production code is changed before the core gate and the applicable Gate 3-BOUNDARY evidence are recorded. Contract design may occur in the approved spec without creating production delivery code.
@@ -49,7 +49,7 @@ transport adapter -> application port/use case -> domain
 - Persistence DTOs own domain-to-database and database-to-domain mapping functions in the persistence boundary.
 - Mapping is pure structural translation; it performs no I/O, authorization, logging, orchestration, or business policy.
 - Controllers, routers, and handlers parse, authenticate, validate transport shape, call one application operation, and map the result.
-- CQRS command/query separation remains explicit when the repository uses CQRS.
+- Each backend Application port is one CQRS command or query with one executable operation; same-operation filters, pagination, and optional criteria use a typed request/options value. Separate operations use separate ports and matching one-behavior Infrastructure adapters, never a repository-shaped interface or implementation.
 
 ## Evidence And Completion
 

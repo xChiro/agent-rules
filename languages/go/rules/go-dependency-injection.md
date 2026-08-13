@@ -100,11 +100,13 @@ func NewApplication(ctx context.Context, cfg Config) (*Application, error) {
 
 ## Interface Design (CQRS)
 
-**Guidelines**: Single responsibility, one per file, consumer-focused, no god interfaces
+**Guidelines**: Exactly one command/query behavior and one `Execute` method per interface/file, consumer-focused, no god or repository-shaped interfaces
 **Location**: Define in Application (near the consumer), implement in infrastructure
 **Naming**: Commands (`CreateOrderCommand`), Queries (`GetOrderByID`), Validation (`ValidateOrderUniqueness`)
 **Files**: `snake_case.go`
 **YAGNI**: Interfaces protect boundaries; they are not required for every service/helper
+
+Register one Infrastructure adapter type per focused port behavior. Several adapters may share a private provider client, connection, transaction helper, or mapper, but one concrete type must not implement unrelated ports. Carry filters, pagination, and optional criteria for one query in a typed request value.
 
 ```go
 // ✅ Small focused interfaces

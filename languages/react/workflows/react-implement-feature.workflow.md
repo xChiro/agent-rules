@@ -8,7 +8,7 @@ description: "Standard workflow for implementing React features using feature-ba
 
 ## SDD Baseline
 
-This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, create the smallest BDD-linked component/route RED, apply the common test assertion/data rules, obtain Gate 3, implement minimally, and refactor only while tests stay green. Do not duplicate or reorder the parent lifecycle here.
+This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, classify the lowest correct frontend test, create the smallest BDD-linked RED, apply the common test assertion/data rules, obtain Gate 3, implement only the mapped production responsibility, and refactor only while tests stay green. Do not duplicate or reorder the parent lifecycle here.
 
 
 This workflow defines how an AI coding agent should implement or modify React frontend features.
@@ -34,7 +34,7 @@ It still enforces SDD for behavior changes:
 
 - User Stories before production code.
 - BDD Given/When/Then acceptance evidence.
-- Unit-level ATDD-style frontend test code or documented manual QA when automation is not available yet.
+- Executable unit or component/page/route RED at the owning frontend boundary. Manual or visual QA is supplemental only and never unlocks production code.
 - Small vertical slices and explicit `parallel-tracks.md` ownership for concurrent agent work.
 
 ## Step 1 — Understand the Feature
@@ -53,8 +53,9 @@ Before writing code:
 - Identify whether the feature belongs inside an existing feature folder.
 - Identify the current React/TypeScript version, compiler strictness, test runner, lint rules, styling system, and server-state approach before introducing APIs or dependencies.
 - Identify the state owner, external systems, accessibility contract, and error/recovery boundaries.
+- For every behavior partition, select `test_type: unit | component | integration`, the test path, standalone command, expected RED reason, and mapped production files before planning an implementation task.
 
-## Step 2 — Organize by Feature
+## Step 2 — Plan Feature Ownership
 
 Prefer:
 
@@ -70,9 +71,23 @@ features/
 
 Avoid creating global shared code too early.
 
-## Step 3 — Define Types First
+This step plans ownership and paths; it does not create production folders or files before RED.
 
-Create explicit TypeScript types for:
+## Step 3 — Create The Correct RED First
+
+Choose the lowest level that owns the next behavior:
+
+- `unit` for a pure reducer, parser, validator, mapper, or service policy;
+- `component` for a component, hook, page, route, accessibility state, or user interaction; or
+- `integration` for an owned real browser/network boundary when the repository defines that scope.
+
+Record the stable `TEST-*`, behavior partition, standalone command, expected failure, and exact production files it may unlock. Write and run only that test plus behavior-free harness changes. Confirm RED for the intended missing behavior, prove the mapped production files are unchanged, and obtain Gate 3. Manual QA, snapshots without behavioral assertions, typecheck, lint, or build output do not satisfy RED.
+
+## Step 4 — Implement The Smallest GREEN
+
+Create only the types, service, hook, component, route, styles, or wiring required by the approved current RED. Do not build an entire feature stack ahead of its tests. If the next production responsibility is not mapped to the current test, stop and begin another RED cycle.
+
+When the current GREEN needs them, create explicit TypeScript types for:
 
 - UI models
 - API responses when needed
@@ -85,7 +100,7 @@ Keep each external DTO type and its `fromApi`/`toViewModel` or equivalent mappin
 
 Use strict TypeScript where supported. Avoid `any`; use `unknown` and narrow it with type guards or a runtime schema. Use `satisfies` for typed configuration maps and generic constraints for reusable components.
 
-## Step 4 — Implement Services
+### Services
 
 Services should:
 
@@ -95,7 +110,7 @@ Services should:
 - Avoid leaking transport details to the UI.
 - Keep the configured client, cancellation, error normalization, runtime parsing, and DTO-owned mapping at the boundary defined by `WORKFLOW-REACT_REST_API_CLIENT_WORKFLOW`.
 
-## Step 5 — Create Hooks
+### Hooks
 
 Hooks orchestrate feature behavior.
 
@@ -114,7 +129,7 @@ Hooks should not:
 - Mix unrelated workflows.
 - Derive values through effects when they can be computed during render.
 
-## Step 5a — Select Advanced Patterns Deliberately
+### Select Advanced Patterns Deliberately
 
 Use the simplest pattern that satisfies the current contract:
 
@@ -130,7 +145,7 @@ Use the simplest pattern that satisfies the current contract:
 
 For patterns 5–9, document the state owner, public TypeScript contract, reason simpler composition was insufficient, and the focused test that protects the behavior. Preserve refs and wrapped props in HOCs, keep context private in compound components/providers, and avoid speculative registries or plugin systems.
 
-## Step 6 — Build Components
+### Components
 
 Components should:
 
@@ -142,7 +157,7 @@ Components should:
 
 Extract components when JSX becomes difficult to scan.
 
-## Step 7 — Handle All Async States
+### Async States
 
 Every async screen must intentionally support:
 
@@ -155,7 +170,7 @@ Every async screen must intentionally support:
 - Initial load versus refresh/mutation states when users need to distinguish them.
 - Cancellation, stale response protection, and recovery from errors.
 
-## Step 8 — Accessibility Review
+## Step 5 — Refactor And Review While GREEN
 
 Verify:
 
@@ -166,7 +181,7 @@ Verify:
 - Dialog focus management.
 - Meaningful alt text.
 
-## Step 9 — Performance Review
+### Performance Review
 
 Review:
 
@@ -182,7 +197,7 @@ Review:
 
 Do not add memoization everywhere by default.
 
-## Step 10 — Final Cleanup
+## Step 6 — Final Verification
 
 Before completing the task:
 
@@ -193,7 +208,9 @@ Before completing the task:
 - Simplify props.
 - Keep files focused.
 - Verify feature organization remains understandable.
+- Search the changed handwritten frontend scope for `eslint-disable`, `eslint-disable-next-line`, and `eslint-disable-line`; remove every directive and resolve the underlying lint finding.
 - Run TypeScript, lint, build, focused tests, accessibility checks, and the repository's coverage command when available.
+- Confirm every changed production file maps to the `TEST-*` that was RED before that file changed, with the test type/layer, Gate 3 decision, and GREEN command recorded.
 - Confirm the spec records pattern choices, architecture boundaries, verification evidence, and remaining risks.
 
 ## Anti-Patterns

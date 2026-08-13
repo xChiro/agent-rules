@@ -29,7 +29,8 @@ Before changing code:
 
 - Domain/application stay framework-free.
 - Use cases orchestrate and depend on focused Application ports.
-- Infrastructure implements Application ports.
+- Every Application port is one command/query interface with one executable operation; represent same-behavior filters, pagination, and optional criteria with a typed request/options record.
+- Infrastructure implements each Application port with one adapter class/file for that behavior. It may share private provider clients/mappers, but no adapter may implement several unrelated ports or become an entity-wide repository.
 - Domain does not define persistence, messaging, clock, session, ID-generation, or external API ports.
 - CQRS uses explicit Application interfaces and DI registrations, not MediatR or mediator handlers.
 - Each business module owns layer-specific DI extensions and one `Add<Module>Module` entry point; WebApi and hosted services are boundaries and final module aggregators.

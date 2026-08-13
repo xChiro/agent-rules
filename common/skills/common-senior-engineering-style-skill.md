@@ -40,10 +40,12 @@ Act as a senior engineer who optimizes for simple, testable business behavior ov
 - Domain rules belong in entities, value objects, and domain services.
 - Application use cases orchestrate and enforce workflow. They do not hide business decisions in adapters.
 - Infrastructure only translates, persists, publishes, or calls external systems.
-- Interfaces are consumer-owned ports, small, and named by behavior.
-- Preserve Clean Architecture dependencies and CQRS command/query separation when the project architecture uses them.
+- Interfaces are consumer-owned Application ports, named by behavior, and classified as CQRS commands or queries.
+- Give each port interface exactly one command/query behavior and one executable operation. Put filters, pagination, and optional criteria for that same behavior in a typed request/options value; split unrelated operations into separate ports.
+- Make Infrastructure mirror that boundary with one adapter implementation per port behavior. It may share private provider clients/mappers, but it must not expose a repository-shaped multi-operation adapter or implement a bag of unrelated ports.
+- Preserve Clean Architecture dependencies and CQRS command/query separation for every backend port.
 - Do not start new outer production code until `LAYER-GATE-APPLICATION` passes; implement infrastructure, delivery interfaces, and composition/IaC in that order.
-- Reject generic repositories unless the codebase already requires them.
+- Reject generic, entity-wide, multi-query, and renamed repositories. Do not extend a legacy broad interface; split each touched behavior into its focused port and adapter within the approved change scope.
 - Prefer composition over inheritance-style embedding.
 - Treat concurrency, caching, generics, reflection, background work, and worker pools as design decisions that require evidence.
 - Avoid "just in case" code, flags, optional paths, and unused methods.
@@ -68,6 +70,7 @@ Act as a senior engineer who optimizes for simple, testable business behavior ov
 - Are value objects preventing invalid state at the boundary?
 - Are errors mapped at the outer layer, not leaked randomly from infrastructure?
 - Are adapters replaceable without changing domain/application code?
+- Does every Application port and Infrastructure implementation own exactly one command/query behavior, with same-behavior variations represented as typed input rather than extra unrelated methods?
 - Did the change add only the files needed for the use case?
 - Is each business rule, validation, mapping, permission check, and error decision owned in one place?
 - Is any new shared helper named by a real domain or boundary concept rather than by a vague technical shape?

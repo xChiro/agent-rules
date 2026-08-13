@@ -8,7 +8,7 @@ description: "Diagnose and fix a defect through SDD, BDD/ATDD, TDD, Clean Archit
 
 Use this workflow for a production defect, a regression in a verified or retired behavior, a wrong acceptance expectation, a broken test or harness, a flaky test, or an HTTP/local-resource defect. A bug is a controlled change to an existing behavior contract; it is not permission to weaken the spec or delete a failing test.
 
-This workflow is language-neutral. Route implementation details to the applicable `go-sdd-implement-change`, `csharp-sdd-implement-change`, `react-implement-feature`, or `web-implement-frontend-change` workflow. Use this common workflow as the parent and keep one traceable bug diagnosis and one convergence owner.
+This workflow is language-neutral. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`, route implementation details to the applicable `go-sdd-implement-change`, `csharp-sdd-implement-change`, `react-implement-feature`, or `web-implement-frontend-change` workflow, and keep one traceable bug diagnosis and one convergence owner.
 
 ## Core Decision Rules
 
@@ -17,7 +17,7 @@ This workflow is language-neutral. Route implementation details to the applicabl
 3. If the intended behavior is wrong or ambiguous, stop and obtain product-owner verification through the SDD spec-evolution gate.
 4. Preserve diagnostic reproduction evidence, then write regression tests inside-out at the owning layer and obtain scoped Gate 3 approval before that production scope.
 5. Fix the smallest root cause in the owning architectural layer. Do not hide a domain defect in an HTTP handler, adapter, query projection, or test fixture.
-6. Keep commands and queries separate where CQRS is used: commands own state changes and domain decisions; queries read explicit projections and must not mutate state.
+6. Keep every backend Application port CQRS-focused: one command or query behavior and one executable operation per interface. Commands own state changes and domain decisions; queries read explicit projections and must not mutate state.
 7. Use the canonical `integration` suite: `integration/http` for the real public HTTP/message/CLI/worker boundary and `integration/infrastructure` for use-case-driven real local adapter/resource wiring. Do not create a third infrastructure suite or replace domain/application unit tests with integration coverage.
 8. Do not mix an unrelated cleanup, migration, architecture rewrite, or speculative abstraction into a bug fix.
 9. A bug fix is ready for final validation only when the regression is green, the root cause is documented, affected tests and gates pass, the mandatory coverage gate reaches at least 90% when production code is in scope, and the owning spec converges.
@@ -54,7 +54,7 @@ Prepare and show:
 - The exact artifacts to create or modify. A defect spec normally includes `bug-report.md`, `spec.md`, `change-summary.md`, `acceptance.feature`, `plan.md`, `tasks.md`, `workflow-routing.md`, `parallel-tracks.md`, `traceability.yaml`, `verification.md`, and one append-only `history/` entry.
 - The defect classification, expected behavior, reproduction evidence, suspected root cause, non-goals, risks, rollback, and stop conditions.
 - The architecture impact: SOLID responsibility, Clean Architecture boundary, CQRS command/query side, HTTP/local-resource boundary, persistence, events, UI, or CI.
-- The test strategy: acceptance/public-boundary regression, focused unit/component test, HTTP integration only when applicable, and deterministic gates.
+- The test strategy for every behavior partition: stable test ID, `test_type`, owning layer/scope, path, standalone command, expected RED reason, mapped production files, and any supplemental acceptance/public-boundary regression.
 - The mandatory documentation gate: `RULE-COMMON_SDD_DOCUMENTATION_GATE`, with a `documentation` task routed to `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` for the defect record, regression evidence, affected project/SDD docs, and append-only history.
 - Sequential and parallel tasks, exact ownership, execution waves, `max_parallel_agents`, agent slots, dependencies, `can_run_with`, and merge order. Default `max_parallel_agents: 1`.
 - `workflow-routing.md` entries for diagnosis, spec update, RED, Gate 3, language implementation, coverage, documentation, and final validation.
@@ -143,7 +143,7 @@ T-<FEAT>-009 — Update documentation and converge SDD artifacts
 T-<FEAT>-010 — Run final validation and record the defect spec as verified
 ```
 
-Split further when a task crosses unrelated scenarios, actors, bounded contexts, architecture boundaries, or ownership. Every task declares `story_id`, `requirement_id`, `scenario_id` or `regression_id`, `test_id` when applicable, `change_id`, `track_id`, `workflow_id`, `workflow_phase`, `supporting_workflow_ids`, `work_type`, `parallelizable`, `depends_on`, `blocked_by`, `can_run_with`, owned files/modules, execution wave, agent slot, and verification method.
+Split further when a task crosses unrelated scenarios, actors, bounded contexts, architecture boundaries, or ownership. Every test task declares `test_id`, `test_type`, `test_layer`, optional `integration_scope`, test path, standalone command, expected RED reason, mapped production files, and `manual_qa: supplemental | not_applicable`. Every production task declares the `unlocked_by_test_id` and approved scoped Gate 3 in addition to `story_id`, `requirement_id`, `scenario_id` or `regression_id`, `change_id`, `track_id`, `workflow_id`, `workflow_phase`, `supporting_workflow_ids`, `work_type`, `parallelizable`, `depends_on`, `blocked_by`, `can_run_with`, owned files/modules, execution wave, agent slot, and verification method.
 
 Update the task, verification, and change-summary records after each microtask. If consumed context reaches 60%, stop starting new diagnosis/fix tasks and invoke `common-sdd-context-checkpoint.workflow.md` before requesting a new context.
 
@@ -187,13 +187,14 @@ Write the smallest focused regression test for that scope.
 The test must:
 
 - Have a stable `TEST-*` ID and map to `REG-*` or the violated `REQ-*`.
+- Record the lowest correct `test_type`, owning layer/scope, standalone command, expected RED reason, and exact production files it may unlock.
 - Read as Given, When, Then where practical.
 - Assert the observable business outcome, returned error, state transition, event, projection, response, or UI result.
 - Cover the failing partition and at least the nearest non-regression partition when the rule has a boundary.
 - Avoid private implementation details, call-order assertions, snapshot-only evidence, and shallow coverage theater.
 - Use real domain values and deterministic hand-written fakes/spies only for outgoing application ports.
 
-Run it and confirm it fails for the intended reason. If it passes, investigate whether the bug is already fixed, the assertion is weak, the wrong layer is under test, or the defect is non-reproducible. Do not invent a production change.
+Run it from clean state and confirm it fails for the intended reason while the mapped production files remain unchanged. If it passes, investigate whether the bug is already fixed, the assertion is weak, the wrong layer is under test, or the defect is non-reproducible. If it fails because of tooling, environment, fixtures, or unrelated compilation, repair only the test/harness and rerun. Do not invent or begin a production change.
 
 ## Phase 7: Scoped Gate 3 And Core GREEN
 
@@ -205,7 +206,7 @@ Ask explicitly:
 The <domain|application> regression test is RED for the intended reason. May I modify production code for this scope and continue to Green?
 ```
 
-After approval, implement the smallest core fix, refactor while green, and pass the corresponding domain/application layer gate. Repeat for application after domain when both are affected. If the user rejects the evidence, modify only the authorized spec/test artifacts, rerun RED, and request the scoped Gate 3 again. If classification changes, return to Gate 1.
+After approval, implement the smallest core fix only in the production files mapped to that regression test, refactor while green, and pass the corresponding domain/application layer gate. If another production responsibility is required, stop and open a new RED cycle before editing it. Repeat for application after domain when both are affected. If the user rejects the evidence, modify only the authorized spec/test artifacts, rerun RED, and request the scoped Gate 3 again. If classification changes, return to Gate 1.
 
 ## Phase 8: Public-Boundary Regression And Gate
 
@@ -214,7 +215,7 @@ After `LAYER-GATE-APPLICATION`, add or update public regression evidence:
 - Use HTTP integration when the defect crosses REST, Lambda/API Gateway, auth/session, DI, persistence, schema, or local-resource wiring.
 - Use a component/page interaction test for React/Web user-visible behavior.
 - Use the closest deterministic executable boundary for CLI or tooling defects.
-- Use a manual checklist only when automation is unavailable, with explicit pass/fail steps and an automation-gap note.
+- Use manual or visual QA only as supplemental evidence. An automation gap does not unlock production code; create the executable test at the lowest supported owning boundary or pause the production change until the harness exists.
 
 When outer behavior must change, confirm Boundary RED and obtain Gate 3-BOUNDARY. When the core fix already makes the public regression GREEN, record outer layers as `not_affected`; do not invent adapter or wiring changes merely to produce RED.
 
@@ -226,7 +227,7 @@ After Gate 3-BOUNDARY when outer production is affected:
 2. Keep domain and application policy independent from REST, Lambda, persistence, framework, cloud SDK, UI, and deployment details.
 3. Keep handlers/controllers/adapters/composition roots thin and put decisions in the owning domain/application or frontend behavior boundary.
 4. Preserve SOLID: narrow responsibilities, consumer-owned interfaces, dependency inversion, and substitutable adapters.
-5. Preserve CQRS: command and query responsibilities, projections, consistency, and events remain explicit.
+5. Preserve CQRS: command and query responsibilities, projections, consistency, and events remain explicit. Do not widen a port or Infrastructure adapter during a fix; each interface and matching implementation continues to own one behavior, with same-behavior variants carried by typed input.
 6. Do not change the expected acceptance result, remove a regression test, broaden retries, or swallow an error to make the suite green.
 7. For `test-or-harness`, change test/harness code only and prove the production behavior remains protected.
 8. Rerun the focused tests and public regression evidence after each meaningful change.
@@ -255,6 +256,7 @@ Run checks matching the defect surface:
 - Mandatory `common-sdd-security-gate.workflow.md` with declared `security_role`, changed trust boundaries, and no unresolved Critical/High findings.
 - Mandatory `common-sdd-coverage-gate.workflow.md` with `>= 90%` aggregate coverage for the complete project production scope and no affected-scope regression when production code is in scope.
 - Mandatory `common-sdd-update-documentation.workflow.md` through `RULE-COMMON_SDD_DOCUMENTATION_GATE` after the fix and regression evidence are green and before final validation; inspect the defect record, regression contract, SDD artifacts, project docs, and operational guidance.
+- Mandatory `common-sdd-context-snapshot-gate.workflow.md` as the last convergence gate inside final verification; update durable AI context, the defect snapshot, and its index when the project owns those surfaces.
 - CRAP/complexity and mutation testing or targeted mutation review for high-risk business rules when available.
 - Repeat-run evidence for a `flaky-or-nondeterministic` defect, including the deterministic condition that is now protected.
 
@@ -271,8 +273,10 @@ Before reporting final validation:
 - `tasks.md`, `parallel-tracks.md`, `workflow-routing.md`, and `traceability.yaml` reflect actual tracks, agents, workflows, tests, and merge order.
 - Any context checkpoint is recorded with its handoff path and exact resume action; no unfinished diagnosis is left only in chat context.
 - `verification.md` records Gate 1, Gate 2, every applicable scoped Gate 3, all layer gates, the mandatory coverage result, and all relevant gates.
+- Every changed production file maps to the correctly classified regression test that was RED before its fix.
 - The documentation gate passed through `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`; if no project documentation surface is affected, its workflow analysis and `no_documentation_change_reason` are recorded in `spec.md`, `verification.md`, and `change-summary.md`.
-- Active defect specs use `common-sdd-verify-spec.workflow.md` to record `status: verified` at the stable path.
+- The final context task is routed to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`; its pass record uses the final defect spec path and is reset by any later change.
+- Active defect specs use `common-sdd-verify-spec.workflow.md` to record `status: verified`, synchronize the folder suffix and links, and then keep that verified path stable.
 - A superseded source spec is never rewritten to erase the bug history; links and append-only history explain the relationship.
 
 ## Stop Conditions
@@ -295,10 +299,12 @@ Stop and ask for a new decision when:
 - Domain/application regression was RED before its fix and GREEN after; public-boundary evidence is GREEN, with Boundary RED recorded when outer behavior changed or an approved exception documented.
 - Focused ATDD-style unit/component test was RED before production code and drove the fix.
 - Each applicable scoped Gate 3 approved actual test evidence before production code for that scope.
+- Every production file is linked to its preceding regression `TEST-*`, test type/layer/scope, actual RED reason, and GREEN command; manual QA is supplemental only.
 - The smallest root-cause fix preserves SOLID, Clean Architecture, CQRS, and public contracts.
 - Relevant unit and integration scopes pass; no third backend infrastructure/message suite was added.
 - Final clean-up gate passes for all created/modified files, every in-scope maintained source, test, configuration, CI, and script file is below 150 physical lines, and any necessary refactor is traceable.
 - Final security review passes with a declared role, no unresolved Critical/High findings, and documented OAuth/OIDC or web-session evidence when applicable.
 - Coverage is measured at `>= 90%` for the complete project production scope when production code is in scope, and the affected scope does not regress.
 - Documentation, spec, history, traceability, verification, and workflow routing converge through `RULE-COMMON_SDD_DOCUMENTATION_GATE`.
-- Final validation records the active defect spec as `verified` only after all required evidence passes.
+- Applicable durable AI context, defect snapshot, and index converge through `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`; otherwise it records evidence-backed `context_scope: none`.
+- Final validation records the active defect spec as `verified` only after all required evidence and the final context-snapshot gate pass.

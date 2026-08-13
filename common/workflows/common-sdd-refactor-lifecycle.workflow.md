@@ -1,19 +1,21 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_REFACTOR_LIFECYCLE_WORKFLOW
 trigger: manual
-description: "Behavior-preserving SDD lifecycle for production code, unit tests, and integration tests."
+description: "Behavior-preserving SDD lifecycle for production code, unit/component tests, integration tests, and supporting artifacts."
 ---
 
 # Common SDD Refactor Lifecycle Workflow
 
 Use this workflow only when observable behavior must remain unchanged. If behavior, a public contract, or a User Story changes, use `common-sdd-spec.workflow.md` and `common-sdd-change-lifecycle.workflow.md` instead.
 
-When invoked by `common-sdd-clean-up-gate.workflow.md`, return to that gate after the refactor and rerun the clean-up analysis before security, coverage, or final validation.
+Apply the behavior-preserving exception in `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: production structure may change only behind pre-existing GREEN protection or a new characterization test that passes against current behavior. A RED cycle is mandatory if observable behavior changes.
+
+When invoked by `common-sdd-clean-up-gate.workflow.md`, use its cleanup-category routing table, load only the workflows needed by actual findings, then return to the gate and rerun the analysis before security, coverage, or final validation.
 
 ## Phase 1: Anchor The Refactor
 
 - Find the owning spec, User Stories, scenarios, tasks, tests, and latest history entry.
-- Read `workflow-routing.md` and confirm the primary refactor workflow plus supporting test-evidence and documentation workflows.
+- Read `workflow-routing.md` and confirm this lifecycle as the parent plus one supporting workflow for each cleanup category with findings.
 - Add or confirm a `documentation` task governed by `RULE-COMMON_SDD_DOCUMENTATION_GATE` and routed to `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`; it must cover changed structure, ownership, boundaries, repository maps, and developer guidance.
 - Prepare and show the proposed refactor spec/task update before writing it.
 - Ask for Gate 1 approval before adding a refactor task or changing any spec artifact.
@@ -23,16 +25,17 @@ When invoked by `common-sdd-clean-up-gate.workflow.md`, return to that gate afte
 - Mark every refactor task with `track_id`, `parallelizable`, dependencies, `can_run_with`, ownership, and execution wave.
 - Mark every refactor task with `workflow_id`, `workflow_phase`, and supporting workflow IDs when needed.
 - Each refactor task has one structural outcome, `done_when`, a narrow verification command, and one next step. Split broad cleanup into sequential microtasks.
+- Gate 1 and Gate 2 belong to this parent lifecycle. Reuse their recorded approval across supporting workflows only for the exact approved findings, files, tests, and commands; new scope resets the affected gate instead of causing duplicate approval prompts.
 - If context reaches 60%, stop starting new refactor tasks, update the active spec, and invoke `common-sdd-context-checkpoint.workflow.md` before requesting a new context.
-- Show the written refactor artifacts and ask for Gate 2 approval before creating, modifying, or running characterization/unit/HTTP tests.
+- Show the written refactor artifacts and ask for Gate 2 approval before creating, modifying, or running characterization, unit/component, or integration tests.
 
 ## Phase 2: Protect Existing Behavior
 
 - Start only after Gate 2 approval.
-- Identify existing acceptance, unit, and integration evidence.
+- Identify existing acceptance, unit/component/page, and integration evidence.
 - Add the smallest missing characterization or unit test before production refactoring.
 - Confirm the protection test passes against current behavior.
-- Do not weaken assertions, rewrite scenarios, or change expected HTTP contracts to simplify the refactor.
+- Do not weaken assertions, rewrite scenarios, or change expected public-boundary contracts to simplify the refactor.
 - Invoke `common-sdd-review-test-evidence.workflow.md` and obtain Gate 3 before editing production structure. For characterization tests that are expected to pass, show the passing protection evidence and document why RED is not applicable.
 
 Backend refactors use only two test suites:
@@ -68,6 +71,7 @@ Backend refactors use only two test suites:
 
 - Update `tasks.md`, `parallel-tracks.md`, `traceability.yaml`, `verification.md`, architecture docs, and repository map when structure changed.
 - Update `workflow-routing.md` and pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` by invoking `common-sdd-update-documentation.workflow.md` for every refactor. If its surface analysis finds no affected project documentation, record `no_documentation_change_reason` in `spec.md`, `verification.md`, and `change-summary.md`.
+- Route the last convergence task to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`; update architecture/ownership context and the feature snapshot when the project owns those surfaces.
 - Add an append-only history entry when the refactor changes architecture or ownership.
 - Report protected behavior, structural changes, tests run, actual agent count, and unverified scope.
 
@@ -75,7 +79,7 @@ Backend refactors use only two test suites:
 
 - Observable behavior and public contracts are unchanged.
 - Protection tests existed before production refactoring.
-- Gate 3 approved the actual test evidence before production refactoring.
+- When production structure changed, Gate 3 approved the actual protection evidence before that edit.
 - Unit tests pass.
 - Relevant integration tests pass.
 - No architecture boundary was weakened.
@@ -83,3 +87,4 @@ Backend refactors use only two test suites:
 - Clean Architecture, named use-case ownership, and all five SOLID checks were reviewed and pass: actor-based SRP, OCP, LSP, ISP, and DIP.
 - Spec artifacts and implementation converge.
 - The documentation gate passed through `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`, including an explicit inspected-surface/no-change record when no project documentation was affected.
+- The context-snapshot gate passed against the final spec path after every structure, documentation, and status-path change.

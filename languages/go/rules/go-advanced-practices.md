@@ -50,7 +50,7 @@ Use Go's simple, explicit style first. Apply advanced patterns only when they so
 - Use concrete types when there is one implementation and no boundary, substitution, or test isolation need.
 - Prefer composition over embedding for code reuse.
 - Embed only when the outer type must intentionally expose the embedded type's behavior.
-- Avoid generic repositories and broad CRUD abstractions unless the project already has a proven shared contract.
+- Reject generic, entity-wide, multi-query, and renamed repositories. Compose one-method command/query ports at the consumer and use one Infrastructure adapter type per port behavior.
 
 ## Decorators
 

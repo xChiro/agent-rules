@@ -46,9 +46,10 @@ Onnodo.FleetTracking/
   Telemetries/
     Entities/
     Processing/
-    Repositories/
     Application/
       Ports/
+        Commands/
+        Queries/
 
 Onnodo.FleetTracking.DataAccess/
   Telemetries/
@@ -68,11 +69,15 @@ Helpers/Utility.cs
 
 ## CQRS Ports
 
-Use focused ports that describe the behavior needed by the consumer.
+Use focused ports that describe the behavior needed by the consumer. Every port is classified as a command or query and lives in its own file.
 
 Place port interfaces in the Application layer, near the use case or application module that consumes them. Infrastructure projects such as `DataAccess` or message adapters implement those Application ports; they do not own the contracts. Domain does not own persistence, messaging, clock, ID-generation, session, or external API ports.
 
 CQRS is implemented with explicit Application interfaces, concrete use case classes, and normal DI registration. Do not use MediatR, mediator pipelines, request handlers, or in-process buses to implement application CQRS.
+
+Each port interface exposes exactly one executable operation for one command/query behavior. A checker, validator, clock, ID provider, or external lookup is query-shaped when it does not mutate business state. Represent filters, pagination, optional criteria, and other variations of that same behavior with a typed request/options record passed to the single operation; never add unrelated methods or mix reads and writes.
+
+Infrastructure mirrors the contract: create one adapter class/file per command/query port behavior. Adapters may share an internal provider client, `DbContext` factory, transaction component, or mapper, but one adapter must not implement several unrelated ports or recreate an entity-wide repository behind a different name.
 
 Good:
 
@@ -88,7 +93,7 @@ public interface IGetDeviceSettingByDeviceId
 }
 ```
 
-Avoid generic repositories unless the project already has one and changing it is out of scope:
+Do not create or extend generic, entity-wide, or repository-shaped interfaces:
 
 ```csharp
 public interface IRepository<T>
@@ -134,7 +139,8 @@ Do not pass EF DTOs, broker messages, `IActionResult`, `ProblemDetails`, or `DbC
 
 Create only what the current use case needs.
 
-- Do not add or use MediatR, mediator pipelines, request/notification handlers, AutoMapper, Result libraries, generic repositories, service locators, factories, builders, or decorator pipelines by default.
+- Do not add or use generic, entity-wide, multi-query, or renamed repositories.
+- Do not add or use MediatR, mediator pipelines, request/notification handlers, AutoMapper, Result libraries, service locators, factories, builders, or decorator pipelines by default.
 - Do not add an interface for a private helper or concrete class that does not cross a boundary.
 - Do not add ports "for future use".
 - Delete unused ports, test doubles, request fields, DTO properties, and packages.
@@ -185,6 +191,7 @@ Before finishing a change:
 - Core has no references to infrastructure or transport packages.
 - Each use case has one actor and one business outcome.
 - Ports are behavior-specific, consumer-owned, and defined in Application.
+- Every port interface and matching Infrastructure adapter owns exactly one command/query behavior; same-behavior variations use a typed request/options record.
 - CQRS uses Application interfaces and DI directly, not MediatR or mediator abstractions.
 - Mapping does not leak external models inward.
 - New code follows existing project naming unless the task is explicitly a refactor.

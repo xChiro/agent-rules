@@ -76,6 +76,8 @@ Create interfaces for real boundaries:
 
 Define these boundary interfaces as Application ports near the use case that consumes them. Infrastructure and hosts implement or adapt them; Domain does not own these contracts.
 
+Each port interface has one executable operation for exactly one CQRS command/query behavior. Register one Infrastructure adapter class/file for that port only; shared provider clients/mappers stay private. Use a typed request/options record for variants of the same behavior and never register a generic, entity-wide, multi-query, or renamed repository.
+
 Do not create interfaces only because DI can register them.
 
 ## Lifetimes

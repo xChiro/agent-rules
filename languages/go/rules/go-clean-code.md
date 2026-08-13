@@ -55,6 +55,7 @@ Clean coding rules for writing idiomatic, maintainable Go code following Clean A
 ### Go CQRS File And Port Granularity (CRITICAL)
 - Every named `struct` and `interface` declaration used by CQRS has its own `snake_case.go` file; do not place a second named struct or interface in that file. Anonymous structs are not file-level type declarations.
 - Every CQRS command, query, and validation interface exposes exactly one method for exactly one behavior. If a consumer needs two behaviors, define two consumer-owned interfaces and compose them in the use case; never widen a port into a god repository.
+- Every Infrastructure adapter type/file implements one such port behavior. Provider clients/mappers may be shared privately, but one adapter must not collect unrelated operations or recreate a repository.
 - The file name must match the primary struct or interface, and the interface must remain next to the consumer that owns the required behavior.
 
 ### Method Responsibility Rule (CRITICAL)

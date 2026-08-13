@@ -6,7 +6,7 @@ description: "End-to-end SDD lifecycle for any code change: spec, inside-out TDD
 
 # Common SDD Change Lifecycle Workflow
 
-Use this workflow as the parent lifecycle for feature work, integration work, UI behavior, infrastructure changes, and refactors. Apply `RULE-COMMON_INSIDE_OUT_DEVELOPMENT` to every backend behavior slice. For a defect, invoke `common-sdd-fix-bug.workflow.md` first; it owns diagnosis, classification, regression evidence, and the decision to evolve or preserve the existing contract. Language-specific workflows may add details, but they must not skip test-first evidence or reorder outer production ahead of the core.
+Use this workflow as the parent lifecycle for feature work, integration work, UI behavior, infrastructure changes, and refactors. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT` to every production behavior change and `RULE-COMMON_INSIDE_OUT_DEVELOPMENT` to every backend behavior slice. For a defect, invoke `common-sdd-fix-bug.workflow.md` first; it owns diagnosis, classification, regression evidence, and the decision to evolve or preserve the existing contract. Language-specific workflows may add details, but they must not skip test classification or RED evidence, permit manual QA as primary evidence, or reorder outer production ahead of the core.
 
 ## Phase 1: Prepare And Show The SDD Plan Read-Only
 
@@ -28,9 +28,11 @@ Include:
 - Existing behavior that must remain unchanged.
 - Parallel track constraints: maximum agents, ownership boundaries, dependencies, and merge order.
 - Test ID strategy for acceptance and unit-level tests.
+- A test-level decision for every behavior partition: `unit`, `component`, `integration`, `contract`, or risk-selected `e2e`, with its owning layer/scope, path, standalone command, expected RED reason, and mapped production files.
 - Proposed spec folder and exact artifact files.
 - Proposed `workflow-routing.md` with the primary and supporting workflow for every SDD phase and task.
 - Proposed documentation gate: `RULE-COMMON_SDD_DOCUMENTATION_GATE` with a final `documentation` task routed to `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`; identify affected project/SDD documentation surfaces or the evidence required for a no-change outcome.
+- Proposed final context task routed to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`, including durable AI context, snapshot, index, final spec path, and the evidence required for `context_scope: none`.
 - Sequential and parallel tasks, track IDs, dependencies, ownership, execution waves, merge order, and `max_parallel_agents`.
 - Primary `workflow_id`, `workflow_phase`, supporting workflow IDs, and rationale for each task.
 - Context budget plan: small task boundaries, current/next task state, and the checkpoint route if context reaches 60%.
@@ -67,6 +69,7 @@ Cover:
 - Data model and migration impact.
 - Acceptance harness or public boundary to test through.
 - Unit test targets.
+- The mandatory test-selection matrix from `RULE-COMMON_TEST_FIRST_DEVELOPMENT`, specialized to every planned behavior partition. No production task may exist without a preceding test task at the lowest correct owning level.
 - A layer scope map and **Development Sequence And Layer Gates** section covering domain, application, boundary, infrastructure, interface, and composition.
 - A **Domain Model And Business Policy** section that precedes the layer map and identifies capability/context, ubiquitous terms, policy owner, invariants/transitions, domain events, and counterexamples, or justifies `domain: not_affected`.
 - Boundary integration tests needed for backend public wiring and local resources; HTTP is one entry specialization, with component/page tests for frontend behavior.
@@ -103,6 +106,8 @@ Every task must declare:
 - File/module/contract ownership.
 - Execution wave and merge position.
 - One concrete outcome, `done_when`, `verification_command`, and `next_step`.
+- For a test task: `test_id`, `test_type`, `test_layer`, optional `integration_scope`, test path, standalone command, expected RED reason, mapped production files, and `manual_qa: supplemental | not_applicable`.
+- For a production task: `unlocked_by_test_id`, the approved scoped Gate 3, and the exact preceding RED task. One RED may unlock several tightly coupled files only when they implement the same recorded behavior partition.
 
 Good task shape:
 
@@ -117,11 +122,12 @@ T007: Implement the infrastructure adapter and pass its layer gate.
 T008: Implement the delivery interface and pass its layer gate.
 T009: Add composition/IaC last and pass its layer gate.
 T010: Make boundary evidence green, refactor, and run final gates.
+T011: Pass the final context-snapshot gate and verify the spec.
 ```
 
 Each test task also records its independent clean-state command, `depends_on_test_layer: none`, isolation scope, and cleanup. Task ordering opens production layers; it does not make test execution depend on earlier test tasks.
 
-Do not create large mixed tasks. Split work by one scenario, one business rule, one boundary, one adapter, or one protected refactor.
+Do not create large mixed tasks. Split work by one scenario, one business rule, one boundary, one adapter, or one protected refactor. Never combine test creation and production implementation in the same task. A behavior-free test-harness task may precede RED only when it records its files and proves that no production behavior was added.
 
 When no tasks can run concurrently, state why and keep `max_parallel_agents: 1`. When tasks can run concurrently, show the exact task IDs assigned to each agent slot.
 
@@ -130,6 +136,8 @@ When no tasks can run concurrently, state why and keep `max_parallel_agents: 1`.
 Show the written spec artifacts, final User Stories and abstract scenarios, task/track table, parallel execution waves, traceability, risks, layer scope, the first domain/application RED, and either the later executable boundary RED or GREEN `not_affected` verification planned.
 
 Ask explicitly for permission to begin RED. Do not create, modify, or run test code before approval.
+
+Gate 2 does not unlock production code. For each behavior partition, production remains locked until its correctly classified test has run RED for the expected reason and the applicable Gate 3 approves that evidence. Builds, lint, typechecks, coverage, manual QA, or tests added after implementation do not satisfy this precondition.
 
 ## Phase 6: Domain RED, GREEN, Refactor, And Gate
 
@@ -155,6 +163,15 @@ No new adapter, handler, controller, router, cloud client, DI registration, or I
 
 After the core gate, create the smallest executable ATDD evidence at the closest stable boundary when boundary, infrastructure, interface, or composition production is affected. For `integration/http`, enter through the real public boundary. For `integration/infrastructure`, invoke the Application use case with the real adapter path and a real local resource. The BDD scenario is specified first in business language; executable RED must exist before implementing the affected outer production code, and boundary-specific setup belongs in test code and `verification.md`.
 
+For frontend behavior, select before RED:
+
+- `unit` for pure reducers, parsers, validators, mappers, or service policy;
+- `component` for components, hooks, pages, routes, accessibility state, and user interaction;
+- `integration` for a real browser/network/public-entry boundary when the repository owns such a scope; and
+- risk-selected `e2e` only as supplemental journey evidence.
+
+Manual or visual QA may supplement these tests but cannot replace the primary executable RED or unlock a production component, hook, service, style behavior, or route.
+
 For REST, Lambda, SNS, SQS, or a React REST client, invoke the selected supporting workflow before writing boundary-specific RED evidence. Run the test and confirm it fails because outer behavior or wiring is missing, not because core policy is absent. If it passes, investigate whether the behavior already exists, the assertion is weak, or the wrong boundary is under test.
 
 Invoke the evidence workflow with `gate_scope: boundary`. After Gate 3-BOUNDARY approval, record `LAYER-GATE-BOUNDARY-RED: passed`.
@@ -172,6 +189,8 @@ Implement the smallest outer changes in strict dependency order:
 3. Each business module owns its DI and delivery registrations; the executable composition root aggregates module entry points, configuration, IAM/IaC, and deployment wiring last.
 
 Pass `LAYER-GATE-INFRASTRUCTURE`, `LAYER-GATE-INTERFACE`, and `LAYER-GATE-COMPOSITION` as their scopes complete. Make boundary evidence green through the real composition root and required local resources. Do not move business decisions outward to make the boundary test pass.
+
+During every GREEN, edit only the production files mapped to the approved `TEST-*`. If an additional production responsibility is discovered, stop before editing it and open a new RED cycle at its owning test level.
 
 ## Phase 10: Refactor
 
@@ -200,6 +219,7 @@ Baseline:
 - Build/typecheck/lint/format when available.
 - Mandatory `common-sdd-clean-up-gate.workflow.md` for every created/modified file, including names, the strict <150-line limit for in-scope maintained source, test, configuration, CI, and script files, ownership, Clean Code, SOLID, Clean Architecture, CQRS, complexity, duplication, and required behavior-preserving refactors.
 - Mandatory `RULE-COMMON_SDD_DOCUMENTATION_GATE`: after behavior and tests are green, invoke `common-sdd-update-documentation.workflow.md` before final clean-up, security, coverage, or validation review.
+- Mandatory `common-sdd-context-snapshot-gate.workflow.md` as the last convergence gate inside final spec verification.
 
 When relevant:
 
@@ -232,14 +252,16 @@ Before finishing, reconcile:
 - Contracts/schemas/events.
 - Code.
 - Tests.
+- Complete production-file-to-RED-cycle mapping.
 - Documentation.
 - Operational notes.
+- Durable AI context, final feature snapshot, and snapshot index when the project owns those surfaces.
 
 If context reaches 60% before convergence, stop starting new tasks and invoke `common-sdd-context-checkpoint.workflow.md`. Update the active spec folder and request a new context; do not change the lifecycle status merely because the current context is ending.
 
 Invoke `common-sdd-update-documentation.workflow.md` through the traceable `documentation` task for every change. If its surface analysis finds no affected project documentation, record `no_documentation_change_reason` in `spec.md`, `verification.md`, and `change-summary.md`; this explicit workflow result is the only allowed no-change exception.
 
-When all implementation and documentation tasks are done, invoke `common-sdd-verify-spec.workflow.md` to review final evidence, record `status: verified`, and rename the feature folder to its `-verified` suffix.
+When all implementation, documentation, and risk-selected gate tasks are done, invoke `common-sdd-verify-spec.workflow.md`. It owns the final status/path transition and must pass `common-sdd-context-snapshot-gate.workflow.md` against that final path before reporting `status: verified`.
 
 Validation is blocked until the clean-up workflow passes for every created/modified file, every in-scope maintained source, test, configuration, CI, and script file is below 150 physical lines, the security workflow records no unresolved findings, and the coverage workflow records its command, scope, result, threshold, and exclusions in `verification.md` and `change-summary.md`; production scopes must reach `>= 90%`.
 
@@ -249,6 +271,7 @@ Final report should include:
 - User Stories and BDD scenarios covered.
 - Abstract BDD acceptance plus executable boundary evidence.
 - Domain/application RED/GREEN evidence, manual test-double evidence, and every layer-gate result.
+- Test type/layer/scope rationale and mapped production files for every behavior partition; manual QA, when used, is reported only as supplemental evidence.
 - The standardized `red-green-refactor.md` report with one entry per behavior partition.
 - Context checkpoint path and resume instruction when a context handoff occurred.
 - Gate 1, Gate 2, each scoped Gate 3 decision, and the final validation decision.
@@ -261,4 +284,5 @@ Final report should include:
 - Residual risk or manual verification still needed.
 - Any spec-adjustment request, approved delta, repeated gates, and exact resume action.
 - Documentation gate outcome: changed surfaces and verification evidence, or the workflow's inspected-surface `no_documentation_change_reason`.
-- Final validation decision, `-verified` spec path, and any optional context-summary evidence.
+- Context-snapshot gate outcome: AI-context action, snapshot path/action, index, final spec path, source revision, validation commands, and residual context risk.
+- Final validation decision and `-verified` spec path.

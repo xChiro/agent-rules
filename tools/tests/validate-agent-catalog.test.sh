@@ -8,15 +8,76 @@ bash "$repo_root/tools/validate-agent-catalog.sh"
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
-fixture_root="$tmp_dir/catalog"
-mkdir -p "$fixture_root"
-cp -R "$repo_root/." "$fixture_root"
+legacy_fixture_root="$tmp_dir/legacy-catalog"
+mkdir -p "$legacy_fixture_root"
+cp -R "$repo_root/." "$legacy_fixture_root"
 
-printf '\nThe parent owns Gates 1–4.\n' >> "$fixture_root/languages/web/workflows/web-implement-frontend-change.workflow.md"
-if AGENT_CATALOG_ROOT="$fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/stdout" 2>"$tmp_dir/stderr"; then
+printf '\nThe parent owns Gates 1–4.\n' >> "$legacy_fixture_root/languages/web/workflows/web-implement-frontend-change.workflow.md"
+if AGENT_CATALOG_ROOT="$legacy_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/stdout" 2>"$tmp_dir/stderr"; then
   echo "FAIL: legacy Gates 1-4 wording was accepted" >&2
   exit 1
 fi
 rg -q 'legacy completion lifecycle' "$tmp_dir/stderr"
 
-echo "PASS: catalog validator rejects legacy lifecycle wording"
+cleanup_fixture_root="$tmp_dir/cleanup-catalog"
+mkdir -p "$cleanup_fixture_root"
+cp -R "$repo_root/." "$cleanup_fixture_root"
+missing_route='WORKFLOW-COMMON_SDD_REFACTOR_UNIT_TESTS_WORKFLOW'
+sed -i.bak "/$missing_route/d" "$cleanup_fixture_root/common/workflows/common-sdd-clean-up-gate.workflow.md"
+if AGENT_CATALOG_ROOT="$cleanup_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/cleanup-stdout" 2>"$tmp_dir/cleanup-stderr"; then
+  echo "FAIL: clean-up gate without unit-test routing was accepted" >&2
+  exit 1
+fi
+rg -q "clean-up gate does not route $missing_route" "$tmp_dir/cleanup-stderr"
+
+cqrs_fixture_root="$tmp_dir/cqrs-catalog"
+mkdir -p "$cqrs_fixture_root"
+cp -R "$repo_root/." "$cqrs_fixture_root"
+sed -i.bak '/Map each port to one Infrastructure adapter/d' "$cqrs_fixture_root/languages/go/workflows/go-sdd-implement-change.workflow.md"
+if AGENT_CATALOG_ROOT="$cqrs_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/cqrs-stdout" 2>"$tmp_dir/cqrs-stderr"; then
+  echo "FAIL: Go workflow without one Infrastructure adapter per CQRS port was accepted" >&2
+  exit 1
+fi
+rg -q 'does not mirror port granularity in Infrastructure' "$tmp_dir/cqrs-stderr"
+
+react_fixture_root="$tmp_dir/react-catalog"
+mkdir -p "$react_fixture_root"
+cp -R "$repo_root/." "$react_fixture_root"
+sed -i.bak '/Never add or preserve `eslint-disable`/d' "$react_fixture_root/languages/react/rules/react-feature-architecture.md"
+if AGENT_CATALOG_ROOT="$react_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/react-stdout" 2>"$tmp_dir/react-stderr"; then
+  echo "FAIL: React rules without the ESLint suppression policy were accepted" >&2
+  exit 1
+fi
+rg -q 'React architecture rule does not prohibit inline ESLint suppression' "$tmp_dir/react-stderr"
+
+test_first_fixture_root="$tmp_dir/test-first-catalog"
+mkdir -p "$test_first_fixture_root"
+cp -R "$repo_root/." "$test_first_fixture_root"
+sed -i.bak '/RULE-COMMON_TEST_FIRST_DEVELOPMENT/d' "$test_first_fixture_root/languages/web/workflows/web-implement-frontend-change.workflow.md"
+if AGENT_CATALOG_ROOT="$test_first_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/test-first-stdout" 2>"$tmp_dir/test-first-stderr"; then
+  echo "FAIL: production workflow without the test-first rule was accepted" >&2
+  exit 1
+fi
+rg -q 'does not apply RULE-COMMON_TEST_FIRST_DEVELOPMENT' "$tmp_dir/test-first-stderr"
+
+manual_qa_fixture_root="$tmp_dir/manual-qa-catalog"
+mkdir -p "$manual_qa_fixture_root"
+cp -R "$repo_root/." "$manual_qa_fixture_root"
+sed -i.bak 's/Manual or visual QA is supplemental only and never unlocks production code./Manual QA may replace automation./' "$manual_qa_fixture_root/languages/react/workflows/react-implement-feature.workflow.md"
+if AGENT_CATALOG_ROOT="$manual_qa_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/manual-qa-stdout" 2>"$tmp_dir/manual-qa-stderr"; then
+  echo "FAIL: React workflow without executable RED discipline was accepted" >&2
+  exit 1
+fi
+rg -q 'React implementation workflow allows manual QA to replace executable RED' "$tmp_dir/manual-qa-stderr"
+
+context_gate_fixture_root="$tmp_dir/context-gate-catalog"
+mkdir -p "$context_gate_fixture_root"
+cp -R "$repo_root/." "$context_gate_fixture_root"
+sed -i.bak '/WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW/d' "$context_gate_fixture_root/common/workflows/common-sdd-verify-spec.workflow.md"
+if AGENT_CATALOG_ROOT="$context_gate_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/context-gate-stdout" 2>"$tmp_dir/context-gate-stderr"; then
+  echo "FAIL: final verification without the context-snapshot gate was accepted" >&2
+  exit 1
+fi
+rg -q 'does not route the final context-snapshot gate' "$tmp_dir/context-gate-stderr"
+
+echo "PASS: catalog validator rejects legacy lifecycle wording, incomplete clean-up/CQRS routing, missing React ESLint discipline, TDD production-lock regressions, and missing final context gates"

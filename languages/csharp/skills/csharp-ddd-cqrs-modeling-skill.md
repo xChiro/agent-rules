@@ -46,9 +46,12 @@ Use a value object when a primitive has domain meaning or validation.
 - Commands change state: `ICreateBrandCommand`, `ISaveTelemetry`.
 - Queries read state: `IGetBrandById`, `IGetDeviceSettingByDeviceId`.
 - Checkers validate existence/uniqueness: `IBrandExistsChecker`.
-- Keep ports small, behavior-named, and consumer-focused.
+- Classify checkers/validators/providers as queries when they do not mutate state.
+- Give each behavior-named, consumer-focused port interface exactly one executable operation for one command/query behavior.
+- Put filters, pagination, optional criteria, and other variations of the same behavior in a typed request/options record; compose separate ports for separate behaviors.
 - Define port interfaces in Application, near the use case that consumes them.
-- Infrastructure implements Application ports; Domain must not own infrastructure contracts.
+- Infrastructure implements each Application port with one adapter class/file for that behavior; shared provider clients/mappers remain private, and one adapter must not implement several unrelated ports or become repository-shaped.
+- Domain must not own infrastructure contracts.
 - Wire use cases and ports through normal DI. Do not use MediatR, mediator handlers, or in-process buses for CQRS.
 
 ## Use Cases

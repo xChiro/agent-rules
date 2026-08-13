@@ -83,6 +83,9 @@ ports/
 
 - Each named CQRS `struct` and `interface` must be in its own `snake_case.go` file. Do not combine multiple named architectural types in one file.
 - Each CQRS command, query, or validation interface must expose exactly one method representing one behavior. Compose multiple focused interfaces in the use case when more than one behavior is required.
+- Classify every port as a command or query. A validation/checker/provider port is query-shaped when it has no state-changing side effect.
+- Model filters, pagination, optional criteria, and other variations of the same behavior with one typed request value passed to `Execute`; variations never justify extra interface methods.
+- Create one Infrastructure adapter type/file for each focused port behavior. Shared DB/client/transaction/mapping code may be private, but no adapter may implement a bag of unrelated ports or recreate a broad repository.
 
 ### Interface Naming Rules
 - **Commands**: `{Action}{Entity}Command` → `CreateMemberCommand`

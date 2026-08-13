@@ -6,7 +6,7 @@ description: "Implement or evolve a Go REST or API Gateway/Lambda boundary throu
 
 # Go REST API Workflow
 
-Use from `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW` for `rest-endpoint` and `lambda-rest-endpoint` tasks. It is a language adapter, not a replacement for the common lifecycle.
+Use from `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW` for `rest-endpoint` and `lambda-rest-endpoint` tasks. It is a language adapter, not a replacement for the common lifecycle. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`.
 
 ## Route The Supporting Workflows
 
@@ -26,8 +26,8 @@ For `lambda-rest-endpoint`, also load `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`
 2. Write the abstract BDD scenario and obtain Gate 1 before spec writes; obtain Gate 2 before RED.
 3. Model the resource, method, DTOs, errors, auth context, pagination/idempotency, compatibility, and OpenAPI/schema through the common REST workflow.
 4. Complete affected Domain and Application RED/GREEN/refactor cycles first; pass `LAYER-GATE-APPLICATION`. Application tests use the standard `testing` toolchain and hand-written outgoing-port doubles only.
-5. Create the smallest public HTTP RED from the approved scenario, or the use-case-driven Infrastructure RED when an adapter/resource is the affected boundary; invoke Gate 3-BOUNDARY and record the integration scope.
-6. Implement the smallest Go outer change in order: infrastructure adapter, transport DTO/handler, then router/Lambda/DI/IaC composition. Make Infrastructure RED GREEN against the real local resource. Keep `net/http`, router, API Gateway, Lambda, AWS SDK, persistence, and framework types out of domain/application.
+5. Create the smallest public HTTP RED from the approved scenario, or the use-case-driven Infrastructure RED when an adapter/resource is the affected boundary. Record the test type/scope, expected failure, and mapped production files; invoke Gate 3-BOUNDARY.
+6. Implement the smallest mapped Go outer change in order: one Infrastructure adapter type/file for each single-operation command/query port, transport DTO/handler, then router/Lambda/DI/IaC composition. Share provider clients/mappers only as private details; do not create a repository-shaped adapter or implement unrelated ports on one type. A new unmapped responsibility starts another RED cycle before its production edit. Make Infrastructure RED GREEN against the real local resource. Keep `net/http`, router, API Gateway, Lambda, AWS SDK, persistence, and framework types out of domain/application.
 7. Keep `context.Context` and cancellation flowing into application ports and I/O. Put `ToApplication`/`FromApplication` on transport DTOs and `FromDomain`/`ToDomain` on persistence DTOs.
 8. For Lambda, use the common Lambda workflow: thin event adapter, explicit payload version, reusable clients outside invocation, no request state in globals, bounded timeout/concurrency, least-privilege IAM, and cost evidence.
 9. Make the HTTP integration evidence GREEN through the real local listener or Lambda HTTP emulator and local resources. Do not call handlers directly and do not create another backend runtime suite.
@@ -36,4 +36,4 @@ For `lambda-rest-endpoint`, also load `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`
 
 ## Done When
 
-The Go boundary preserves REST semantics, dependency direction, DTO-owned mapping, CQRS separation where used, cancellation, compatibility, and observable HTTP evidence; Lambda-specific settings and cost choices are explicit when applicable.
+The Go boundary preserves REST semantics, dependency direction, DTO-owned mapping, one command/query behavior and one `Execute` operation per Application port, one matching Infrastructure adapter per port behavior, cancellation, compatibility, and observable HTTP evidence; Lambda-specific settings and cost choices are explicit when applicable.

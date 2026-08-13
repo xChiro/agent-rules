@@ -1,14 +1,14 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW
 trigger: manual
-description: "Mandatory final clean-up gate before an SDD spec can enter verified status, with Clean Code analysis, Fowler refactoring, ownership checks, and a strict source-file size limit."
+description: "Mandatory final clean-up gate for production code, tests, and supporting components before an SDD spec can enter verified status."
 ---
 
 # Common SDD Clean Up Gate Workflow
 
 Run this workflow after the behavior is Green and before the final security, coverage, and validation review. It is mandatory before an SDD spec enters verified status. The gate reviews every file created or modified by the spec and performs the behavior-preserving refactoring required to leave the change clean, understandable, and below the source-file size limit.
 
-Load `common-code-quality-guardrails.md`, the applicable language rules, `common-architecture-guardrails.md`, and `common-sdd-refactor-lifecycle.workflow.md`. This workflow is language-neutral. Delegate implementation details to `go-sdd-refactor-code`, `csharp-sdd-refactor-code`, or the applicable React/Web workflow while keeping this common workflow as the clean-up gate owner.
+Load `common-code-quality-guardrails.md`, `common-architecture-guardrails.md`, the applicable language rules, and `common-sdd-refactor-lifecycle.workflow.md`. Then load only the category workflows selected by the routing table below; do not preload every refactor workflow. This common workflow owns the gate and final decision.
 
 ## Clean Up Gate Principles
 
@@ -18,6 +18,7 @@ Load `common-code-quality-guardrails.md`, the applicable language rules, `common
 4. Refactoring is part of this gate, not merely a recommendation. It is allowed only when behavior remains unchanged, tests are green, and the refactor lifecycle approvals are satisfied.
 5. If the finding requires a behavior, contract, security, data, or architecture decision change, stop and return to spec evolution instead of hiding it in a refactor.
 6. The final security and coverage gates run after this gate so they validate the final post-clean-up code.
+7. Production code, test code, and supporting components are separate cleanup categories. A finding is fixed through its owning workflow, not directly from this gate.
 
 ## Phase 1: Establish The Review Scope
 
@@ -59,6 +60,21 @@ Record:
 - The duplicate-code review scope, including changed files, adjacent implementations, generated-code exclusions, and the detection method used.
 - The quality commands, tool versions, configuration, and reports that will be used.
 - Parallel tracks and agent slots. Default `max_parallel_agents: 1`; quality review and refactor ownership must not overlap.
+
+Classify every maintained file once and record its selected workflow in `workflow-routing.md`:
+
+| Cleanup category | Required supporting workflow |
+|---|---|
+| Backend production code | `WORKFLOW-COMMON_SDD_REFACTOR_PRODUCTION_CODE_WORKFLOW` plus the Go/C# refactor adapter |
+| React/Web components, pages, hooks, services, styles, or other frontend production code | Applicable React/Web workflow under `WORKFLOW-COMMON_SDD_REFACTOR_LIFECYCLE_WORKFLOW` |
+| Backend unit tests or frontend unit/component/page/route tests | `WORKFLOW-COMMON_SDD_REFACTOR_UNIT_TESTS_WORKFLOW` |
+| Infrastructure integration tests | `WORKFLOW-COMMON_SDD_REFACTOR_INTEGRATION_TESTS_WORKFLOW` |
+| HTTP or equivalent public-boundary integration tests | `WORKFLOW-COMMON_SDD_REFACTOR_HTTP_TESTS_WORKFLOW` |
+| Legacy test-suite layout | `WORKFLOW-COMMON_SDD_MIGRATE_LEGACY_TESTS_WORKFLOW` |
+| GitHub Actions/CI | `WORKFLOW-COMMON_SDD_CREATE_GITHUB_ACTIONS_PIPELINE_WORKFLOW` |
+| Project documentation | `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` |
+
+Contracts, schemas, configuration, IaC, migrations, and scripts use the workflow of the production or boundary component they support. If ownership is ambiguous, stop and resolve it; do not invent a generic fallback workflow. Review every category, but load and invoke a supporting workflow only when that category has a finding. The refactor lifecycle owns Gates 1–2 once per approved cleanup wave and Gate 3 per affected production scope; supporting workflows reuse that evidence when their exact files and actions are already in scope.
 
 ## Phase 2: Analyze Files, Names, And Ownership
 
@@ -109,7 +125,8 @@ Review manually where tools do not provide deterministic evidence:
 - SOLID and interface ownership. Apply all five principles: SRP using Robert C. Martin's *Clean Architecture* definition — **a module should be responsible to one, and only one, actor** — plus OCP, LSP, ISP, and DIP. Identify the actor, reasons to change, variation boundary, substitutability contract, interface consumer, and inward dependency for each affected module; do not reduce SRP to one method, one statement, or one function per class.
 - Clean Architecture has two distinct views: ownership/development progresses Domain policy → Application use case/ports → Infrastructure/Interface → Composition; compile-time dependencies point inward as Composition/Interface/Infrastructure → Application → Domain. Verify both, plus a named use-case owner for every actor-visible backend behavior.
 - Provider-neutral inner-layer naming is part of the same boundary check. A port such as `EventPublisher` or `NotificationStore` may be implemented by `KafkaEventPublisher` or `DynamoNotificationStore` only in Infrastructure; the concrete provider name must not appear in Domain/Application symbols, paths, DTOs, events, or errors.
-- CQRS command/query separation, projection ownership, state mutation, and naming.
+- CQRS command/query separation, projection ownership, state mutation, and naming. Verify that each Application port interface exposes one executable operation for exactly one command/query behavior, with same-behavior variants represented by a typed request/options value.
+- Repository-pattern checks cover both contracts and implementations: reject generic/entity-wide CRUD ports, multi-query interfaces, renamed repositories, infrastructure adapters that collect multiple operations, and concrete types that implement a bag of unrelated ports. Require one focused Infrastructure adapter implementation per port behavior; shared provider clients/mappers may remain private.
 - REST/Lambda handlers, controllers, composition roots, and adapters remain thin.
 - Business rules, authorization, mapping, validation, and error decisions have one owning layer.
 - Duplicated code is removed when it represents the same business rule, validation, authorization, mapping, error decision, session policy, or infrastructure setup. Extract only to the correct owner; do not create a shared abstraction merely because two snippets look alike.
@@ -134,7 +151,7 @@ One or more findings require a structural improvement that preserves behavior, o
 2. Link every finding to a User Story/requirement/scenario when relevant, a `TEST-*` protection test, track, owned files, and verification command.
 3. Update `plan.md`, `tasks.md`, `parallel-tracks.md`, `workflow-routing.md`, and `traceability.yaml`.
 4. Add an append-only history entry explaining the quality finding and non-goal.
-5. Invoke `common-sdd-refactor-lifecycle.workflow.md` and the language refactor adapter. Do not edit production code directly from this gate.
+5. Invoke `common-sdd-refactor-lifecycle.workflow.md` with every supporting workflow selected by the cleanup-category table. Do not edit production code or tests directly from this gate.
 
 ### Spec Or Behavior Change Required
 
@@ -152,6 +169,7 @@ When refactoring is required:
 - Confirm existing acceptance, unit, HTTP integration, or component evidence protects the behavior. Add characterization/unit protection first when it does not.
 - Obtain the refactor lifecycle Gate 1 and Gate 2 approvals before creating or modifying protection tests.
 - Invoke `common-sdd-review-test-evidence.workflow.md` and obtain Gate 3 before production structure changes. Passing characterization evidence is acceptable when RED is not applicable; document why.
+- Execute each finding through its selected category workflow. A cleanup wave may cover multiple categories, but each task has one category, owned file set, verification command, and supporting workflow.
 - Make one rename, extraction, responsibility move, duplication removal, or boundary correction at a time.
 - For conditional smells, use one named Fowler refactoring at a time and record the before/after decision owner; prefer Extract Function, Decompose Conditional, Replace Nested Conditional with Guard Clauses, Consolidate Conditional Expression, Replace Conditional with Polymorphism/State/Strategy, Introduce Special Case, or Replace Parameter with Explicit Methods when the smell and domain variation justify them. Do not replace a simple guard or closed classification with pattern ceremony.
 - Keep Clean Architecture dependency direction, SOLID, CQRS, error identity, cancellation, resource ownership, and public contracts unchanged.
@@ -210,6 +228,7 @@ Only after this gate passes may the final security gate, coverage gate, and `com
 - Duplication, complexity, dead code, Clean Code, all five SOLID principles, actor-based SRP, named use cases, Clean Architecture, and CQRS checks pass or have approved exceptions.
 - Spaghetti code and actionable code smells were removed, or each remaining exception has evidence, an owner, an expiry, and human approval.
 - Every meaningful duplicate in changed or adjacent code was removed, assigned one owning module, or documented as intentional with an explicit coupling rationale and human approval.
+- Every production, unit/component test, infrastructure-integration, and public-boundary finding was resolved through its routed supporting workflow; applicable CI, documentation, and test-migration workflows were also recorded.
 - Any necessary refactor followed `common-sdd-refactor-lifecycle.workflow.md`, used a named behavior-preserving Fowler transformation where applicable, and kept tests green with Gate 3 evidence before production structure changes.
 - No behavior, contract, security, data, or authorization change was hidden as a quality refactor.
 - `code-quality-review.md`, `verification.md`, `change-summary.md`, routing, traceability, history, and code converge.

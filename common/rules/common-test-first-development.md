@@ -1,0 +1,82 @@
+---
+rule_id: RULE-COMMON_TEST_FIRST_DEVELOPMENT
+trigger: model_decision
+description: "Mandatory test-first protocol: classify the test, prove RED, implement only the mapped production behavior, and refactor while GREEN."
+---
+
+# Common Test-First Development
+
+Apply this rule to every workflow that creates or changes production behavior. BDD and an approved spec describe the intended outcome; they do not replace an executable test. Manual QA, a build, typecheck, lint, coverage, or a test written after implementation cannot authorize production code.
+
+## Non-Negotiable Production Lock
+
+Before editing a production file for a behavior partition, the agent must have:
+
+1. one recorded behavior partition and stable `TEST-*` ID;
+2. the appropriate `test_type` and, when applicable, `test_layer` and `integration_scope`;
+3. the exact standalone test command and expected failure reason;
+4. executable test code that was run and is RED for the intended missing behavior;
+5. evidence that mapped production files are unchanged for the current cycle; and
+6. the scoped Gate 3 approval required by the owning lifecycle.
+
+The approved RED unlocks only the production files and behavior mapped to that cycle. If GREEN requires an unplanned production responsibility, stop, keep production unchanged, add a new test-first cycle, and obtain the applicable evidence approval. Do not pre-create production types, interfaces, DTOs, schemas, services, handlers, adapters, components, hooks, configuration, or wiring “for the next test.”
+
+A test may initially fail to compile only when the missing production symbol is the intended behavior boundary, the failure is narrow and recorded, and the rest of the test is valid. Toolchain, syntax, fixture, environment, or unrelated compilation failures are invalid RED.
+
+Test harness changes may precede RED only when they are the minimum required to execute the test and contain no production behavior. Record them as `test_harness`, list their files, and prove production files stayed unchanged.
+
+## Select The Test Before Writing It
+
+Choose the lowest test level that can prove the behavior at its owning boundary:
+
+| Production responsibility | Required primary test |
+| --- | --- |
+| Domain invariant, value object, entity transition, or pure business policy | `test_type: unit`, `test_layer: domain` |
+| Application command, query, orchestration, or outgoing-port policy | `test_type: unit`, `test_layer: application` |
+| Pure frontend function, reducer, parser, validator, mapper, or service policy | `test_type: unit`, `test_layer: application` |
+| Component, hook, page, route, accessibility state, or user interaction | `test_type: component`, `test_layer: boundary` |
+| REST, message, worker, CLI, or other real public entry plus delivery/composition | `test_type: integration`, `test_layer: boundary`, `integration_scope: http` or the equivalent public-entry scope |
+| Owned database, queue, cache, storage, cloud adapter, or migration behavior | `test_type: integration`, `test_layer: infrastructure`, `integration_scope: infrastructure`; enter through the Application use case and use the real local resource |
+| Third-party HTTP/API client translation, timeout, or failure mapping | `test_type: integration`, `test_layer: infrastructure`, `integration_scope: infrastructure`; use WireMock or an approved controlled simulator |
+| Checked-in CI, IaC, schema, or configuration behavior | `test_type: contract`, `test_layer: composition`; run the repository's executable policy/schema/template validator |
+| Critical cross-system user journey selected by risk | `test_type: e2e`, `test_layer: boundary`; supplemental to, never a replacement for, the owning unit/component/integration RED |
+
+Backend runtime tests still use only the canonical `unit` and `integration` suites. `contract` is an executable artifact/policy check and `e2e` is a risk gate, not a third backend runtime suite.
+
+Do not choose a unit test for framework wiring, persistence, serialization, routing, or infrastructure just because it is faster. Do not choose integration/E2E when a domain or application unit test owns the rule. A public-boundary scenario may supplement inner tests but cannot replace them.
+
+## RED → GREEN → REFACTOR Micro-Cycle
+
+Execute one behavior partition at a time:
+
+1. **Classify** — record `test_type`, layer/scope, test path, standalone command, expected failure, mapped production files, and why this is the lowest correct level.
+2. **RED** — write only the test and minimum behavior-free harness, run it independently from clean state, and confirm the actual failure matches the expected missing behavior.
+3. **Review** — invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW`; production remains locked until its scoped approval.
+4. **GREEN** — write the smallest mapped production change that makes the current test pass. Do not add behavior for later scenarios.
+5. **Verify GREEN** — run the focused test, then the affected standalone layer/scope command. Both must pass.
+6. **REFACTOR** — improve structure only while green; after each small change rerun the narrowest relevant command.
+7. **Record** — complete the cycle in `red-green-refactor.md` before starting the next partition.
+
+Never batch several RED tests and then implement them as one large GREEN unless the approved spec proves they are one indivisible behavior partition. Prefer one failing example and one minimal production response at a time.
+
+## Existing Behavior And Refactors
+
+A behavior-preserving refactor does not manufacture a failing test. It requires existing GREEN protection or a new characterization test that passes against the current behavior, followed by Gate 3 evidence before production structure changes. If the task changes observable behavior, it is not a refactor and must return to a normal RED cycle.
+
+A production defect starts with a regression test at the lowest owning layer. Add public-boundary regression evidence when the defect is observable there or the root cause is outer wiring. Never fix first and add the regression test afterward.
+
+## Required Evidence
+
+For every production file changed, `tasks.md`, `traceability.yaml`, and `red-green-refactor.md` must identify:
+
+- `behavior_partition_id`;
+- `test_id`, `test_type`, `test_layer`, and optional `integration_scope`;
+- test file and standalone command;
+- expected and actual RED reason;
+- scoped Gate 3 decision;
+- mapped production files;
+- focused and layer/scope GREEN commands;
+- refactor command/result; and
+- `manual_qa: supplemental | not_applicable`, never `primary`.
+
+Final validation fails when a changed production file has no mapping to an approved RED/GREEN cycle, when the selected test level does not own the behavior, or when repository history/evidence shows production preceded its test.

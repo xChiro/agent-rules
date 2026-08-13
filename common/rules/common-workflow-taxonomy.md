@@ -50,6 +50,7 @@ common-sdd-mutation-gate.workflow.md
 common-sdd-critical-e2e.workflow.md
 common-sdd-validate-change.workflow.md
 common-sdd-context-checkpoint.workflow.md
+common-sdd-context-snapshot-gate.workflow.md
 common-sdd-security-gate.workflow.md
 common-sdd-create-github-actions-pipeline.workflow.md
 common-rest-api-design.workflow.md
@@ -71,11 +72,13 @@ csharp-rest-api.workflow.md
 csharp-sdd-refactor-code.workflow.md
 ```
 
-Do not add one workflow per endpoint, use case, adapter, event, consumer, or DI registration. The four common refactor tools are intentional category-level tools: production code, Domain/Application unit tests, infrastructure integration tests, and HTTP integration tests. They specialize the common refactor lifecycle; they do not create additional runtime suites. Documentation uses the common documentation workflow and is routed per task.
+Do not add one workflow per endpoint, use case, adapter, event, consumer, or DI registration. The four common refactor tools are intentional category-level tools: production code, backend or frontend unit-level tests, infrastructure integration tests, and HTTP/equivalent public-boundary integration tests. They specialize the common refactor lifecycle; they do not create additional runtime suites. The clean-up gate classifies every changed file, invokes only the categories with findings, and routes documentation, CI, and legacy test topology through their existing workflows.
 
 Every SDD lifecycle also loads `RULE-COMMON_SDD_DOCUMENTATION_GATE`. The gate is mandatory for create, evolve, fix, refactor, implementation, pipeline, and validation workflows; it always invokes `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` and records either updated surfaces or an explicit `no_documentation_change_reason`.
 
 React keeps `react-implement-feature.workflow.md`, `react-rest-api-client.workflow.md`, and the specialized `react-create-hbk-webapp-template.workflow.md`. Web keeps `web-implement-frontend-change.workflow.md`.
+
+Frontend component, page, route, hook, and service tests route to `WORKFLOW-COMMON_SDD_REFACTOR_UNIT_TESTS_WORKFLOW` plus the applicable React/Web rules. They remain frontend project tests and do not alter the backend two-suite taxonomy.
 
 ## Backend Work Types
 
@@ -142,6 +145,8 @@ Every pull request runs `common-sdd-validate-change.workflow.md` through the `sd
 
 `common-sdd-context-checkpoint.workflow.md` is the canonical continuity workflow. It pauses new work at 60% context usage and creates a resumable handoff in the active spec folder; it does not change the spec lifecycle status.
 
+`common-sdd-context-snapshot-gate.workflow.md` is the mandatory final convergence gate. It updates durable AI context and one indexed feature snapshot when those surfaces exist or reusable knowledge requires initialization; otherwise it records evidence-backed `context_scope: none`. It validates the final spec path after all other gates pass and is not an in-progress checkpoint.
+
 `common-bdd-specification.workflow.md` is the only common workflow for BDD meaning. Language and boundary workflows may define execution details, but must not change the business-language scenario contract.
 
 `common-test-assertion-structure.md` is the common test layout: BDD uses Given/When/Then, code uses `// Arrange`, `// Act`, and `// Assert`, `// Act` has exactly one executable statement on one physical line that executes the layer-appropriate SUT/use case/public boundary, and assertions are only in `// Assert`.
@@ -198,4 +203,4 @@ Do not keep alias/stub workflow files. Git history and this mapping preserve mig
 - Give every stable ID an intent-revealing human title; task/change titles start with an action verb, and behavior/test titles state observable intent.
 - Keep provider names out of general lifecycle filenames; dedicated provider-boundary workflows may name AWS when the resource/IaC/retry contract is provider-specific, as with Lambda, SNS, and SQS.
 - Route every spec phase and task through `workflow-routing.md`; use the canonical frontmatter `workflow_id`, not a filename guess.
-- Final evidence routing uses `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; the feature folder remains at its stable path.
+- Final evidence routing uses `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; it synchronizes the status suffix and all references atomically, then the verified path remains stable.

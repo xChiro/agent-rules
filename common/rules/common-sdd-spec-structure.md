@@ -210,11 +210,11 @@ Minimum useful spec:
 - `plan.md`: a mandatory **Domain Model And Business Policy** section before architecture, followed by contracts, data, risks, testing strategy, observability, rollout/rollback, and **Development Sequence And Layer Gates** with canonical `layer_scope` YAML when backend code is in scope; `domain: not_affected` also requires `domain_not_affected_reason`.
 - `security-review.md`: final security scope, identity role, trust boundaries, OAuth/OIDC and web-session evidence when applicable, scan commands, findings, exceptions, and security-gate decision. Every spec entering `verified` must contain it, including a `security_role: none` review when security impact is unchanged.
 - `code-quality-review.md`: final review of every spec-created or spec-modified file, names, limits, ownership, Clean Code/SOLID/Clean Architecture/CQRS checks, findings, refactors, exceptions, and quality-gate decision. Every spec entering `verified` must contain it.
-- `tasks.md`: inside-out ordered small tasks, each traceable to a requirement and verification method. Each backend task declares `development_layer`, `layer_gate`, one concrete outcome, `done_when`, `verification_command`, `next_step`, and explicit ownership/dependencies.
+- `tasks.md`: test-first, inside-out ordered small tasks, each traceable to a requirement and verification method. Every test task declares `test_id`, `test_type`, `test_layer`, optional `integration_scope`, standalone command, expected RED reason, mapped production files, and manual-QA role. Every production task declares `unlocked_by_test_id` and its scoped Gate 3; backend tasks also declare `development_layer`, `layer_gate`, one concrete outcome, `done_when`, `verification_command`, `next_step`, and explicit ownership/dependencies.
 - `workflow-routing.md`: selected primary/supporting workflows for each SDD phase and task, with rationale.
 - `parallel-tracks.md`: safe concurrent work plan, maximum agent count, track ownership, dependencies, write boundaries, and merge order.
 - `traceability.yaml`: requirement -> scenario -> task -> test -> contract/metric links.
-- `verification.md`: checks run, manual QA evidence, unverified scope, and residual risk.
+- `verification.md`: checks run, production-to-test mapping, test type/layer/scope, actual RED and GREEN evidence, supplemental manual QA, unverified scope, and residual risk.
 - `red-green-refactor.md`: standardized RED, GREEN, and REFACTOR commands, failures, implementation evidence, and behavior-preservation evidence.
 - `handoffs/`: append-only Architect, Tester, Coder, and Reviewer handoffs when multiple agents participate.
 - `handoffs/context-checkpoints/`: append-only continuation handoffs created when AI context reaches the 60% pause threshold; use `common/templates/context-handoff.md`.
@@ -236,6 +236,14 @@ Add optional files only when useful:
 ## Context Continuity
 
 Context checkpoints are interim handoffs, not lifecycle evidence. At 60% consumed context, stop starting new tasks and update the active spec before requesting a context change. The checkpoint must leave `tasks.md`, `change-summary.md`, `verification.md`, `workflow-routing.md`, and `traceability.yaml` consistent enough for another AI to resume without reconstructing hidden context. Use `WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW` and `tools/create-sdd-context-checkpoint.sh` when a context meter is available.
+
+## Final Context Snapshot Gate
+
+Every spec routes its last convergence task to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`. When the repository owns durable AI context or `specs/context/ai-snapshots/`, update the current context, one compact feature snapshot, and the snapshot index. Use `common/templates/ai-context-snapshot.md`; canonical metadata is `snapshot_id`, `snapshot_title`, `artifact_id`, `artifact_title`, `feature_id`, `feature_title`, `spec_id`, `spec_title`, `status`, `spec_path`, `captured_at`, `source_revision`, `supersedes`, and `superseded_by`.
+
+The index is the AI entry point. It identifies the current snapshot per feature and links to the snapshot file plus actual spec path. An AI loads the index, one relevant snapshot, and then the owning spec only when deeper evidence is needed.
+
+Publish `CONTEXT-SNAPSHOT-GATE: passed` only with the successful final status/path transition, after validating its candidate links. Any later code, spec, test, documentation, gate, or path change resets it. Context checkpoints remain in-progress operational state; final snapshots are compact completion context.
 
 ## Human Change Summary
 
@@ -316,11 +324,11 @@ The spec is a living source of truth. Use these lifecycle states in `spec.md` an
 - `approved`: the intent and plan are approved for implementation.
 - `active`: implementation or validation work is currently in progress.
 - `implemented`: the approved behavior is implemented, but validation evidence is still open.
-- `verified`: the implementation, tests, architecture, documentation, and risk-selected gates agree with the spec, and the final evidence review explicitly approved recording that state.
+- `verified`: implementation, tests, architecture, documentation, risk-selected gates, and applicable durable AI context/indexed snapshot agree with the spec; final review and `CONTEXT-SNAPSHOT-GATE` both passed, or the gate recorded evidence-backed `context_scope: none`.
 - `superseded`: another spec replaces this intent; link both specs and preserve history.
 - `retired`: the behavior is intentionally removed or no longer maintained; record the decision and impact.
 
-Use `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` for the final evidence review. It records `verified` in `spec.md` and synchronizes the feature folder to its `-verified` suffix after approval. Context checkpoints under `handoffs/context-checkpoints/` remain operational handoffs and never replace the active spec, traceability, verification, or append-only history. A repository may maintain an optional context summary for onboarding, but it is not lifecycle evidence.
+Use `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` for the final evidence review. It applies the approved status/path transition, invokes `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` against the final path, and reports `verified` only after that gate passes. Context checkpoints remain operational handoffs and never replace the active spec, traceability, verification, append-only history, or final indexed snapshot.
 
 ## User Story Format
 
@@ -400,7 +408,7 @@ Default principles:
 - Keep business rules in the owning domain/application/use case or frontend behavior boundary, not in adapters, controllers, views, persistence models, or framework callbacks.
 - Name Application use cases with agent nouns that reveal the capability and actor-facing responsibility, for example `PartyCreator`, `MemberEnroller`, or `OrderCanceller`; use `party-creator` in human-facing slugs. Do not use generic `*UseCase`, `*Service`, or `*Handler` names for the use case itself.
 - Keep boundary mapping owned by the DTO that represents the external shape: persistence DTOs map domain values to database schemas and back, transport DTOs map requests/responses, and message DTOs map event payloads. Keep these functions colocated with the DTO and free of I/O, authorization, orchestration, and business policy.
-- Do not add speculative layers, generic repositories, mediators, factories, or extension points unless the spec explains the current behavior or risk they protect.
+- Do not add speculative layers, mediators, factories, or extension points unless the spec explains the current behavior or risk they protect. Do not add generic, entity-wide, multi-query, or renamed repositories; specify one command/query port and one Infrastructure adapter per behavior instead.
 
 If the local project has stricter architecture rules, the local project rules win. Do not weaken the architecture to make a spec easier to implement.
 
@@ -479,6 +487,9 @@ phases:
   - phase: documentation
     workflow_id: WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW
     reason: Reconcile project and SDD documentation.
+  - phase: context-snapshot-gate
+    workflow_id: WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW
+    reason: Converge durable AI context, the feature snapshot, its index, and the final spec path.
   - phase: final-validation
     workflow_id: WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW
     reason: Validate convergence and record the spec status, renaming the feature folder when the global status changes.
@@ -506,13 +517,14 @@ Use these routing rules:
 - Critical user journeys: `WORKFLOW-COMMON_SDD_CRITICAL_E2E_WORKFLOW` for every L3 change; marking a flow critical escalates it to L3.
 - CI/PR structural validation: `WORKFLOW-COMMON_SDD_VALIDATE_CHANGE_WORKFLOW` through the `sdd-policy` check.
 - Context continuity: `WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW` at 60% consumed context or a compaction warning.
+- Final context snapshot: `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`, mandatory as the last convergence gate for every verified spec.
 - Final security review: `WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW`, mandatory before final validation even when the scope is recorded as `security_role: none`.
 - Final clean up: `WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW`, mandatory for every spec entering `verified` status and before security/coverage re-verification.
 - HTTP infrastructure setup/evidence: the language implementation workflow with `common-http-integration-harness.md` as a supporting rule.
 - GitHub Actions: `WORKFLOW-COMMON_SDD_CREATE_GITHUB_ACTIONS_PIPELINE_WORKFLOW` plus the applicable language/service profile.
 - Documentation: `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`.
 - Documentation gate: `RULE-COMMON_SDD_DOCUMENTATION_GATE` requires the documentation workflow before final quality, security, coverage, or validation review.
-- Final evidence review: `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` records `verified` and synchronizes the feature folder to its `-verified` suffix.
+- Final evidence review: `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` owns the status/path transition and reports `verified` only after the context-snapshot gate passes.
 
 Do not infer a workflow from a file path. Use the stable `workflow_id` and record why it is the most specific applicable procedure.
 
@@ -743,7 +755,7 @@ Before reporting the spec as verified:
 
 - `spec.md`, `acceptance.feature`, `plan.md`, `tasks.md`, `workflow-routing.md`, `parallel-tracks.md`, `traceability.yaml`, and `verification.md` must agree.
 - Every spec artifact has an `ART-*` ID and appears in `traceability.yaml`.
-- Completed tasks must point to passing tests or documented manual verification.
+- Completed production tasks must point to a correctly classified executable test that was RED before the mapped production edit and is now GREEN. Manual verification is supplemental only.
 - Every core production behavior change points to a Domain/Application unit-level `TEST-*` created before production code. Pure infrastructure, delivery-interface, or composition changes point to the closest executable boundary `TEST-*` created before that outer production code.
 - Every task points to a primary `workflow_id`; supporting workflows are explicit when needed.
 - Every spec entering `verified` records `WORKFLOW-COMMON_SDD_COVERAGE_GATE_WORKFLOW`; specs with production code record `>= 90%` project-wide coverage and affected-scope non-regression in `verification.md` and `change-summary.md`, while documentation-only specs record `coverage_scope: none` and proof that no production files changed.

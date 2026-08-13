@@ -118,7 +118,7 @@ Refactor in small steps:
 - extract value object
 - extract method for a real concept
 - move mapping to boundary
-- split ports by consumer need
+- split every port into one command/query behavior with one executable operation, and mirror it with one Infrastructure adapter class/file
 - remove duplication after tests show stable behavior
 
 ## Duplication

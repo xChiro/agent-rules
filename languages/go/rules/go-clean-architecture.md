@@ -33,7 +33,7 @@ See `go-advanced-practices.md` for advanced Go techniques and the evidence requi
 ## YAGNI Principle
 
 **Core**: Create only what's needed now, delete unused code, focus on current use cases
-**CQRS**: One port per use case, delete unused ports, minimal interfaces
+**CQRS**: One command/query behavior per port, delete unused ports, minimal interfaces
 **Apply**: When refactoring/adding features, prefer simplicity, no "just in case" code
 **Advanced Patterns**: Strategy, decorators, worker pools, event outbox, streaming, functional options, and generics require current evidence, not speculation
 
@@ -59,6 +59,10 @@ type CreateMemberCommand interface { Execute(ctx context.Context, member Member)
 type GetMemberByHandlerName interface { Execute(ctx context.Context, name HandlerName) (*Member, error) }
 type ValidateHandlerNameUniqueness interface { Execute(ctx context.Context, name HandlerName) (bool, error) }
 ```
+
+Each port interface exposes exactly one `Execute` operation for one command or query behavior. Validation/checker/provider ports are queries when they do not mutate business state. Put filters, pagination, and optional criteria for the same query in a typed request value; a variation must not become another interface method.
+
+Infrastructure mirrors this shape with one adapter type per port behavior. An adapter may depend on a shared private DB/client/session/mapping component, but it must not implement multiple unrelated ports or recreate an entity-wide repository behind a different name.
 
 ## Screaming Architecture
 
@@ -142,7 +146,7 @@ func LoadConfig() (*Config, error) { /* load from env, validate, return */ }
 
 ## Interface Design
 
-**Guidelines**: One per file, single method, consumer-focused, no god interfaces
+**Guidelines**: One per file, exactly one command/query behavior and one `Execute` method, consumer-focused, no god interfaces
 **Location**: Define in application (near consumer), implement in infrastructure
 **Group**: commands/queries/validation
 **YAGNI**: Do not create interfaces for private helpers or concrete code that does not cross a boundary
@@ -221,7 +225,7 @@ Before adding one of these patterns, document or encode the trigger in the code 
 ## Summary
 
 **Principles**: YAGNI, single responsibility, dependency inversion, Clean Architecture, Screaming Architecture
-**CQRS**: One interface per file, small interfaces, delete unused ports, consumer-focused
+**CQRS**: One interface and one executable operation per command/query behavior, delete unused ports, consumer-focused; one Infrastructure adapter type per port behavior
 **Organization**: One type per file, clear naming, logical grouping, no unused code
 **Apply**: always_on (new code/refactors), context (features/bugs), manual (small adjustments)
 

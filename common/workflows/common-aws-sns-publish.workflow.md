@@ -6,16 +6,16 @@ description: "Add or evolve an AWS SNS publisher with stable event contracts, cl
 
 # Common AWS SNS Publish Workflow
 
-Use for `domain-event` or application publication through Amazon SNS. Use SNS for fan-out/pub-sub; use a direct queue when there is one consumer and no fan-out requirement. This workflow does not authorize a Lambda relay by default.
+Use for `domain-event` or application publication through Amazon SNS. Use SNS for fan-out/pub-sub; use a direct queue when there is one consumer and no fan-out requirement. This workflow does not authorize a Lambda relay by default. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`.
 
 ## Required Order
 
 1. Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` and describe the business outcome enabled by the event, not the broker operation.
 2. Define the event contract, producer/consumer ownership, delivery guarantee, ordering need, retry/DLQ path, and compatibility policy in the spec.
-3. Obtain Gate 1 and Gate 2; create Application RED for the publication policy/port and focused publisher `TEST-*` using a hand-written outgoing-port double when the language requires it.
+3. Obtain Gate 1 and Gate 2; create Application RED for the publication policy/port and focused publisher `TEST-*` using a hand-written outgoing-port double when the language requires it. Record its test type/layer, expected failure, and mapped application production files.
 4. Obtain Gate 3-APPLICATION, implement the application publisher port/policy, and pass `LAYER-GATE-APPLICATION`.
-5. Create executable message-boundary RED and obtain Gate 3-BOUNDARY.
-6. Add the infrastructure SNS adapter, then composition/IaC; make boundary evidence GREEN.
+5. Create executable message-boundary RED, record its integration scope and mapped outer production files, and obtain Gate 3-BOUNDARY.
+6. Add only the mapped infrastructure SNS adapter and composition/IaC; make boundary evidence GREEN. Start a new RED cycle before editing an unmapped production responsibility.
 7. Create or update the SNS topic, subscriptions, filter policies, encryption, and least-privilege IAM only through checked-in IaC; validate it with the existing integration/quality suite and refactor only while green.
 
 Every Application and message-boundary command follows `RULE-COMMON_TEST_LAYER_ISOLATION`. The message boundary provisions its own topic/queue namespace, seed/messages, readiness, and cleanup; it never consumes state produced by Application tests.

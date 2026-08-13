@@ -142,6 +142,112 @@ if rg -n -P 'Gate[ _-]?4|GATE[ _-]?4|Gates?\s*1\s*[–—-]\s*4|WORKFLOW-COMMON_
   fail 'legacy completion lifecycle conflicts with stable-path final validation'
 fi
 
+cleanup_gate="$repo_root/common/workflows/common-sdd-clean-up-gate.workflow.md"
+required_cleanup_routes=(
+  WORKFLOW-COMMON_SDD_REFACTOR_PRODUCTION_CODE_WORKFLOW
+  WORKFLOW-COMMON_SDD_REFACTOR_UNIT_TESTS_WORKFLOW
+  WORKFLOW-COMMON_SDD_REFACTOR_INTEGRATION_TESTS_WORKFLOW
+  WORKFLOW-COMMON_SDD_REFACTOR_HTTP_TESTS_WORKFLOW
+)
+for required_cleanup_route in "${required_cleanup_routes[@]}"; do
+  rg -q "$required_cleanup_route" "$cleanup_gate" || fail "clean-up gate does not route $required_cleanup_route"
+done
+
+cqrs_granularity_surfaces=(
+  common/rules/common-architecture-guardrails.md
+  languages/go/rules/go-clean-architecture.md
+  languages/csharp/rules/csharp-clean-architecture.md
+  common/workflows/common-sdd-clean-up-gate.workflow.md
+  languages/go/workflows/go-sdd-implement-change.workflow.md
+  languages/csharp/workflows/csharp-sdd-implement-change.workflow.md
+  common/skills/common-senior-engineering-style-skill.md
+  languages/go/skills/go-ddd-cqrs-modeling-skill.md
+  languages/csharp/skills/csharp-ddd-cqrs-modeling-skill.md
+)
+for cqrs_surface in "${cqrs_granularity_surfaces[@]}"; do
+  rg -qi 'command.*query.*one|one.*command.*query' "$repo_root/$cqrs_surface" \
+    || fail "$cqrs_surface does not require one command/query behavior per port"
+  rg -qi 'one .*adapter.*(behavior|port)|one .*Infrastructure adapter' "$repo_root/$cqrs_surface" \
+    || fail "$cqrs_surface does not mirror port granularity in Infrastructure"
+  rg -qi 'repository-shaped|generic.*repositor|god repository' "$repo_root/$cqrs_surface" \
+    || fail "$cqrs_surface does not reject repository-shaped grouping"
+done
+
+react_architecture_rule="$repo_root/languages/react/rules/react-feature-architecture.md"
+rg -Fq 'Never add or preserve `eslint-disable`' "$react_architecture_rule" \
+  || fail "React architecture rule does not prohibit inline ESLint suppression"
+rg -Fq '// eslint-disable-next-line no-console' "$react_architecture_rule" \
+  || fail "React architecture rule does not define the no-console alternative"
+
+test_first_rule="$repo_root/common/rules/common-test-first-development.md"
+required_test_first_contract=(
+  '## Non-Negotiable Production Lock'
+  '## Select The Test Before Writing It'
+  '## RED → GREEN → REFACTOR Micro-Cycle'
+  'manual_qa: supplemental | not_applicable'
+)
+for required_test_first_clause in "${required_test_first_contract[@]}"; do
+  rg -Fq "$required_test_first_clause" "$test_first_rule" \
+    || fail "test-first rule is missing contract clause: $required_test_first_clause"
+done
+
+test_first_workflows=(
+  common/workflows/common-sdd-change-lifecycle.workflow.md
+  common/workflows/common-sdd-fix-bug.workflow.md
+  common/workflows/common-sdd-refactor-lifecycle.workflow.md
+  common/workflows/common-sdd-review-test-evidence.workflow.md
+  common/workflows/common-sdd-create-github-actions-pipeline.workflow.md
+  common/workflows/common-rest-api-design.workflow.md
+  common/workflows/common-aws-lambda-rest.workflow.md
+  common/workflows/common-aws-sns-publish.workflow.md
+  common/workflows/common-aws-sqs-consumer.workflow.md
+  languages/go/workflows/go-sdd-implement-change.workflow.md
+  languages/go/workflows/go-rest-api.workflow.md
+  languages/go/workflows/go-sdd-refactor-code.workflow.md
+  languages/csharp/workflows/csharp-sdd-implement-change.workflow.md
+  languages/csharp/workflows/csharp-rest-api.workflow.md
+  languages/csharp/workflows/csharp-sdd-refactor-code.workflow.md
+  languages/react/workflows/react-implement-feature.workflow.md
+  languages/react/workflows/react-rest-api-client.workflow.md
+  languages/react/workflows/react-create-hbk-webapp-template.workflow.md
+  languages/web/workflows/web-implement-frontend-change.workflow.md
+)
+for test_first_workflow in "${test_first_workflows[@]}"; do
+  rg -Fq 'RULE-COMMON_TEST_FIRST_DEVELOPMENT' "$repo_root/$test_first_workflow" \
+    || fail "$test_first_workflow does not apply RULE-COMMON_TEST_FIRST_DEVELOPMENT"
+done
+
+rg -Fq 'Manual QA, a build, typecheck, lint, coverage, or a test written after implementation cannot authorize production code.' "$test_first_rule" \
+  || fail "test-first rule does not reject non-RED production authorization"
+rg -Fq 'Manual or visual QA is supplemental only and never unlocks production code.' \
+  "$repo_root/languages/react/workflows/react-implement-feature.workflow.md" \
+  || fail "React implementation workflow allows manual QA to replace executable RED"
+
+context_gate_id='WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
+context_gate="$repo_root/common/workflows/common-sdd-context-snapshot-gate.workflow.md"
+context_template="$repo_root/common/templates/ai-context-snapshot.md"
+required_context_gate_workflows=(
+  common/workflows/common-sdd-spec.workflow.md
+  common/workflows/common-sdd-change-lifecycle.workflow.md
+  common/workflows/common-sdd-fix-bug.workflow.md
+  common/workflows/common-sdd-refactor-lifecycle.workflow.md
+  common/workflows/common-sdd-create-github-actions-pipeline.workflow.md
+  common/workflows/common-sdd-update-documentation.workflow.md
+  common/workflows/common-sdd-verify-spec.workflow.md
+)
+for context_gate_workflow in "${required_context_gate_workflows[@]}"; do
+  rg -Fq "$context_gate_id" "$repo_root/$context_gate_workflow" \
+    || fail "$context_gate_workflow does not route the final context-snapshot gate"
+done
+rg -Fq 'CONTEXT-SNAPSHOT-GATE: passed' "$context_gate" \
+  || fail "context-snapshot gate does not define its canonical pass evidence"
+rg -Fq -- '--snapshot specs/context/ai-snapshots/<snapshot>.md' "$context_gate" \
+  || fail "context-snapshot gate does not target the final snapshot in executable validation"
+for context_key in snapshot_id snapshot_title artifact_id artifact_title feature_id feature_title spec_id spec_title status spec_path captured_at source_revision supersedes superseded_by; do
+  rg -q "^${context_key}:" "$context_template" \
+    || fail "AI context snapshot template is missing $context_key"
+done
+
 if [[ "$catalog_failed" -ne 0 ]]; then
   exit 1
 fi

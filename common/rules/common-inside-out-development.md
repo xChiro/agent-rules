@@ -8,7 +8,7 @@ description: "Mandatory inside-out development order and architectural layer gat
 
 Backend behavior is designed and implemented from stable policy toward volatile delivery details. BDD specifies the actor-visible contract first; executable public-boundary tests do not force outer-layer production code to exist before the domain and application core.
 
-Apply `RULE-COMMON_TEST_LAYER_ISOLATION`. The sequence below controls when production layers open; it never permits one test layer to depend on another test layer's execution, fixtures, process, or mutable state.
+Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_TEST_LAYER_ISOLATION`. The test-first rule locks every production scope until the appropriate executable RED exists and is approved. The sequence below controls when production layers open; it never permits one test layer to depend on another test layer's execution, fixtures, process, or mutable state.
 
 ## Acceptance Specification Is Not Boundary Implementation
 

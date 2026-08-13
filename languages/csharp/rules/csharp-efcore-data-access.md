@@ -45,6 +45,8 @@ public class CreateBrandCommand(IDbContextFactory<OnnodoDbContext> dbContextFact
 
 Port interfaces must live in Application. DataAccess implements them and must not define the contract unless it is moving an existing misplaced port into Application as part of the change.
 
+Create one DataAccess adapter class/file for one command or query port behavior. The class exposes only the port's single executable operation and must not implement multiple unrelated ports. Reuse `DbContext` factories, provider clients, transaction helpers, and DTO mapping privately rather than collecting operations in a repository. Same-query filters, pagination, and optional criteria arrive through the port's typed request/options record.
+
 Ports should expose domain objects or stable read models, not EF DTOs or `IQueryable`.
 
 ## Mapping
@@ -93,7 +95,7 @@ Otherwise let technical exceptions bubble to boundary logging/mapping.
 ## Done Criteria
 
 - Core does not reference EF Core.
-- Adapter implements a focused Application port.
+- Adapter implements exactly one focused Application command/query port behavior.
 - Mapping is explicit and local to DataAccess.
 - Query does not leak `IQueryable`.
 - Integration tests cover risky mapping or schema behavior.

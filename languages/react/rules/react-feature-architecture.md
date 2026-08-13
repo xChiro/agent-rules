@@ -2,7 +2,7 @@
 rule_id: RULE-REACT_FEATURE_ARCHITECTURE
 trigger: model_decision
 description: "Senior React and TypeScript feature architecture rules with SDD, ATDD-first behavior evidence, composable patterns, and no forced backend-style Clean Architecture."
-globs: "**/*.tsx,**/*.ts,**/*.css"
+globs: "**/*.tsx,**/*.ts,**/*.jsx,**/*.js,**/*.css,**/eslint.config.*,**/.eslintrc*"
 ---
 
 # React Feature Architecture
@@ -14,7 +14,7 @@ Apply `RULE-COMMON_SDD_AGENTIC_DISCIPLINE` and `WORKFLOW-REACT_IMPLEMENT_FEATURE
 
 These rules define how an AI coding agent must create, review, and refactor React applications.
 
-React projects must not be forced into strict backend-style Clean Architecture. They still follow SDD: behavior starts in a spec, visible acceptance evidence comes before production code, and tests or documented QA prove the user flow. Prefer a standard React feature-based architecture with clear separation between UI, hooks, services, DTO modules, and types.
+React projects must not be forced into strict backend-style Clean Architecture. They still follow SDD and `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: behavior starts in a spec, the correctly classified executable RED comes before its mapped production code, and manual/visual QA remains supplemental. Prefer a standard React feature-based architecture with clear separation between UI, hooks, services, DTO modules, and types.
 
 Use React's composition model as the primary architectural tool. A pattern is justified only when it protects a current boundary, removes meaningful duplication, or makes a difficult call site clearer. Record a non-obvious pattern choice in the feature `plan.md` and cover its observable behavior with tests.
 
@@ -34,7 +34,7 @@ Use Clean Architecture principles only when they reduce complexity:
 
 - For user-visible behavior, write or update the acceptance scenario before changing components.
 - Prefer component interaction tests, route/page tests, accessibility checks, visual regression checks, or Playwright flows according to the project stack.
-- When automation is not available, define a manual QA checklist in the spec `verification.md` before implementation.
+- When automation is not available, add only the minimum behavior-free harness needed for the selected unit/component/integration RED. Pause production behavior work until that executable RED exists; a manual QA checklist cannot replace it.
 - Unit-test pure mappers, reducers, validators, formatters, permission rules, and state transitions before changing production code.
 - Test custom hooks through observable results and user actions; do not assert private hook implementation details or effect call counts.
 - Test reusable component contracts through role-, label-, and text-based queries and keyboard interactions.
@@ -136,6 +136,14 @@ Rules:
 - Prefer type-only imports, inferred types for local implementation details, and explicit exported types for public contracts.
 - Constrain generics so reusable components preserve the caller's type instead of falling back to `unknown` or `any`.
 - Keep domain/UI models separate from API DTOs; use runtime validation when data crosses an untrusted boundary.
+
+## ESLint Discipline
+
+- Never add or preserve `eslint-disable`, `eslint-disable-next-line`, or `eslint-disable-line` directives in handwritten React/TypeScript source or tests. A touched directive is a blocker until the underlying violation is resolved.
+- Fix the cause: restructure hook dependencies and ownership, narrow unsafe types, handle promises and errors explicitly, remove dead code, or use the repository's intended API.
+- For `no-console`, remove debugging output. Route necessary operational diagnostics through the project's typed logger, telemetry, or error-reporting boundary; do not bypass the rule with `// eslint-disable-next-line no-console`.
+- If an ESLint rule is genuinely incompatible with a project boundary, change the shared ESLint configuration at the narrowest justified file pattern, document the rationale, and run the complete lint scope. Never use an inline suppression as local configuration.
+- Generated/vendor code may be excluded only through the central ESLint ignore configuration with documented ownership; do not edit generated files to add suppression comments.
 
 ## React And TypeScript Pattern Selection
 
@@ -345,4 +353,4 @@ These React rules must not include:
 - Ports and adapters as default frontend architecture.
 - Speculative abstractions for future screens.
 
-These exclusions do not remove SDD or ATDD. User-visible React behavior still starts from User Stories, BDD Given/When/Then acceptance evidence, and ATDD-style component/page/flow tests or documented manual QA when automation is not available yet.
+These exclusions do not remove SDD or ATDD. User-visible React behavior still starts from User Stories, BDD Given/When/Then acceptance evidence, and an ATDD-style component/page/flow RED before mapped production code. Manual/visual QA is supplemental only.
