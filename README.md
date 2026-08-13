@@ -132,8 +132,9 @@ No se crea un workflow nuevo por endpoint, use case, repositorio, evento o regis
 | Cambiar un frontend web ligero | [`WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW`](./languages/web/workflows/web-implement-frontend-change.workflow.md) |
 | Crear o modificar GitHub Actions | [`WORKFLOW-COMMON_SDD_CREATE_GITHUB_ACTIONS_PIPELINE_WORKFLOW`](./common/workflows/common-sdd-create-github-actions-pipeline.workflow.md) |
 | Revisar un pull request | [`WORKFLOW-COMMON_REVIEW_PULL_REQUEST_WORKFLOW`](./common/workflows/common-review-pull-request.workflow.md) |
-| Actualizar AI context, snapshot e índice final | [`WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`](./common/workflows/common-sdd-context-snapshot-gate.workflow.md) |
-| Validar evidencia y registrar `verified` | [`WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`](./common/workflows/common-sdd-verify-spec.workflow.md) |
+| Actualizar AI context/snapshot cuando aplique | [`WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`](./common/workflows/common-sdd-context-snapshot-gate.workflow.md) |
+| Validar evidencia antes de consolidar | [`WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`](./common/workflows/common-sdd-verify-spec.workflow.md) |
+| Consolidar el delta y archivar el cambio | [`WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`](./common/workflows/common-sdd-consolidate-archive.workflow.md) |
 
 La taxonomía completa y las equivalencias heredadas están en [common-workflow-taxonomy.md](./common/rules/common-workflow-taxonomy.md).
 
@@ -142,10 +143,10 @@ La taxonomía completa y las equivalencias heredadas están en [common-workflow-
 Todo cambio de comportamiento sigue este orden:
 
 ```text
-plan read-only
-  -> Gate 1: autorizar creación o modificación de la spec
+descubrimiento read-only: capacidad canónica + riesgo + perfil
+  -> Gate 1: autorizar el cambio activo y sus targets canónicos
   -> descubrir valor, ejemplos, BDD y modelo de dominio
-  -> crear spec, plan, tareas, routing y trazabilidad
+  -> crear sólo el perfil L1, L2 o L3 requerido
   -> Gate 2: autorizar el inicio de RED
   -> Domain RED -> Gate 3-DOMAIN -> GREEN/refactor -> layer gate
   -> Application RED -> Gate 3-APPLICATION -> GREEN/refactor -> core gate
@@ -153,9 +154,10 @@ plan read-only
   -> Infrastructure -> Interface -> Composition/IaC
   -> Boundary GREEN a través del composition root real
   -> gates de limpieza, seguridad, cobertura y documentación según el riesgo
-  -> convergencia entre spec, código, tests y documentación
-  -> gate final de AI context + snapshot + índice contra la ruta final
-  -> validación final de la spec y registro del estado verified
+  -> convergencia entre delta, código, tests y documentación
+  -> revisión final del delta y evidencia
+  -> consolidar en la spec canónica y archivar el cambio
+  -> si aplica: actualizar AI context + snapshot + índice
 ```
 
 Los gates humanos de implementación son:
@@ -164,7 +166,7 @@ Los gates humanos de implementación son:
 2. **Gate 2** autoriza crear y ejecutar el primer RED.
 3. **Gate 3** revisa evidencia RED real antes del GREEN de cada capa afectada. La aprobación de Domain no autoriza Application ni Boundary.
 
-La revisión final confirma la convergencia, registra `status: verified` y sincroniza la carpeta con el sufijo `-verified` como parte de la misma transición.
+La revisión final aprueba el delta y su evidencia. Después, el workflow de consolidación actualiza la spec canónica en una ruta estable y mueve el expediente activo al archivo fechado; el estado nunca forma parte del nombre de la carpeta.
 
 La producción de una capa no se modifica hasta que exista un test de esa capa fallando por la razón esperada, se apruebe su Gate 3 y haya pasado el gate de la capa interior. Boundary RED sólo se crea cuando cambia producción externa; si no cambia, se conserva evidencia GREEN y se registra `not_affected`.
 
@@ -192,35 +194,42 @@ La selección base es:
 
 QA manual/visual, build, lint, typecheck, cobertura o un test agregado después de implementar son evidencia complementaria; nunca desbloquean producción. Si falta el harness, sólo se puede crear el mínimo setup de test sin comportamiento productivo y después demostrar RED.
 
-## Artefactos de una spec
+## Persistencia y perfiles de artefactos
 
-Cada cambio vive en una carpeta propiedad del proyecto:
+SDD separa la verdad vigente del expediente temporal del cambio:
 
 ```text
 specs/
-  constitution.md
-  features/
-    0001-feature-slug/
+  index.md
+  capabilities/                    # qué es verdad hoy
+    party-lifecycle/
       spec.md
-      change-summary.md
-      acceptance.feature
-      invariants.md                 # cuando cambia el dominio
-      plan.md
-      tasks.md
-      workflow-routing.md
-      parallel-tracks.md
-      traceability.yaml
-      red-green-refactor.md
-      security-review.md
-      code-quality-review.md
-      verification.md
-      handoffs/
-      history/
+  changes/
+    active/                        # qué se propone o implementa ahora
+      CHG-0123-add-visibility/
+        change.md
+        delta.md
+        design.md
+        tasks.md
+    archive/2026/                  # evidencia terminada
+      CHG-0122-fix-invite/
+  decisions/                       # sólo decisiones duraderas
 ```
 
-Los IDs estables enlazan intención y evidencia: `FEAT-*`, `US-*`, `REQ-*`, `SCN-*`, `T-*`, `TEST-*`, `CHG-*` y `ART-*`. Cada definición incluye también un título legible. `workflow-routing.md` declara el workflow principal y los workflows de apoyo de cada fase y tarea.
+Al finalizar, el delta `ADDED/MODIFIED/REMOVED` se fusiona en la spec canónica y el cambio se archiva. Una corrección o evolución de una capacidad existente no crea otra spec permanente.
 
-Cuando se consume el 60% del contexto, [`WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW`](./common/workflows/common-sdd-context-checkpoint.workflow.md) crea un handoff reanudable y pausa el trabajo nuevo. La spec permanece en su ruta estable y se valida mediante [`WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`](./common/workflows/common-sdd-verify-spec.workflow.md).
+Los artefactos escalan por riesgo:
+
+| Riesgo | Perfil |
+| --- | --- |
+| L0 | Sin carpeta SDD; diff/PR y validación nativa |
+| L1 | Un `change.md` compacto |
+| L2 | `change.md`, `delta.md`, `design.md`, `tasks.md` |
+| L3 | L2 más `traceability.yaml`, `verification.md`, `security-review.md`, `rollout.md` |
+
+`parallel-tracks.md`, `workflow-routing.md`, handoffs, checkpoints y snapshots sólo existen cuando se activa su condición. L1 usa trazabilidad directa requisito → test; L2 la mantiene compacta en `tasks.md`; sólo L3 exige trazabilidad exhaustiva.
+
+Cuando se consume el 60% del contexto, [`WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW`](./common/workflows/common-sdd-context-checkpoint.workflow.md) crea un handoff dentro del cambio activo. El snapshot final es condicional y apunta a la spec canónica estable y al cambio archivado.
 
 ## Modelo de tests backend
 

@@ -22,7 +22,7 @@ No controller, router, handler, DTO implementation, schema wiring, or infrastruc
 
 ## Contract Checklist
 
-Record these decisions in the owning spec and public contract documentation:
+Record these decisions in the active change design and public contract documentation; the canonical spec receives current behavior during consolidation:
 
 - Resource nouns, stable identifiers, shallow relationships, and route ownership.
 - Method semantics: `POST` create/command, `GET` read, `PUT` replacement, `PATCH` partial update, `DELETE` removal.
@@ -56,8 +56,8 @@ transport adapter -> application port/use case -> domain
 - Acceptance evidence proves the observable public contract through the closest stable boundary.
 - Unit tests prove only domain/application rules; `integration/http` proves routing, serialization, auth context, DI, persistence wiring, and error mapping through the real public path. `integration/infrastructure` invokes the use case and proves real adapter/resource wiring when affected.
 - Update OpenAPI/schema or equivalent checked-in contract artifacts when the public contract changes.
-- Record RED -> GREEN -> REFACTOR in `red-green-refactor.md`, with one entry per behavior partition.
-- Record workflow routing, test IDs, commands, gate decisions, compatibility impact, and residual risk in the active spec.
+- Record RED -> GREEN -> REFACTOR in the selected profile evidence, with one entry per behavior partition.
+- Record workflow routing, test IDs, commands, gate decisions, compatibility impact, and residual risk in the active change.
 
 ## Language Routing
 

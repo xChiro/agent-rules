@@ -8,15 +8,15 @@ description: "Spec-Driven Development constitution for agentic work: spec-first,
 
 Use this rule as the constitution for all feature work, bug fixes, refactors, and reviews. The code serves the specification. The agent does not redefine success after implementation begins. Classify the change with `common-change-risk-classification.md` first so evidence scales without weakening the rules.
 
-Before implementation, split the work into small `T-* — <action and outcome>` microtasks. Every defined SDD element pairs its stable ID with a concise human-readable title; structured data stores separate `*_id` and `*_title` fields, and the same ID keeps the same title across artifacts. Each microtask has one behavior partition or one boundary, one owner, one done condition, and one narrow verification command. Execute one step at a time and update `tasks.md`, `verification.md`, and `change-summary.md` before starting the next task. The active spec is mutable, but discovery that changes the approved plan or intent pauses work and requires impact analysis plus approval through `common-sdd-spec.workflow.md`. If context usage reaches 60%, invoke `common-sdd-context-checkpoint.workflow.md`, stop starting new tasks, update the active spec folder, and ask the user to move to a new context for the next AI.
+Before implementation, split behavior work into small `T-* — <action and outcome>` microtasks in the artifact owned by the selected L1–L3 profile. Each microtask has one behavior partition or boundary, one owner, one done condition, and one narrow verification command. Keep the active change current as work proceeds. If context usage reaches 60%, invoke `common-sdd-context-checkpoint.workflow.md`, stop starting new tasks, update the active change, and leave a resumable checkpoint; do not create unrelated routing, parallel, or snapshot files merely for continuity.
 
 ## Non-Negotiable Loop
 
 Every behavior-changing task follows this order, `RULE-COMMON_TEST_FIRST_DEVELOPMENT`, and `RULE-COMMON_INSIDE_OUT_DEVELOPMENT` when backend layers are involved. Risk classification selects additional evidence and scope-specific checks; it never authorizes skipping test classification, approval-gated RED, or the layer-gate sequence for executable behavior:
 
-1. **Draft the SDD plan read-only**: inspect the repository, classify risk, and prepare the proposed spec folder, files, IDs, User Stories, BDD scenarios, architecture plan, tasks, parallel tracks, role assignments, workflow routing, and verification strategy without writing files.
+1. **Discover read-only**: identify canonical capability ownership, classify L0–L3 risk, choose `canonical_action` plus `change_action`, and propose only the profile and conditional artifacts that have real triggers.
 2. **Human Gate 1 - Approve spec writes**: show that SDD plan and ask explicitly for permission to create or modify the proposed Markdown/spec artifacts. Do not write under `specs/` before approval.
-3. **Create or evolve the spec**: after approval, create/update the folder, abstract acceptance scenarios, domain model/business-policy map, derived inside-out layer scope, plan, tasks, workflow routing, tracks, traceability, verification, and history. For every behavior partition record the lowest correct test type/layer/scope, test path/command, expected RED reason, and mapped production files. Defining BDD acceptance does not require executable boundary test code yet.
+3. **Create the active change**: after approval, write the L1, L2, or L3 profile under `specs/changes/active/`. For every behavior partition record acceptance, lowest correct test type/layer/scope, test path/command, expected RED reason, and mapped production files. Keep the canonical spec unchanged until final consolidation.
 4. **Human Gate 2 - Approve RED**: show exactly what was created or modified and ask explicitly for permission to begin the first affected core RED. Do not create, modify, or run test code before approval.
 5. **Domain cycle**: when affected, write Domain RED, invoke Gate 3-DOMAIN, implement Domain GREEN, refactor, and pass `LAYER-GATE-DOMAIN`.
 6. **Application cycle**: when affected, write Application RED with application-owned ports and hand-written outgoing-port doubles, invoke Gate 3-APPLICATION, implement Application GREEN, refactor, and pass `LAYER-GATE-APPLICATION`.
@@ -27,56 +27,35 @@ Every behavior-changing task follows this order, `RULE-COMMON_TEST_FIRST_DEVELOP
 11. **Documentation Gate**: invoke `common-sdd-update-documentation.workflow.md` for every SDD change through `RULE-COMMON_SDD_DOCUMENTATION_GATE`; record the updated surfaces or the explicit no-change outcome before final gates.
 12. **Clean Up Gate**: invoke `common-sdd-clean-up-gate.workflow.md`, review every created/modified file, and perform all required behavior-preserving refactors through the refactor lifecycle.
 13. **Security Gate**: invoke `common-sdd-security-gate.workflow.md`, review the changed trust boundaries and identity role, and prove no unresolved security findings remain.
-14. **Coverage Gate**: invoke `common-sdd-coverage-gate.workflow.md` for every spec entering final validation and prove at least 90% aggregate coverage across the project production scope when production code is in scope, with no affected-scope regression.
-15. **Converge**: update spec, plan, tasks, layer gates, contracts, docs, clean-up evidence, security review, and verification notes so they match the final code and tests.
-16. **Final Context Snapshot Gate**: inside `common-sdd-verify-spec.workflow.md`, invoke `common-sdd-context-snapshot-gate.workflow.md`; converge durable AI context, the indexed feature snapshot, and the final spec path.
-17. **Validate**: report `status: verified` only after explicit final approval and `CONTEXT-SNAPSHOT-GATE: passed`. Do not create lifecycle artifacts outside the spec/context conventions.
-For a reported defect, invoke `common-sdd-fix-bug.workflow.md` before this lifecycle. Reproduce and classify it as a production, spec-contract, test/harness, flaky, HTTP/local-resource, or duplicate/non-reproducible defect. Never weaken the acceptance contract or rewrite a verified spec's history to make the defect disappear.
+14. **Coverage Gate**: invoke `common-sdd-coverage-gate.workflow.md` when required by risk and prove at least 90% aggregate coverage across the project production scope when production code is in scope, with no affected-scope regression.
+15. **Converge**: update the selected profile, contracts, docs, and applicable gate evidence so they match the final code and tests.
+16. **Validate**: invoke `common-sdd-verify-spec.workflow.md` and obtain explicit approval for the exact canonical merge and archive target.
+17. **Consolidate And Archive**: invoke `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`; merge the approved delta into stable canonical capability paths, update `specs/index.md`, and move the active change to the dated archive.
+18. **Conditional Context Gate**: invoke `common-sdd-context-snapshot-gate.workflow.md` only for `context_scope: existing | initialize`. `context_scope: none` creates no snapshot artifacts.
+For a reported defect, invoke `common-sdd-fix-bug.workflow.md` before this lifecycle. Reproduce and classify it as a production, spec-contract, test/harness, flaky, HTTP/local-resource, or duplicate/non-reproducible defect. Never weaken the acceptance contract; correct it through a new active delta and preserve the transition in Git and the archive.
 
 If a repository has no acceptance harness yet, create only the minimum behavior-free test harness needed for the selected RED and record those harness files. Then use the closest executable owning boundary: backend `integration/http`, `integration/infrastructure`, or frontend component/page interaction test. Manual QA may supplement executable evidence but cannot unlock production code.
 
-When a project keeps AI context or snapshots, load the index and only the latest relevant snapshot, then confirm it against the active spec and repository state. Never load every historical snapshot by default.
+When a project keeps AI context or snapshots, load the index and only the latest relevant snapshot, then confirm it against the canonical spec, active change, and repository state. Never load every historical snapshot by default.
 
 ## Dynamic Spec Contract
 
-The spec is a living baseline, not a frozen prediction. At every microtask boundary, compare new evidence with the approved intent and plan. If a discovery changes behavior, contracts, architecture, risk, test strategy, scope, ordering, ownership, or gates, pause and use `common/templates/spec-adjustment-request.md`. Show evidence, impact, proposed delta, alternatives, affected IDs/files, gate reset, and exact resume action; ask for approval before changing artifacts or continuing. After approval, invoke `common-sdd-spec.workflow.md`, append history, update traceability, and rebaseline tasks. Never hide a deviation or rewrite history to make it appear pre-approved.
+The canonical capability spec is living current truth; the active change is the mutable proposal. At every microtask boundary, compare evidence with the approved delta and design. If discovery changes behavior, contracts, architecture, risk, test strategy, scope, ordering, ownership, or gates, pause and show evidence, impact, proposed active-change edit, alternatives, gate reset, and resume action. After approval, update the selected profile and repeat affected gates. Git records active-change revisions; do not create a history file per adjustment.
 
 ## SDD Artifacts
 
 Prefer small, reviewable artifacts over large ceremonial documents. Create only the artifacts needed for the risk and scope.
 
-For product behavior, maintain or create:
+Use exactly the risk profile in `RULE-COMMON_SDD_SPEC_STRUCTURE`:
 
-- A feature spec built around User Stories: "As a <actor>, I want <capability>, so that <outcome>".
-- Stable IDs and canonical human-readable titles for every defined SDD element, using the contract in `common-sdd-spec-structure.md`.
-- Acceptance scenarios in BDD Given/When/Then form for every meaningful User Story.
-- Functional requirements, out-of-scope, edge cases, and success criteria derived from the stories.
-- A technical plan that maps behavior to boundaries, contracts, data, observability, and risks.
-- A **Domain Model And Business Policy** section for backend behavior: capability/bounded context, ubiquitous terms, policy owner, invariants, state transitions, domain events, and counterexamples, or an evidence-backed `domain: not_affected` reason.
-- A final `security-review.md` artifact and `WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW` evidence, including `security_role: none` when security impact is unchanged.
-- A final `code-quality-review.md` artifact and `WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW` evidence for every created or modified file.
-- A `red-green-refactor.md` artifact using `common/templates/red-green-refactor-report.md` for every production behavior change, with one append-only cycle per behavior partition.
-- Role handoffs under `handoffs/` for multi-agent work, using `common-agent-roles-and-handoffs.md`.
-- A context checkpoint under `handoffs/context-checkpoints/` whenever the AI context reaches the 60% pause threshold, using `common/templates/context-handoff.md`.
-- A `workflow-routing.md` artifact that selects the primary and supporting workflow for every SDD phase and task.
-- A documentation task using `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`, or an explicit `no_documentation_change_reason` in the spec when no documentation surface is affected.
-- A final context task using `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`, with durable AI-context action, snapshot path/action, index, final spec path, source revision, and validation commands.
-- A final validation route using `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` for verified features.
-- A `spec-adjustment-request` using `common/templates/spec-adjustment-request.md` whenever new evidence changes the approved plan or intent.
-- Tasks that reference User Stories, requirements, scenarios, tracks, test IDs, artifact IDs, execution waves, and agent slots.
-- Every task explicitly declares a primary `workflow_id` and `workflow_phase`; supporting workflow IDs are explicit when needed.
-- Every backend task explicitly declares `development_layer` and `layer_gate`; outer production tasks depend on `LAYER-GATE-APPLICATION`.
-- Every task explicitly declares `track_id`, `parallelizable`, `depends_on`, `blocked_by`, `can_run_with`, and owned files/modules/contracts.
-- Every task explicitly declares one concrete outcome, `done_when`, `verification_command`, and `next_step`; split any task that crosses unrelated behavior partitions or boundaries.
-- Every test task declares `test_id`, `test_type`, `test_layer`, optional `integration_scope`, standalone command, expected RED reason, mapped production files, and `manual_qa: supplemental | not_applicable`; every production task declares `unlocked_by_test_id` and the scoped Gate 3.
-- A parallel track plan that states `max_parallel_agents`, concrete task-to-agent assignments, file/module ownership, dependencies, execution waves, and merge order.
-- Verification notes that record which checks were run and what remains unverified.
+- L0: no SDD folder;
+- L1: one compact `change.md`;
+- L2: `change.md`, `delta.md`, `design.md`, and `tasks.md`;
+- L3: L2 plus governed traceability, verification, security, and rollout evidence.
 
-For refactors, maintain or create:
+Stable requirements, tests, tasks, and decisions retain human-readable titles. Acceptance remains observable and design remains domain-first. Store security, clean-up, RED/GREEN, routing, and verification evidence inside the required profile files unless L3 or genuine complexity makes a separate artifact necessary.
 
-- A refactor intent: what structure changes and what behavior must remain unchanged.
-- Characterization or approval tests before restructuring when behavior is not already protected.
-- A convergence note explaining why the external behavior is unchanged.
+Operational files are conditional: parallel tracks only for actual concurrency, workflow routing only for ambiguous/multiple workflows, handoffs only for ownership transfers or L3 independent review, checkpoints only at the context threshold, and final snapshots only for `context_scope: existing | initialize`.
 
 ## Acceptance Test Discipline
 
@@ -86,17 +65,17 @@ For refactors, maintain or create:
 - Acceptance tests must use a stable public boundary or acceptance harness when one exists.
 - Do not loosen, delete, or rewrite acceptance scenarios to make implementation pass unless the user/product owner explicitly verifies the changed intent.
 - For protected specs or locked scenarios, request verification before changing them.
-- Keep traceability from requirement to scenario to task to test.
+- Keep traceability at the selected risk depth: direct requirement-to-test for L1, compact task mapping for L2, and exhaustive mapping for L3.
 
 ## TDD Discipline
 
 - Tests come before production code for every behavior change.
 - Select the test type before writing it: use unit for owned pure policy, component for frontend interaction, integration for real public/resource boundaries, contract for executable CI/IaC/schema/config policy, and risk-selected E2E only as supplemental evidence.
 - A Domain/Application unit-level test is mandatory before editing core production behavior. For a pure infrastructure, delivery-interface, or composition change, the closest executable boundary test is the required prior evidence; acceptance evidence alone never authorizes production changes.
-- Each unit/component/domain/application test that proves behavior should have or map to a stable `TEST-*` ID in `traceability.yaml`.
+- Each behavior-proving test has a stable `TEST-*` ID in the profile's mapping; only L3 requires `traceability.yaml`.
 - Test code must use ATDD style: test names and scenarios express Given/When/Then behavior, and executable tests use the exact `// Arrange`, `// Act`, and `// Assert` sections defined by `common-test-assertion-structure.md`.
 - Each RED → GREEN → REFACTOR cycle covers one behavior partition; do not combine unrelated rules into one failing test or implementation step.
-- Record concise Red, Green, and Refactor evidence in `red-green-refactor.md`; do not substitute private chain-of-thought for reproducible commands and results.
+- Record concise Red, Green, and Refactor evidence in the profile's `change.md`, `tasks.md`, or L3 `verification.md`; do not substitute private chain-of-thought for reproducible commands and results.
 - Unit tests drive domain/application design after the abstract acceptance scenario exists. Executable public-boundary tests follow the green core and precede outer-layer production code.
 - All assertion APIs (`assert`, `require`, `expect`, `Should`, or equivalents) stay in the test's `// Assert` section; BDD uses Given/When/Then, code uses exact `// Arrange`, `// Act`, and `// Assert` comments, and `// Act` has exactly one executable statement on one physical line that executes the layer-appropriate SUT/use case/public boundary.
 - Test data uses fresh Object Mothers/Test Data Builders and scoped fixtures; application doubles replace only outgoing ports, while integration tests keep local infrastructure real and simulate only third-party APIs.
@@ -119,16 +98,15 @@ For refactors, maintain or create:
 
 ## Parallel Agent Discipline
 
-Parallel work is allowed only when the spec defines it.
+Parallel work is allowed only when the active change defines it.
 
-- Default to one agent per spec.
-- Increase `max_parallel_agents` only in `parallel-tracks.md`.
+- Default to one agent and `execution_mode: sequential`; do not create `parallel-tracks.md`.
+- For real concurrency, create `parallel-tracks.md` and increase `max_parallel_agents` only there.
 - Each track must own explicit tasks and files/modules/contracts/spec sections.
 - Each parallel wave must list exact task IDs and agent slots; implicit parallelism is not valid.
 - No two agents may edit the same file, public contract, migration, generated artifact, or spec section at the same time.
 - Merge tracks sequentially and rerun affected tests after each merge.
-- One track must own final convergence of `tasks.md`, `traceability.yaml`, `verification.md`, and history.
-- The convergence track must also own `workflow-routing.md` and documentation tasks.
+- One track owns final convergence of the required profile artifacts, documentation, canonical candidate, and archive transition.
 - If a conflict appears, stop parallel work, reduce concurrency, and update the track plan before continuing.
 
 ## Refactoring Under SDD
@@ -164,18 +142,18 @@ When an additional deterministic quality check does not exist, record the manual
 
 ## Mandatory Human Gates
 
-Every task that creates or evolves SDD artifacts has three non-optional implementation approval points, followed by a final evidence review before the spec status becomes `verified`:
+Every L1–L3 production behavior change has three non-optional implementation approval points, followed by a final evidence review before consolidation:
 
 ### Gate 1: Approve Spec Writes
 
 Before creating directories or changing any spec artifact, show:
 
-- Proposed spec folder and every file to create or modify.
-- Proposed feature, spec, artifact, User Story, requirement, scenario, task, track, and test IDs with their human-readable titles.
+- Proposed canonical owner, active change folder, required profile files, and conditionally triggered files.
+- Proposed change, requirement, scenario when needed, task, and test IDs with their human-readable titles.
 - Any approved-spec delta discovered since the last baseline, with its adjustment analysis and affected gates.
 - User Stories and summarized Given/When/Then scenarios.
 - Out-of-scope, open questions, architecture constraints, work types, test strategy, and quality gates.
-- `max_parallel_agents`, track ownership, dependencies, and merge order.
+- execution mode; when parallel, `max_parallel_agents`, track ownership, dependencies, and merge order.
 
 Ask a direct question requesting approval to create or modify those artifacts. Reading and analysis may continue; filesystem writes to spec artifacts may not.
 
@@ -184,7 +162,7 @@ Ask a direct question requesting approval to create or modify those artifacts. R
 After spec artifacts are written, show:
 
 - Files created or modified.
-- Final User Stories, scenarios, tasks, parallel tracks, and traceability summary.
+- Final acceptance, tasks, test mapping, and any conditionally applicable parallel/routing summary.
 - Planned domain/application unit RED sequence, layer gates, and conditional later acceptance/HTTP/message/component boundary RED or GREEN `not_affected` verification.
 - Remaining clarifications, assumptions, risks, and manual verification.
 
@@ -201,10 +179,10 @@ Show:
 - Assertions, edge cases, fixtures, resource isolation, and parallel-track ownership.
 - Confirmation that production files remain unchanged.
 
-Ask a direct question requesting approval to edit production code and continue to Green. If the tests are rejected, modify only the authorized spec/test artifacts, rerun RED, and ask again. Record the decision and evidence in `verification.md`.
+Ask a direct question requesting approval to edit production code and continue to Green. If the tests are rejected, modify only the authorized active-change/test artifacts, rerun RED, and ask again. Record the decision in the profile's evidence artifact.
 
 No production code may be created, modified, or refactored before the corresponding scoped Gate 3, and no outer backend production may start before `LAYER-GATE-APPLICATION`. When executable behavior or production structure is in scope, the first three human gates may not be skipped because the change appears simple, low risk, mechanical, or unambiguous; L0 catalog/documentation-only work follows its risk matrix. After implementation, quality, security, coverage, documentation, and convergence, run the final evidence review and record the lifecycle status. If implementation or discovery later changes intent, pause, analyze the adjustment, obtain approval through `common-sdd-spec.workflow.md`, then return to Gate 1 and repeat Gate 2 plus every affected scoped Gate 3 before resuming.
 
 ## Mandatory Documentation Gate
 
-Load `common-sdd-documentation-gate.md` for every SDD workflow. The documentation gate is mandatory for spec creation, evolution, bug fixes, refactors, implementation changes, and pipeline changes. Route a traceable `documentation` task to `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` after implementation and test verification, and before clean-up, security, coverage, or final evidence review. If no project documentation surface is affected, invoke the workflow's surface analysis and record `no_documentation_change_reason` in `spec.md`, `verification.md`, and `change-summary.md`; never skip the workflow silently.
+Load `common-sdd-documentation-gate.md` for L1–L3 SDD work. Route a documentation task to `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` after implementation and test verification and before final review. If no project documentation surface is affected, record `no_documentation_change_reason` once in `change.md` or L3 `verification.md`; never create extra files solely for a no-change result.

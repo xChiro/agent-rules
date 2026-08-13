@@ -26,7 +26,7 @@ Names are part of the agent interface. Keep the SDD lifecycle in `common`; langu
 - Reserve `always_on` for a compact baseline whose scope or `globs` matches the active project. Detailed architecture, testing, provider, and boundary guidance uses `model_decision`.
 - Keep the complete catalog's `always_on` footprint at or below 2,500 physical lines; move specialized detail to `model_decision` instead of increasing the baseline.
 - `manual` means the user or agent explicitly selects the workflow; `automatic` requires an objective condition defined by that workflow.
-- Metadata selects candidates but never replaces routing: every task still records one primary workflow and any supporting workflow IDs in `workflow-routing.md`.
+- Metadata selects candidates but never replaces routing: every task records one primary workflow and supporting IDs inline; create `workflow-routing.md` only for ambiguous or multi-workflow ownership.
 
 ## Canonical SDD Workflows
 
@@ -139,13 +139,13 @@ For compatibility, `integration/http` is the canonical public-entry scope path. 
 
 Unit suites run first and open the core gate. Integration RED is created after the affected core is green and before affected outer production implementation; when outer production is unchanged, existing integration evidence runs GREEN. Go uses `testing` with approved `testify/assert` or `testify/require` assertions and hand-written outgoing-port doubles; tests may still import production APIs under test.
 
-Canonical CI job names are `unit-tests` and `integration-tests`. Recommended policy/quality job names are `sdd-policy`, `sdd-mutation`, and `sdd-critical-e2e`. Build, lint, architecture, schema, security, package, deploy, E2E, mutation, and smoke checks may exist as quality gates, but they are not additional backend runtime suites. Every spec entering `verified` status runs the common security and coverage gates; mutation, critical-E2E, and policy gates remain risk-selected. Security checks are deterministic/static or belong inside the existing unit and integration suites.
+Canonical CI job names are `unit-tests` and `integration-tests`. Recommended policy/quality job names are `sdd-policy`, `sdd-mutation`, and `sdd-critical-e2e`. Build, lint, architecture, schema, security, package, deploy, E2E, mutation, and smoke checks may exist as risk-selected quality gates, but they are not additional backend runtime suites.
 
 Every pull request runs `common-sdd-validate-change.workflow.md` through the `sdd-policy` check. It validates artifact presence and risk alignment; the test, coverage, mutation, E2E, security, and architecture workflows remain responsible for proving their respective behavior.
 
-`common-sdd-context-checkpoint.workflow.md` is the canonical continuity workflow. It pauses new work at 60% context usage and creates a resumable handoff in the active spec folder; it does not change the spec lifecycle status.
+`common-sdd-context-checkpoint.workflow.md` is the canonical continuity workflow. It pauses new work at 60% context usage and creates a resumable handoff in the active change; it does not change lifecycle status.
 
-`common-sdd-context-snapshot-gate.workflow.md` is the mandatory final convergence gate. It updates durable AI context and one indexed feature snapshot when those surfaces exist or reusable knowledge requires initialization; otherwise it records evidence-backed `context_scope: none`. It validates the final spec path after all other gates pass and is not an in-progress checkpoint.
+`common-sdd-context-snapshot-gate.workflow.md` is conditional after consolidation. It runs only when durable AI context exists or reusable cross-session knowledge explicitly justifies initialization; `context_scope: none` creates no snapshot artifacts.
 
 `common-bdd-specification.workflow.md` is the only common workflow for BDD meaning. Language and boundary workflows may define execution details, but must not change the business-language scenario contract.
 
@@ -155,7 +155,7 @@ Every pull request runs `common-sdd-validate-change.workflow.md` through the `sd
 
 `common-test-layer-isolation.md` is the common execution contract: Domain, Application, and Boundary each have a standalone clean-state command and `depends_on_test_layer: none`; development order never authorizes shared test state.
 
-Boundary workflows are supporting procedures, not alternatives to the SDD lifecycle. A language implementation workflow remains primary and must call the REST/Lambda/SNS/SQS workflow selected by `work_type` and record the invocation in the active spec.
+Boundary workflows are supporting procedures, not alternatives to the SDD lifecycle. A language implementation workflow remains primary and records invoked REST/Lambda/SNS/SQS support in the active change.
 
 ## Legacy Workflow Migration
 
@@ -202,5 +202,5 @@ Do not keep alias/stub workflow files. Git history and this mapping preserve mig
 - Use behavior-oriented slugs and stable IDs.
 - Give every stable ID an intent-revealing human title; task/change titles start with an action verb, and behavior/test titles state observable intent.
 - Keep provider names out of general lifecycle filenames; dedicated provider-boundary workflows may name AWS when the resource/IaC/retry contract is provider-specific, as with Lambda, SNS, and SQS.
-- Route every spec phase and task through `workflow-routing.md`; use the canonical frontmatter `workflow_id`, not a filename guess.
-- Final evidence routing uses `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; it synchronizes the status suffix and all references atomically, then the verified path remains stable.
+- Record the primary workflow inline by default; create `workflow-routing.md` only when multiple workflows or phase ownership would otherwise be ambiguous. Always use canonical `workflow_id`, not a filename guess.
+- Final review uses `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; approved changes then use `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW` to update stable canonical paths and archive the active delta.

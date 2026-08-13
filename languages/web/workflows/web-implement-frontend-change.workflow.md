@@ -18,7 +18,7 @@ Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in p
 - Identify the user-visible behavior or content change.
 - Locate or create the owning User Story based spec.
 - Confirm the BDD Given/When/Then acceptance scenario and verification status.
-- Check `parallel-tracks.md` before editing files.
+- When parallel execution is declared, check `parallel-tracks.md` before editing files.
 - Identify whether the change affects layout, navigation, forms, assets, API calls, or deployment.
 - Inspect the existing HTML/CSS/script organization before editing.
 - Preserve the current visual language unless the task asks for a redesign.

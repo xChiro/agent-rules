@@ -37,25 +37,24 @@ When the host exposes context usage, invoke:
 
 ```bash
 tools/create-sdd-context-checkpoint.sh \
-  --spec specs/features/<number>-<slug> \
+  --spec specs/changes/active/<change-id> \
   --context-used "$CONTEXT_USED_PERCENT" \
   --current-task T-<NNNN>-<NNN> \
   --next-task T-<NNNN>-<NNN> \
   --state-file /path/to/context-state.md
 ```
 
-The command is a safe automation aid. It validates the active spec structure, creates an append-only checkpoint under `handoffs/context-checkpoints/`, updates the verification/change-summary continuity records, and writes a latest-handoff pointer. It must not invent task status, test results, architecture decisions, or user approvals; the agent supplies those in `context-state.md`.
+The command is a safe automation aid. It validates the active change, creates an append-only checkpoint, updates existing profile evidence, and writes a latest-handoff pointer. It must not invent task status, test results, architecture decisions, or approvals.
 
 If the host does not expose a meter, invoke the same workflow conservatively at the end of a major phase, after several microtasks, or whenever the agent cannot retain the full active-spec state with confidence. Do not claim a precise percentage that was not observed.
 
 ## Required Spec State Before Context Change
 
-Before asking the user to change context, the active spec folder must contain current, internally consistent versions of:
+Before asking the user to change context, the active change must contain current, internally consistent versions of:
 
-- `spec.md` and `change-summary.md` with approved intent and actual progress;
-- `tasks.md` with completed, in-progress, blocked, and next tasks;
-- `workflow-routing.md` and `traceability.yaml` with the current task/test/workflow links;
-- `verification.md` with commands, results, failures, exceptions, and remaining checks;
+- `change.md` with approved intent and actual progress;
+- `tasks.md` and `verification.md` when present in the selected risk profile;
+- `workflow-routing.md` and `traceability.yaml` only when their conditional triggers apply;
 - `parallel-tracks.md` with ownership and merge state when parallel work exists;
 - the generated context handoff under `handoffs/context-checkpoints/`.
 
@@ -66,9 +65,9 @@ The context handoff must include the exact first action for the next agent, file
 The next agent must:
 
 1. Read the latest context checkpoint before reading unrelated repository files.
-2. Confirm the active spec path, current task, risk level, and requested next action.
+2. Confirm the active change path, canonical owner, current task, risk level, and requested next action.
 3. Verify the repository status and rerun the smallest recorded check before changing code.
 4. Continue only the stated next task unless a new decision is recorded through the appropriate gate.
-5. Update the same spec folder and append a new checkpoint if the 60% threshold is reached again.
+5. Update the same active change and append a new checkpoint if the 60% threshold is reached again.
 
-AI context summaries are optional. Context checkpoints are interim operational handoffs and never replace the approved spec, traceability, verification, or append-only history.
+AI context summaries are optional. Context checkpoints are interim operational handoffs and never replace the active change, canonical spec, or executable evidence.

@@ -1,7 +1,7 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW
 trigger: automatic
-description: "Pause work at the context budget threshold and create a resumable spec-folder handoff for the next AI agent."
+description: "Pause work at the context budget threshold and create a resumable active-change handoff for the next AI agent."
 ---
 
 # Common SDD Context Checkpoint Workflow
@@ -19,7 +19,7 @@ If the host exposes a context meter, pass it to `tools/create-sdd-context-checkp
 
 ## Preconditions
 
-- An active spec folder exists under `specs/features/<number>-<slug>-active/`.
+- An active change exists under `specs/changes/active/<change-id>/`.
 - The current task has a stable `T-*` ID, an action-oriented human title, and a single concrete outcome.
 - The agent knows the exact next task ID and title or can record a blocker title and the user decision required.
 - No new production scope is started after the threshold is reached.
@@ -30,15 +30,12 @@ If the host exposes a context meter, pass it to `tools/create-sdd-context-checkp
 2. Run the narrowest relevant check.
 3. Do not begin another task, broad refactor, exploratory search, or unrelated cleanup.
 
-## Phase 2 — Synchronize The Spec Folder
+## Phase 2 — Synchronize The Active Change
 
-Update the active spec before asking for the context change:
+Update the active change before asking for the context change:
 
-- `tasks.md`: mark done/in-progress/blocked work and identify the exact next task;
-- `change-summary.md`: record actual files, decisions, deviations, and remaining work;
-- `verification.md`: record commands, results, failures, exceptions, and checkpoint ID;
-- `traceability.yaml`: keep task, test, artifact, and workflow links current;
-- `workflow-routing.md`: record the current phase and next workflow;
+- update the profile's `change.md`, and its `tasks.md`/`verification.md` when present, with actual files, task state, commands, failures, decisions, and remaining work;
+- update `traceability.yaml` and `workflow-routing.md` only when the selected risk or routing complexity already requires them;
 - `parallel-tracks.md`: record ownership and merge state when parallel work exists;
 - `handoffs/context-checkpoints/CHECKPOINT-*.md`: create the resumable handoff from `common/templates/context-handoff.md`.
 
@@ -46,7 +43,7 @@ Use the automation when the host provides context usage:
 
 ```bash
 tools/create-sdd-context-checkpoint.sh \
-  --spec specs/features/<number>-<slug> \
+  --spec specs/changes/active/<change-id> \
   --context-used "$CONTEXT_USED_PERCENT" \
   --current-task T-<NNNN>-<NNN> \
   --current-task-title "<action and current outcome>" \
@@ -63,7 +60,7 @@ Tell the user:
 
 ```text
 El contexto consumido alcanzó aproximadamente el 60%. Detengo nuevas tareas y dejé la continuidad en:
-<spec>/handoffs/context-checkpoints/<checkpoint>.md
+<active-change>/handoffs/context-checkpoints/<checkpoint>.md
 
 Por favor cambia a un contexto nuevo y continúa leyendo primero ese archivo, luego el spec activo.
 Estado: <current task> | Siguiente acción: <next task/action> | Bloqueos: <none/list>
@@ -73,11 +70,11 @@ Do not continue implementation in the same context after this request unless the
 
 ## Phase 4 — Resume
 
-The next AI reads the latest checkpoint, verifies `git status`, reruns the recorded narrow check, and continues only the stated next task. It must update `tasks.md`, `verification.md`, and `change-summary.md` after that microtask. If the threshold is reached again, create a new append-only checkpoint rather than editing history.
+The next AI reads the latest checkpoint, verifies `git status`, reruns the narrow check, and continues only the stated next task. It updates the selected profile evidence afterward. If the threshold recurs, create a new checkpoint rather than editing the old one.
 
 ## Done
 
-- The active spec is internally consistent enough for another AI to resume.
+- The active change is internally consistent enough for another AI to resume.
 - The current and next task IDs and human-readable titles, plus the exact first action, are explicit.
 - Commands, evidence, gates, blockers, ownership, and must-not-touch boundaries are recorded.
 - The user received a clear request to change context and the checkpoint path.

@@ -10,11 +10,11 @@ Use this workflow for every L3 change. Any spec that identifies a critical journ
 
 ## Contract
 
-- The User Story and `acceptance.feature` define the business-readable behavior.
+- The active change's delta defines the business-readable behavior and scenarios.
 - Each critical scenario maps to a stable `SCN-*` and one or more `TEST-*` executable tests.
 - The test enters through the real actor-visible or public boundary selected by the repository. Execution technology belongs in the language/service adapter, not in the business scenario.
 - Reuse the repository's established acceptance runner; do not introduce a second execution model for the same behavior.
-- Gherkin is the acceptance contract; `spec.md` remains the source of approved intent and `verification.md` records evidence.
+- Gherkin is executable acceptance evidence; the active delta is approved intent, and L3 `verification.md` records results.
 
 ## Phase 1 — Plan
 

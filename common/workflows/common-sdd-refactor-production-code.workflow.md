@@ -22,13 +22,13 @@ This workflow may improve structure, ownership, duplication, complexity, naming,
 ## Execution
 
 1. Show the refactor plan, scope, non-goals, affected actor/use case, files, tracks, and verification commands; obtain the parent lifecycle Gate 1, or reuse it when this exact cleanup scope is already approved.
-2. Update the refactor spec, tasks, `TEST-*` protection evidence, routing, and traceability; obtain the parent Gate 2 before test or production edits, without repeating it for an unchanged approved scope.
+2. Update the selected risk-profile artifact and `TEST-*` protection evidence; add routing/traceability files only when their triggers apply. Obtain Gate 2 before test or production edits.
 3. Protect unchanged behavior with the smallest relevant unit or integration test. Apply exact `// Arrange`, `// Act`, and `// Assert`; `// Act` contains one physical-line call to the layer-appropriate SUT.
 4. Obtain Gate 3 for the protection evidence before production edits. Use `unit` for Domain/Application behavior and the applicable integration scope for outer behavior.
 5. Make one behavior-preserving structural change at a time: rename, move responsibility, remove semantic duplication, extract a named concept, correct dependency direction, or apply one justified Fowler transformation.
 6. Run the smallest affected test after each wave, then formatter, compiler/typecheck, linter, architecture, dependency, coverage, and quality gates required by the repository.
 7. Re-run the complete clean-up analysis, including spaghetti/code smells, actor-based SRP, all SOLID principles, Clean Architecture, CQRS, and duplication.
-8. Converge `tasks.md`, `change-summary.md`, `verification.md`, `traceability.yaml`, `workflow-routing.md`, documentation, and append-only history.
+8. Converge the selected risk-profile artifacts, conditionally applicable routing/traceability, and documentation.
 
 ## Done
 

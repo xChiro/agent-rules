@@ -1,104 +1,111 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_SPEC_WORKFLOW
 trigger: manual
-description: "Create one or more SDD specs or evolve approved existing specs, selecting the correct action after repository discovery and requiring approval before modifying existing specs."
+description: "Discover canonical capability ownership and create a risk-scaled active change delta before implementation."
 ---
 
 # Common SDD Spec Workflow
 
-Use this workflow for any request that needs a feature, behavior, contract, risk, architecture, verification, or documentation spec. It replaces the former create-spec and evolve-spec workflows. For a reported defect, use `common-sdd-fix-bug.workflow.md` first; that workflow classifies the defect and then routes here when a spec must be created or changed.
+Use this workflow when product behavior, a public contract, business policy, executable structure, or governed risk needs an SDD change. For reported defects, classify and reproduce through `WORKFLOW-COMMON_SDD_FIX_BUG_WORKFLOW` first. L0 documentation and agent-configuration work does not create an SDD change folder.
 
-## Phase 0: Discover and classify spec ownership (read-only)
+## Phase 0: Discover Canonical Ownership Read-Only
 
-Before creating or modifying any spec artifact:
+Before writing under `specs/`:
 
-1. Inspect the repository's `specs/` layout and read the relevant `spec.md`, `change-summary.md`, `acceptance.feature`, `plan.md`, `tasks.md`, `workflow-routing.md`, `parallel-tracks.md`, `traceability.yaml`, `verification.md`, and recent `history/` entries.
-2. Search all feature specs, including completed, superseded, and retired specs, for matching User Stories, requirements, contracts, domain terms, paths, and behavior. Do not assume the first name match is the owner.
-3. Produce an ownership matrix with every plausible existing spec, its status, matching evidence, and the requested behavior's overlap or divergence.
-4. Classify each requested scope as one of:
-   - `create`: no existing spec owns the behavior;
-   - `modify`: an active spec is the clear owner;
-   - `new-linked-spec`: an existing verified, superseded, or retired spec is relevant evidence, but must remain immutable and the change needs a new linked active spec;
-   - `split`: the request contains independent behaviors that should be represented by multiple specs.
-5. A request may result in multiple specs. List every proposed spec, its reason, relationship to other specs, and stable feature number. Never merge unrelated behavior merely to avoid creating another spec.
+1. Read `specs/index.md` and the relevant `specs/capabilities/*/spec.md` files.
+2. Search active and archived changes only for ownership evidence or prior rationale; do not load every archive entry by default.
+3. Identify the business capability that owns the current and requested behavior.
+4. Classify the risk L0–L3 using `RULE-COMMON_CHANGE_RISK_CLASSIFICATION`.
+5. Record two independent actions:
 
-If no repository spec system exists, propose the minimum `specs/features/` structure from `common-sdd-spec-structure.md`.
-
-## Phase 1: Gate 1 — show the write plan and ask for approval
-
-Do not write any spec file during discovery. Present one plan covering all create and modify decisions:
-
-- ownership matrix and the selected action for every candidate;
-- each new folder path, or each existing folder and exact sections/files to modify;
-- required and optional artifacts, IDs, canonical human-readable titles, User Stories, requirements, and summarized Given/When/Then scenarios;
-- proposed history entry for each spec; new specs start with `status: proposed` and active paths use the status suffix contract;
-- architecture, contract, data, test, security, coverage, clean-up, documentation, and quality-gate impact;
-- tasks, tracks, dependencies, ownership, parallel waves, merge order, and workflow routing;
-- links between specs when the request is split or a new spec supersedes/extends prior evidence.
-
-If one or more existing specs are candidates for modification, explicitly identify them and ask for approval to modify those specific specs. Approval to create a new spec does not authorize modifying an existing spec. Approval must name the accepted create/modify mapping; otherwise stop.
-
-Ask explicitly: “¿Apruebas crear estos specs y modificar únicamente los specs existentes indicados?” Do not create folders, history entries, or artifacts until approval is received.
-
-## Phase 2: Establish the approved spec set
-
-After Gate 1 approval:
-
-- create every approved new `specs/features/<number>-<behavior-slug>-proposed/` folder;
-- use the approved active owner for each modification;
-- never edit a `verified`, `superseded`, or `retired` spec in place; create a linked active evolution or defect spec instead;
-- assign stable `FEAT-*`, `SPEC-*`, and `ART-*` IDs, with separate human-readable titles;
-- keep history append-only and do not rewrite prior entries;
-- do not put specs in `.windsurf`, `.codex`, issue comments, chat history, or temporary notes.
-
-Minimum files for each new spec:
-
-```text
-spec.md
-change-summary.md
-acceptance.feature
-plan.md
-security-review.md
-tasks.md
-workflow-routing.md
-parallel-tracks.md
-traceability.yaml
-verification.md
-history/YYYY-MM-DD-created.md
+```yaml
+canonical_action: create | modify | not_affected
+change_action: create_delta | compact_change | none
+canonical_path: specs/capabilities/<capability>/spec.md | not_applicable
+change_path: specs/changes/active/<change-id>/ | not_applicable
 ```
 
-Add `invariants.md`, `research.md`, `data-model.md`, `contracts/`, or `decisions/` only when they reduce ambiguity or drive verification. For every modified spec, create a dated history entry before production code changes, after the approved plan is confirmed.
+Use `modify + create_delta` for an L2/L3 evolution of an existing canonical spec, including one whose current behavior was previously verified. Use `modify + compact_change` for an L1 local behavior change. There is no `new-linked-spec` action.
 
-## Phase 3: Define and synchronize intent
+Create a new capability only when business ownership, vocabulary, lifecycle, or contract is independently meaningful. A new endpoint, screen, ticket, bug, or implementation layer is not by itself a new capability.
 
-For each approved spec, create or update the complete living baseline:
+## Phase 1: Gate 1 — Approve Writes
 
-1. `spec.md`: metadata, objective, actors, User Stories, requirements, out-of-scope, edge/failure behavior, non-functional requirements, and `[NEEDS CLARIFICATION]` markers.
-2. Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` and write business-readable acceptance scenarios.
-3. Capture the domain model and business-policy map before technical layers: capability, terms, policy owner, invariants, transitions, events, examples, and counterexamples. Record an evidence-based `domain: not_affected` reason when applicable.
-4. Update `plan.md`, `change-summary.md`, tasks, tracks, routing, traceability, verification, and history. Every planned change has a `CHG-*` row and every defined entity keeps one canonical title. Include a last convergence task routed to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`.
-5. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: for every behavior partition select the lowest correct test type/layer/scope, `TEST-*`, path, standalone command, expected RED reason, and mapped production files. Every production task declares its preceding RED task and `unlocked_by_test_id`; manual QA is supplemental only.
-6. Derive inside-out layer scope and gates using `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`; no outer production task may precede the applicable inner gate.
+Present:
 
-For discovery-driven changes, pause, preserve the last approved baseline, fill `common/templates/spec-adjustment-request.md`, show evidence, impact, alternatives, affected IDs/files, gates to repeat, and the exact resume action. Obtain approval before changing intent or continuing. Append the approved adjustment to history and rebaseline affected artifacts and gates.
+- risk and artifact profile;
+- canonical owner and the exact current requirements affected;
+- canonical/change actions and stable paths;
+- summarized ADDED/MODIFIED/REMOVED behavior;
+- design, tests-before-production, gates, documentation, risk, and rollback impact;
+- required conditional artifacts and the concrete trigger for each;
+- any new capability or split, with its independent business ownership justification.
 
-## Phase 4: Gate 2 and implementation routing
+Ask explicitly:
 
-After the spec set is synchronized, show unresolved questions, RED plan, affected layer gates, and implementation routing. Ask for approval to start RED. Then follow the selected language and boundary workflows, including Domain RED/GREEN, Application RED/GREEN, conditional Boundary RED, infrastructure, interface, and composition/IaC in inside-out order. Use the common documentation, clean-up, security, coverage, context-checkpoint, final context-snapshot, and verification workflows as required by risk and the spec.
+```text
+¿Apruebas crear este cambio activo y, al consolidarlo, modificar únicamente las specs canónicas indicadas?
+```
 
-Each task records one primary workflow, supporting workflow IDs, `work_type`, `development_layer`, `layer_gate`, `track_id`, ownership, dependencies, `can_run_with`, standalone test command, done condition, and verification command. Apply `RULE-COMMON_TEST_LAYER_ISOLATION`.
+Approval authorizes the named active change artifacts. It does not authorize early mutation of the canonical spec: the canonical merge occurs after final verification through `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`.
 
-## Phase 5: Converge and verify
+## Phase 2: Create The Risk-Scaled Change
 
-Before completion, ensure every spec's code, acceptance scenarios, plan, tasks, tracks, traceability, workflow routing, verification, history, documentation result, clean-up review, security review, and coverage evidence agree. Run `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`; if no project surface is affected, record `no_documentation_change_reason` in `spec.md`, `verification.md`, and `change-summary.md`.
+After approval, create only the profile selected by `RULE-COMMON_SDD_SPEC_STRUCTURE`:
 
-When a spec is ready for final review, invoke `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; it synchronizes the status suffix and links transactionally, after which the verified folder path remains stable. Report each created spec, each modified spec, and any intentionally untouched candidate.
+- L1: `change.md`;
+- L2: `change.md`, `delta.md`, `design.md`, `tasks.md`;
+- L3: L2 plus `traceability.yaml`, `verification.md`, `security-review.md`, and `rollout.md`.
 
-## Non-negotiable rules
+Add optional artifacts only when their stated trigger applies. In particular:
 
-- Discovery never writes.
-- Existing-spec modification always requires explicit Gate 1 approval naming the target spec(s).
-- Multiple new specs are allowed when the request contains independent behaviors.
-- A new spec does not silently absorb changes to an existing spec.
-- Verified, superseded, and retired specs are audit evidence and are never edited in place.
-- No implementation starts before the approved spec set and required human gates are recorded.
+- create `parallel-tracks.md` only for real concurrent execution;
+- create `workflow-routing.md` only for ambiguous or multi-workflow routing;
+- create `handoffs/` only for actual ownership transfer or L3 independent review;
+- prepare a final AI snapshot only when `context_scope` is `existing` or justified `initialize`.
+
+For a new capability, prepare its initial canonical content as part of the delta; do not publish it under `specs/capabilities/` until consolidation.
+
+## Phase 3: Define Intent And Test-First Work
+
+For every behavior partition:
+
+1. define the observable requirement and acceptance scenario in the compact delta or `delta.md`;
+2. record domain/business-policy impact before technical design;
+3. select the lowest correct test type, layer/scope, `TEST-*`, path, standalone command, and expected RED reason;
+4. map the test to the production files it may unlock after scoped Gate 3;
+5. order backend work Domain -> Application -> Boundary -> Infrastructure -> Interface -> Composition when those layers are affected;
+6. record documentation, quality, security, coverage, rollout, and rollback work required by risk.
+
+Traceability depth is profile-specific:
+
+- L1 maps requirement/criterion -> test in `change.md`;
+- L2 maps requirement -> task -> test -> production files in `tasks.md`;
+- L3 maintains exhaustive `traceability.yaml`.
+
+If discovery changes approved intent, pause, show evidence and the delta to the active change, obtain approval, and update only affected artifacts. Git plus the archived change preserve history; do not create a per-adjustment history file unless regulation explicitly requires it.
+
+## Phase 4: Gate 2 And Implementation Routing
+
+Show the final active artifacts, unresolved questions, first RED, affected layer gates, and routing. Ask for approval to start RED. Gate 2 does not authorize production code; each behavior partition still requires actual RED evidence and its scoped Gate 3.
+
+Use inline `primary_workflow` and `supporting_workflows` by default. When multiple workflows or phase ownership would be ambiguous, create/update `workflow-routing.md` and explain why it is necessary.
+
+## Phase 5: Converge, Verify, Consolidate
+
+After implementation:
+
+1. converge the risk-profile artifacts with code, tests, contracts, documentation, and actual gate results;
+2. invoke `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` for final evidence review;
+3. after approval, invoke `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW` to merge the delta, update `specs/index.md`, and archive the change;
+4. run `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` only when its conditional context trigger applies.
+
+## Non-Negotiable Rules
+
+- Discovery is read-only.
+- L0 work creates no ceremonial SDD change folder.
+- One active change may affect multiple canonical capabilities, but each affected capability and delta is explicit.
+- A verified canonical spec may evolve through an approved delta; its previous state remains recoverable from Git and the archive.
+- Canonical paths never include lifecycle status.
+- No implementation starts before Gate 1, profile artifacts, Gate 2, and the applicable RED/Gate 3 evidence.
+- No change is complete while an active copy remains after successful archival.

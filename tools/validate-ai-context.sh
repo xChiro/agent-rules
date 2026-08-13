@@ -58,8 +58,8 @@ fi
 [[ -f "$index_file" ]] || fail "missing snapshot index: $index_file"
 
 required_keys=(
-  snapshot_id snapshot_title artifact_id artifact_title feature_id feature_title
-  spec_id spec_title status spec_path captured_at source_revision supersedes superseded_by
+  snapshot_id snapshot_title artifact_id artifact_title capability_id capability_title
+  status spec_path archived_change_path captured_at source_revision supersedes superseded_by
 )
 legacy_pattern='^(completed_path|completed_spec|completed_spec_path|final validation evidence_id|final validation evidence_title|generated|date|source_commit):'
 
@@ -79,20 +79,22 @@ while IFS= read -r snapshot; do
   rg -q '<[^>]+>' "$snapshot" && fail "$snapshot contains unresolved template placeholders"
 
   snapshot_id="$(metadata_value snapshot_id "$snapshot")"
-  feature_id="$(metadata_value feature_id "$snapshot")"
+  feature_id="$(metadata_value capability_id "$snapshot")"
   status="$(metadata_value status "$snapshot")"
   spec_path="$(metadata_value spec_path "$snapshot")"
   captured_at="$(metadata_value captured_at "$snapshot")"
   supersedes="$(metadata_value supersedes "$snapshot")"
   superseded_by="$(metadata_value superseded_by "$snapshot")"
   spec_status=""
-  [[ "$status" == "verified" || "$status" == "superseded" ]] \
+  [[ "$status" == "current" || "$status" == "superseded" ]] \
     || fail "$snapshot has non-final status $status"
   [[ "$captured_at" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] \
     || fail "$snapshot captured_at is not YYYY-MM-DD: $captured_at"
-  [[ -f "$root/$spec_path/spec.md" ]] || fail "$snapshot spec_path does not resolve: $spec_path"
-  if [[ -f "$root/$spec_path/spec.md" && "$status" != "superseded" ]]; then
-    spec_status="$(metadata_value status "$root/$spec_path/spec.md")"
+  archived_change_path="$(metadata_value archived_change_path "$snapshot")"
+  [[ -f "$root/$spec_path" ]] || fail "$snapshot spec_path does not resolve: $spec_path"
+  [[ -d "$root/$archived_change_path" ]] || fail "$snapshot archived_change_path does not resolve: $archived_change_path"
+  if [[ -f "$root/$spec_path" && "$status" != "superseded" ]]; then
+    spec_status="$(metadata_value status "$root/$spec_path")"
     if [[ -n "$spec_status" && "$status" != "$spec_status" ]]; then
       fail "$snapshot status $status disagrees with $spec_path/spec.md status $spec_status"
     fi
@@ -105,12 +107,12 @@ while IFS= read -r snapshot; do
     [[ "$root/$target_snapshot" == "$snapshot" ]];
   }; then
     target_seen=1
-    [[ "$status" == "verified" ]] \
+    [[ "$status" == "current" ]] \
       || fail "$snapshot cannot pass the final gate with status $status"
-    [[ "$spec_path" == *-verified ]] \
-      || fail "$snapshot final spec_path must end in -verified: $spec_path"
-    [[ "$spec_status" == "verified" ]] \
-      || fail "$snapshot owning spec must declare verified status"
+    [[ "$spec_path" == specs/capabilities/*/spec.md ]] \
+      || fail "$snapshot final spec_path must be a stable canonical capability path: $spec_path"
+    [[ "$spec_status" == "current" ]] \
+      || fail "$snapshot owning canonical spec must declare current status"
     for heading in Outcome Contract "Architecture And Ownership" Verification "Residual Risk And Resume"; do
       rg -Fq "## $heading" "$snapshot" || fail "$snapshot is missing final-gate section: $heading"
     done

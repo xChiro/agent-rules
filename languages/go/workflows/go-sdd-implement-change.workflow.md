@@ -29,14 +29,14 @@ Every task in `tasks.md` declares one `work_type` and the rules it loads:
 | `ci-pipeline` | `common-sdd-create-github-actions-pipeline.workflow.md`, `go-sam-github-actions.md` |
 | `documentation` | owning spec and repository documentation |
 
-Do not switch workflows when a vertical slice crosses work types. Split it into small ordered tasks and keep one owning spec.
+Do not switch parent workflows when a vertical slice crosses work types. Split it into small ordered tasks and keep one owning active change.
 
 ## Required Test Order
 
 For each behavior slice:
 
-1. Show the read-only SDD plan, including exact sequential/parallel tasks and agent slots, and obtain Gate 1 before spec writes. For each behavior partition record `test_type`, `test_layer`, optional `integration_scope`, `TEST-*`, test path, standalone command, expected RED reason, and mapped Go production files.
-2. Create or evolve User Stories, abstract BDD scenarios, layer scope, inside-out tasks, execution waves, tracks, and traceability.
+1. Show canonical ownership, risk profile, active-change files, and conditional execution artifacts; obtain Gate 1 before SDD writes. For each behavior partition record test type/layer/scope, test path/command, RED reason, and mapped Go files.
+2. Create the risk-scaled active change with acceptance, domain/layer scope, test-first tasks, and L1/L2/L3 traceability depth.
 3. Show the written artifacts and obtain Gate 2 before creating, modifying, or running tests.
 4. When domain is affected, write Domain RED using real domain values; obtain Gate 3-DOMAIN, implement/refactor Domain GREEN, and pass `LAYER-GATE-DOMAIN`.
 5. When application is affected, write Application RED using only hand-written doubles for outgoing ports; obtain Gate 3-APPLICATION, implement/refactor Application GREEN, and pass `LAYER-GATE-APPLICATION`.
@@ -44,7 +44,7 @@ For each behavior slice:
 7. When outer production is affected, write/confirm executable RED before production: use the real HTTP/message boundary for `integration/http`, or invoke the Application use case with the real adapter path and local resource for `integration/infrastructure`. Obtain Gate 3-BOUNDARY with the integration scope recorded; otherwise run existing boundary evidence GREEN and record `not_affected`.
 8. Implement infrastructure adapters, then delivery interfaces, then module-owned composition/DI/IaC. Do not move business logic outward; the use-case-driven infrastructure RED must turn GREEN against the real local resource.
 9. Make HTTP or message-boundary evidence green through the real composition root and local resources, and make infrastructure-scope evidence green through the use case and real adapter implementation.
-10. Refactor each layer with tests green and converge all spec artifacts and layer-gate evidence.
+10. Refactor each layer with tests green and converge the selected profile and layer-gate evidence.
 11. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` by invoking `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` before final validation; record affected surfaces or the workflow's explicit no-change result.
 
 Every production task declares `unlocked_by_test_id` and the approved scoped Gate 3. During GREEN, change only the Go files mapped to the current RED and write only enough code for that test. If another type, interface, DTO, port, handler, adapter, configuration, or wiring responsibility is needed but not mapped, stop and create its owning RED before editing it. Manual verification, build, vet, lint, coverage, or a test added later never unlocks production code.
@@ -63,7 +63,7 @@ Use fresh Object Mothers/Test Data Builders for scenario data, focused SUT facto
 ## REST And Lambda
 
 - Invoke `WORKFLOW-GO_REST_API_WORKFLOW` for the Go adapter and `WORKFLOW-COMMON_REST_API_DESIGN_WORKFLOW` for the provider-neutral contract before handler code.
-- For Lambda, also invoke `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`; record payload version, IaC, cost assumptions, and verification commands in `workflow-routing.md`.
+- For Lambda, also invoke `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`; record payload version, IaC, cost assumptions, and verification commands on the task or conditional routing file.
 - Model REST resources and contracts before handler code.
 - Keep routers and Lambda handlers thin: parse, authenticate, validate, call one use case, map response.
 - Keep API Gateway/Lambda event types out of domain/application.
@@ -86,4 +86,4 @@ Use fresh Object Mothers/Test Data Builders for scenario data, focused SUT facto
 - Invoke `common-sdd-coverage-gate.workflow.md` and record `>= 90%` aggregate coverage for the complete project production scope with no affected-scope regression.
 - Invoke `common-sdd-update-documentation.workflow.md` through the common documentation gate after implementation is complete and required test evidence is green, and before final validation.
 - Run race, architecture, coverage, mutation, lint, format, build, or SAM validation gates when touched or required by the spec.
-- Record commands and evidence in `verification.md`.
+- Record commands and evidence in `change.md`, `tasks.md`, or L3 `verification.md` according to risk.

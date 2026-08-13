@@ -1,89 +1,72 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW
 trigger: manual
-description: "Final evidence review for a living SDD specification."
+description: "Review final risk-scaled change evidence before canonical consolidation and archival."
 ---
 
 # Common SDD Verify Spec Workflow
 
-Use this workflow after implementation, refactoring, testing, documentation, and risk-selected quality checks have converged. It verifies that the specification, implementation, tests, evidence, durable AI context, and final snapshot describe the same behavior. This workflow owns the final status/path transition and the last context-snapshot gate.
+Use this workflow after implementation, refactoring, testing, documentation, and risk-selected gates converge. It approves or rejects the active change; `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW` owns the later canonical merge and archive move.
 
-## SDD Model
+## Preconditions By Risk
 
-Spec-Driven Development is a living contract:
+- L1: `change.md` contains intent, compact delta or `canonical_scope: not_affected`, acceptance, design/tasks, requirement-to-test mapping, commands/results, risks, rollback, and outcome.
+- L2: `change.md`, `delta.md`, `design.md`, and `tasks.md` agree with code and tests.
+- L3: L2 plus `traceability.yaml`, `verification.md`, `security-review.md`, and `rollout.md` agree; risk-selected mutation/E2E/contracts also exist when applicable.
+- Conditional routing, parallel, handoff, checkpoint, and context artifacts exist only when their triggers applied.
+- No in-scope task, blocker, finding, placeholder, or unapproved exception remains.
 
-```text
-Constitution -> Specify -> Clarify -> Plan -> Tasks -> Implement -> Validate -> Evolve
-```
+## Phase 1: Validate Evidence
 
-The spec is the durable source of intent. Code, tests, architecture decisions, and documentation provide executable or reviewable evidence for that intent. A folder name is not evidence and does not represent lifecycle state.
-
-## Preconditions
-
-Read the active feature folder and confirm:
-
-- `spec.md`, `acceptance.feature`, `plan.md`, `tasks.md`, `workflow-routing.md`, `traceability.yaml`, `verification.md`, `change-summary.md`, and append-only history agree.
-- User Stories, requirements, invariants, scenarios, contracts, and out-of-scope decisions are covered or explicitly marked `not_affected`.
-- RED/GREEN/REFACTOR evidence exists for every production behavior partition, with characterization evidence recorded for approved exceptions.
-- Every changed production file maps to a stable test ID, correct test type/layer/scope, actual pre-production RED evidence, scoped Gate 3 decision, and GREEN command; manual QA is supplemental only.
-- Affected Domain, Application, Boundary, Infrastructure, Interface, and Composition evidence has a standalone command and deterministic setup/cleanup where applicable.
-- Documentation, clean-up, security, coverage, mutation, and critical journey checks have the status required by the risk classification.
-- `workflow-routing.md` and `tasks.md` include a final task for `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`.
-- The proposed durable AI-context, snapshot, and index delta is prepared from final evidence; `context_scope: none` has an evidence-backed reason.
-- No unresolved spec adjustment, blocker, security finding, or unowned exception remains.
-- Every in-scope task is done. Remaining out-of-scope work is moved to a separately identified follow-up spec; an open or blocked in-scope task prevents `verified`.
-
-## Phase 1: Validate The Evidence
-
-1. Run `WORKFLOW-COMMON_SDD_VALIDATE_CHANGE_WORKFLOW` and record the exact command, risk, scope, and result.
-2. Run the unit suite, the applicable `integration/http` and `integration/infrastructure` scopes of the integration suite, and the E2E, mutation, architecture, security, and documentation checks selected by the spec. Do not invent a third backend runtime suite.
-3. Compare the final diff with the approved intent. If behavior, architecture, contract, risk, or scope changed, stop and route the change through `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW`.
-4. Compare changed production files against `traceability.yaml` and `red-green-refactor.md`; reject unmapped files, wrong-level tests, production-first ordering, and tests whose RED came from tooling/environment failure.
-5. Confirm that every in-scope task is `done`. Move deferred scope to a named follow-up spec with explicit ownership; do not silently delete unfinished work or mark a blocked task as verified.
-6. Invoke steps 1–2 of `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` and prepare the compact context delta. Do not mark that gate passed until the final spec path exists and its link validation succeeds.
+1. Run `WORKFLOW-COMMON_SDD_VALIDATE_CHANGE_WORKFLOW` and repository-native checks.
+2. Compare the final diff with the approved delta and design. Return to `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW` when behavior, boundary, risk, or scope changed.
+3. Validate test-first mapping at the profile depth:
+   - L1 requirement/criterion -> test and command in `change.md`;
+   - L2 requirement -> task -> test -> production files in `tasks.md`;
+   - L3 exhaustive `traceability.yaml`.
+4. Reject production-first ordering, wrong-level tests, environment/tooling RED, unmapped production files, and manual QA used as primary evidence.
+5. Review the exact proposed canonical merge and `specs/index.md` update. The canonical spec must contain current durable behavior, not the change's task or gate transcript.
+6. Classify final context as `existing`, `initialize`, or `none`. Snapshot/index work is not required for `none`.
 
 ## Phase 2: Human Verification Review
 
 Show the user:
 
-- Feature/spec IDs and the stable active path.
-- User Stories, acceptance scenarios, actual implementation, tests, and verification commands.
-- Architecture and dependency-direction evidence, including Clean Architecture/CQRS boundaries when applicable.
-- Clean-up, security, coverage, mutation, critical-journey, documentation, and residual-risk results.
-- Proposed AI-context action, snapshot content/path, index update, final spec path, source revision, and context validation commands.
-- Confirmation that no in-scope task or blocker remains, plus approved exceptions, residual risk, and linked follow-up specs.
+- change ID, risk profile, active path, and canonical target paths;
+- ADDED/MODIFIED/REMOVED behavior and acceptance evidence;
+- implementation, test-first mapping, commands/results, and layer gates;
+- applicable quality, security, coverage, mutation, E2E, documentation, rollout, and residual risk;
+- conditional artifacts created and why; conditional artifacts omitted and why;
+- exact canonical merge, index update, archive path, and context action.
 
 Ask explicitly:
 
 ```text
-The SDD evidence is aligned with the implementation. May I set the specification status to verified and record the validation result?
+La evidencia del cambio coincide con la implementación. ¿Apruebas consolidar el delta en las specs canónicas indicadas y archivar este cambio?
 ```
 
-Do not change the specification status to `verified` before this review and explicit approval. Non-SDD L0 catalog work does not create or verify a feature spec.
+Do not edit canonical specs or move the active folder before explicit approval.
 
-## Phase 3: Record The Result
+## Phase 3: Record And Route
 
 After approval:
 
-- Mark every in-scope task as `[x]` or `status: done`; link separately owned follow-up work explicitly.
-- Append a history entry for the validation decision. Never rewrite earlier history.
-- Apply the approved status/path/context delta as one transactional candidate: set `spec.md` and `change-summary.md` to `status: verified`, place the spec at `specs/features/<number>-<slug>-verified/`, and update every snapshot/index/handoff link to that actual path. Do not publish, commit, or report this candidate yet.
-- Invoke steps 3–4 of `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` against the candidate final path. On failure, restore the prior active status/path/links, record `validation_status: blocked`, and do not leave a partially verified transition.
-- On success, set `verification.md` to `validation_status: passed`, record the exact evidence, date, reviewer, source revision, context actions, and residual risk, then publish the status/path/context transition as one unit with `CONTEXT-SNAPSHOT-GATE: passed` as its last gate.
+- record `validation_status: passed`, reviewer, date, source revision/reviewed diff, commands, residual risk, canonical targets, and intended archive path in the profile's evidence artifact;
+- ensure every in-scope task is done and every follow-up has separate ownership;
+- invoke `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`;
+- invoke the final context-snapshot workflow only when consolidation classifies context as `existing` or `initialize`.
 
-An AI context checkpoint remains an operational in-progress handoff. The final context snapshot is durable completion context. Neither substitutes for the active spec or executable verification evidence.
+If consolidation or conditional context validation fails, the change remains active with `validation_status: blocked`. Do not report it as archived or current canonical truth.
 
-## Alternative Outcomes
+## Outcomes
 
-- `implemented`: code and focused tests exist, but one or more validation gates remain open.
-- `verified`: the evidence was reviewed and matches the approved intent.
-- `superseded`: a newer approved spec replaces this intent; link both specs and preserve history.
-- `retired`: the behavior is intentionally removed or no longer maintained; record the decision and impact.
+- `approved_for_archive`: evidence passed; consolidation may run.
+- `blocked`: required evidence or convergence is incomplete.
+- `superseded`: another active change replaces this proposal before consolidation; link and archive it as a non-applied proposal without mutating canonical behavior.
+- `abandoned`: intent was withdrawn; archive the non-applied decision with reason and do not merge its delta.
 
 ## Done
 
-- The `-verified` spec path remains discoverable and all references resolve to it.
-- The implementation, tests, architecture, documentation, and verification evidence agree.
-- Applicable durable AI context, indexed snapshot, and final spec path agree—or evidence supports `context_scope: none`; `CONTEXT-SNAPSHOT-GATE: passed` is last.
-- The lifecycle status is explicit and supported by recorded evidence.
-- No unresolved in-scope work remains; residual risk and follow-up ownership are visible.
+- Evidence was evaluated at the selected risk profile, not a universal artifact checklist.
+- The canonical merge and archive target are explicit and approved.
+- Successful completion is reported only after consolidation proves stable canonical paths, an updated index, exactly one archive copy, and no active copy.

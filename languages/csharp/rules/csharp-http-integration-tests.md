@@ -74,4 +74,4 @@ Cover route/method, request parsing, auth/tenant context, validation, status, he
 - State is isolated and cleaned.
 - The HTTP project passes alone with the same result before or after the unit projects.
 - Unit and HTTP integration suites pass.
-- `traceability.yaml` and `verification.md` record the test path and command.
+- The selected risk-profile mapping records the test path and command; only L3 requires separate traceability/verification files.

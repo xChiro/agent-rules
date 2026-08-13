@@ -73,11 +73,11 @@ rg -q 'React implementation workflow allows manual QA to replace executable RED'
 context_gate_fixture_root="$tmp_dir/context-gate-catalog"
 mkdir -p "$context_gate_fixture_root"
 cp -R "$repo_root/." "$context_gate_fixture_root"
-sed -i.bak '/WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW/d' "$context_gate_fixture_root/common/workflows/common-sdd-verify-spec.workflow.md"
+sed -i.bak '/WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW/d' "$context_gate_fixture_root/common/workflows/common-sdd-consolidate-archive.workflow.md"
 if AGENT_CATALOG_ROOT="$context_gate_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/context-gate-stdout" 2>"$tmp_dir/context-gate-stderr"; then
-  echo "FAIL: final verification without the context-snapshot gate was accepted" >&2
+  echo "FAIL: consolidation without conditional context routing was accepted" >&2
   exit 1
 fi
 rg -q 'does not route the final context-snapshot gate' "$tmp_dir/context-gate-stderr"
 
-echo "PASS: catalog validator rejects legacy lifecycle wording, incomplete clean-up/CQRS routing, missing React ESLint discipline, TDD production-lock regressions, and missing final context gates"
+echo "PASS: catalog validator rejects legacy lifecycle wording, incomplete clean-up/CQRS routing, missing React ESLint discipline, TDD production-lock regressions, and missing conditional context routing"

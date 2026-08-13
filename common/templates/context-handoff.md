@@ -1,12 +1,12 @@
 ---
-handoff_id: HANDOFF-<FEAT>-CONTEXT-<NNN>
+handoff_id: HANDOFF-<CHANGE>-CONTEXT-<NNN>
 handoff_title: Continue <human-readable current work>
-feature_id: FEAT-<NNNN>
-feature_title: <human-readable feature title>
-spec_id: SPEC-<NNNN>
-spec_title: <human-readable spec title>
-artifact_id: ART-<FEAT>-CONTEXT-HANDOFF
-artifact_title: Context continuation handoff for <feature title>
+change_id: CHG-<NNNN>
+change_title: <human-readable change title>
+capability_id: CAP-<SLUG>
+capability_title: <human-readable capability title>
+artifact_id: ART-<CHANGE>-CONTEXT-HANDOFF
+artifact_title: Context continuation handoff for <change title>
 checkpoint_id: CHECKPOINT-<YYYYMMDD>-<HHMMSS>
 checkpoint_title: Pause after <human-readable completed outcome>
 context_used_percent: <PERCENT>
@@ -19,7 +19,7 @@ status: ready_for_next_context
 
 # Context Handoff
 
-This file is an interim, append-only continuation record. The next AI must read it before starting work.
+This is an interim append-only continuation record. Read it before resuming the active change.
 
 ## Current Task
 
@@ -33,37 +33,34 @@ This file is an interim, append-only continuation record. The next AI must read 
 
 - Tasks completed:
 - Files changed:
-- Spec artifacts updated:
+- Active-change artifacts updated:
 - Decisions finalized:
 
 ## Evidence
 
 - Commands run and results:
 - RED/GREEN/REFACTOR status:
-- Gates passed:
-- Gates still required:
+- Gates passed/still required:
 - Test IDs and artifact links:
 
 ## Continuation
 
-- Exact first action for the next AI:
-- Next task:
-- Dependencies:
+- Exact first action:
+- Next task and dependencies:
 - Files/modules owned:
 - Files/modules that must not be touched:
 - User decision requested:
 
 ## Risks And Blockers
 
-- Open questions:
-- Blockers:
+- Open questions/blockers:
 - Residual risk:
 - Known failures or flaky checks:
 
 ## Resume Checklist
 
-- [ ] Read this checkpoint and the active spec.
+- [ ] Read this checkpoint, the active change, and its canonical capability.
 - [ ] Confirm `git status` and the current task.
 - [ ] Rerun the smallest recorded verification command.
 - [ ] Continue only the stated next task.
-- [ ] Update `tasks.md`, `verification.md`, and `change-summary.md` after the next microtask.
+- [ ] Update the selected risk-profile evidence after the next microtask.

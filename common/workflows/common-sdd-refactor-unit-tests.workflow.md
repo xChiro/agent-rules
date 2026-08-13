@@ -25,7 +25,7 @@ Backend unit tests cover only Domain and Application behavior. Frontend tests ex
 ## Execution
 
 1. Show the unit-level test refactor plan, affected behavior/actor/use case, test files, non-goals, and verification commands; obtain the parent lifecycle Gate 1, or reuse it for an exact approved cleanup scope.
-2. Update spec artifacts, task/change rows, `TEST-*` traceability, and routing; obtain the parent Gate 2 before editing tests, without repeating it for an unchanged approved scope.
+2. Update the selected profile's tasks and `TEST-*` mapping; add routing only when conditional. Obtain Gate 2 before editing tests.
 3. Run the applicable standalone Domain, Application, or frontend test command and record current behavior and isolation evidence.
 4. Refactor one test concern at a time: names, AAA sections, duplicated data setup, Mother/Builder ownership, SUT factory wiring, double scope, assertion clarity, or test-layer isolation.
 5. Run the focused test after every change, then the applicable standalone backend or frontend scopes, race/repeat/shuffle checks when supported, and the full project regression.

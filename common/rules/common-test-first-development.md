@@ -55,7 +55,7 @@ Execute one behavior partition at a time:
 4. **GREEN** — write the smallest mapped production change that makes the current test pass. Do not add behavior for later scenarios.
 5. **Verify GREEN** — run the focused test, then the affected standalone layer/scope command. Both must pass.
 6. **REFACTOR** — improve structure only while green; after each small change rerun the narrowest relevant command.
-7. **Record** — complete the cycle in `red-green-refactor.md` before starting the next partition.
+7. **Record** — complete the cycle in the selected profile's `change.md`, `tasks.md`, or L3 `verification.md` before starting the next partition.
 
 Never batch several RED tests and then implement them as one large GREEN unless the approved spec proves they are one indivisible behavior partition. Prefer one failing example and one minimal production response at a time.
 
@@ -67,7 +67,7 @@ A production defect starts with a regression test at the lowest owning layer. Ad
 
 ## Required Evidence
 
-For every production file changed, `tasks.md`, `traceability.yaml`, and `red-green-refactor.md` must identify:
+For every production file changed, the selected risk profile must identify:
 
 - `behavior_partition_id`;
 - `test_id`, `test_type`, `test_layer`, and optional `integration_scope`;
@@ -80,3 +80,5 @@ For every production file changed, `tasks.md`, `traceability.yaml`, and `red-gre
 - `manual_qa: supplemental | not_applicable`, never `primary`.
 
 Final validation fails when a changed production file has no mapping to an approved RED/GREEN cycle, when the selected test level does not own the behavior, or when repository history/evidence shows production preceded its test.
+
+L1 stores this mapping compactly in `change.md`; L2 stores it in `tasks.md`; L3 may split it between `tasks.md`, `traceability.yaml`, and `verification.md`. Evidence depth changes, test-first rigor does not.

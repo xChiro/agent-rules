@@ -18,7 +18,7 @@ Load `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_TEST_ASSERTION_STRUCT
 - The focused test for that scope exists and has a stable `TEST-*` ID.
 - `test_type`, `test_layer`, optional `integration_scope`, level rationale, standalone command, and mapped production files are recorded.
 - Prior required layer gates are `passed` or evidence-backed `not_affected`.
-- `red-green-refactor.md` exists from `common/templates/red-green-refactor-report.md` and records the current behavior partition, risk level, and RED evidence fields.
+- The selected risk-profile artifact records the current behavior partition, risk level, and RED evidence fields.
 - No production code was changed for the current scope.
 - Any pre-RED harness files contain no production behavior and are listed explicitly.
 - The test was run and the expected RED evidence was captured, or an explicit boundary exception is documented.
@@ -43,7 +43,7 @@ Show the user:
 - Confirmation that no production file was changed before RED.
 - Confirmation that manual or visual QA is supplemental or not applicable, never the primary evidence.
 - Parallel-track ownership and files that must remain untouched.
-- The concise `red-green-refactor.md` entry for this cycle, including:
+- The concise RED/GREEN/REFACTOR entry in `change.md`, `tasks.md`, or L3 `verification.md`, including:
   - `RED`: test IDs, command, expected failure, and why the failure proves the missing behavior.
   - `GREEN`: the minimal production change and the passing command/result (complete after implementation).
   - `REFACTOR`: behavior-preserving cleanup, design/architecture checks, and the final green result before final validation.
@@ -61,7 +61,7 @@ Do not edit, generate, or refactor production code until the user approves.
 
 If the user rejects the tests:
 
-1. Record the feedback in `verification.md`.
+1. Record the feedback in the selected profile's evidence artifact.
 2. Modify only the spec/test artifacts authorized by the feedback.
 3. Rerun the relevant RED tests.
 4. Show the updated evidence and ask again.
@@ -72,14 +72,14 @@ If the test level is wrong, production already changed, the failure is caused by
 
 ## Verification Record
 
-Record in `verification.md`:
+Record in L1 `change.md`, L2 `tasks.md`, or L3 `verification.md`:
 
 - Scoped Gate 3 name and request timestamp or history reference.
 - User decision and any requested test changes.
 - Test IDs, commands, expected failure reason, final RED result, and prior layer-gate status.
 - Test type/layer/scope rationale, mapped production files, harness-only files, and manual-QA role.
 - Standalone clean-state result plus combined-suite result; record shuffle/repeat evidence when risk requires it.
-- The report path and `RED` section from `red-green-refactor.md`.
+- The profile path and its RED section.
 - Boundary exceptions and residual risk.
 
 ## Exit

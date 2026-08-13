@@ -63,7 +63,7 @@ Development order does not create runtime coupling between test layers. Domain, 
 
 ## Required SDD Evidence
 
-For every affected test scope, record in `tasks.md`, `red-green-refactor.md`, and `verification.md`:
+For every affected test scope, record in the selected profile's `change.md`, `tasks.md`, or L3 `verification.md`:
 
 - `test_layer: domain | application | boundary | infrastructure | interface | composition`;
 - `integration_scope: http | infrastructure` whenever `test_layer: boundary | infrastructure | interface | composition` is exercised by the integration suite;

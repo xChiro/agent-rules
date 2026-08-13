@@ -22,7 +22,7 @@ For `lambda-rest-endpoint`, also load `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`
 
 ## Execution Order
 
-1. In `workflow-routing.md`, record this workflow as primary and the common REST/Lambda workflows as supporting for the exact task.
+1. Record this workflow as primary and the common REST/Lambda workflows as supporting on the exact task; create `workflow-routing.md` only when routing is ambiguous.
 2. Write the abstract BDD scenario and obtain Gate 1 before spec writes; obtain Gate 2 before RED.
 3. Model the resource, method, DTOs, errors, auth context, pagination/idempotency, compatibility, and OpenAPI/schema through the common REST workflow.
 4. Complete affected Domain and Application RED/GREEN/refactor cycles first; pass `LAYER-GATE-APPLICATION`. Application tests use the standard `testing` toolchain and hand-written outgoing-port doubles only.
@@ -31,7 +31,7 @@ For `lambda-rest-endpoint`, also load `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`
 7. Keep `context.Context` and cancellation flowing into application ports and I/O. Put `ToApplication`/`FromApplication` on transport DTOs and `FromDomain`/`ToDomain` on persistence DTOs.
 8. For Lambda, use the common Lambda workflow: thin event adapter, explicit payload version, reusable clients outside invocation, no request state in globals, bounded timeout/concurrency, least-privilege IAM, and cost evidence.
 9. Make the HTTP integration evidence GREEN through the real local listener or Lambda HTTP emulator and local resources. Do not call handlers directly and do not create another backend runtime suite.
-10. Refactor while green; update OpenAPI, IaC, `red-green-refactor.md`, `verification.md`, traceability, layer gates, and residual-risk records.
+10. Refactor while green; update OpenAPI, IaC, selected profile evidence, layer gates, and residual risk.
 11. Invoke the required quality, security, and coverage workflows; mutation, E2E, and policy workflows remain selected by risk.
 
 ## Done When

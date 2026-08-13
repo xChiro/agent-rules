@@ -6,7 +6,9 @@ description: "Create SDD-aligned GitHub Actions pipelines with only unit and int
 
 # Common Create GitHub Actions Pipeline Workflow
 
-Use this workflow to create or change CI/CD. Pipeline behavior is versioned behavior: show the read-only SDD plan and obtain Gate 1 before spec writes, create/evolve abstract BDD acceptance expectations, map affected layers, and obtain Gate 2 before RED. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: prove Domain and Application first when affected, or record their gates as evidence-backed `not_affected`; then create a `test_type: contract`, `test_layer: composition` executable pipeline/policy RED with its expected failure and mapped workflow files, and obtain Gate 3-BOUNDARY before workflow production changes. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` through `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW`, and record every scoped Gate 3 and layer gate in `verification.md`.
+Use this workflow to create or change CI/CD. Pipeline behavior follows the active risk profile: obtain Gate 1 before change artifacts, Gate 2 before executable contract RED, and Gate 3-BOUNDARY before workflow production changes. Record gates in `change.md`, `tasks.md`, or L3 `verification.md`.
+
+Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: the executable pipeline/policy contract test must fail for the intended missing behavior before workflow production changes.
 
 ## Canonical Backend Test Jobs
 
@@ -27,7 +29,7 @@ Build, lint, format, typecheck, architecture validation, security scanning, temp
 - List local dependencies, readiness commands, migrations/table setup, seed data, dummy credentials, and cleanup.
 - Identify whether boundary integration runs HTTP through a normal server/API Gateway emulator, messaging through a local broker/event source, or another real entry mechanism.
 - Identify branches, GitHub environments, OIDC roles, variables, artifacts, and deployment targets.
-- Preserve discovered service-specific commands, local table/resource setup, artifact paths, branch conditions, environment variables, and deploy dependencies in the generated workflow and `verification.md`.
+- Preserve discovered service-specific commands, local resource setup, artifacts, branch conditions, variables, and deploy dependencies in the generated workflow and profile evidence.
 - Record the layer scope. A pipeline-only change normally records `LAYER-GATE-DOMAIN`, `LAYER-GATE-APPLICATION`, `LAYER-GATE-INFRASTRUCTURE`, and `LAYER-GATE-INTERFACE` as evidence-backed `not_affected`; its executable policy/workflow test is Boundary RED, and the workflow/configuration change is composition.
 - If the requested pipeline behavior requires a new domain or application policy, stop and complete those RED/GREEN/refactor cycles and `LAYER-GATE-APPLICATION` before changing workflow production files.
 
@@ -43,7 +45,7 @@ Build, lint, format, typecheck, architecture validation, security scanning, temp
 - Keep `unit-tests` and `integration-tests` independent jobs with fresh state. Neither test job consumes mutable artifacts, fixtures, or side effects from the other; deploy may depend on both.
 - Run the risk-selected `sdd-mutation` quality gate for L2 non-trivial logic and every L3 change; keep it separate from the two canonical backend runtime suites.
 - Run the risk-selected `sdd-critical-e2e` quality gate for L3 journeys through the real browser or public boundary.
-- Run the mandatory project-wide coverage gate before a spec enters `verified` status when production code is in scope; fail below `90%` and if the affected scope regresses from the accepted baseline.
+- Run the project-wide coverage gate when selected by risk/local policy; fail below `90%` and on affected-scope regression.
 - Build/package only when boundary integration or artifact validation requires it.
 - Use dummy cloud credentials and localhost endpoints.
 
@@ -122,18 +124,18 @@ For SAM/Lambda:
 
 ## Verification
 
-Before final validation of the pipeline change, invoke `common-sdd-update-documentation.workflow.md` through `RULE-COMMON_SDD_DOCUMENTATION_GATE` to reconcile CI documentation, developer commands, operations/runbooks, the active SDD, and `workflow-routing.md`. If no documentation surface is affected, record the workflow's inspected-surface `no_documentation_change_reason` in `spec.md`, `verification.md`, and `change-summary.md`.
+Before final validation of the pipeline change, invoke `common-sdd-update-documentation.workflow.md` through `RULE-COMMON_SDD_DOCUMENTATION_GATE` to reconcile CI documentation, developer commands, operations/runbooks, and the active change. If no documentation surface is affected, record one inspected-surface `no_documentation_change_reason` in the existing risk-profile artifact.
 
-Route the last convergence task to `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` inside `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; capture reusable CI commands/constraints and the final spec path, or evidence-backed `context_scope: none`.
+After approval, consolidate/archive normally. Invoke `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` only for existing or explicitly initialized durable AI context.
 
 - Validate YAML and action expressions with the repository's existing checker.
 - Confirm PRs cannot deploy or assume cloud roles.
 - Confirm `unit-tests` runs without infrastructure.
 - Confirm each Domain/Application focused command passes alone and the unit job does not prepare state for integration tests.
-- Confirm the project-wide coverage total is `>= 90%` before a spec enters `verified` status when production code is in scope and the affected scope does not regress.
+- Confirm applicable coverage is `>= 90%` and affected scope does not regress.
 - Confirm `sdd-policy` runs on every pull request and fails when required SDD artifacts or risk evidence are missing.
 - Confirm `sdd-mutation` and `sdd-critical-e2e` are required only at their classified risk levels and block merge when their evidence fails.
 - Confirm `integration-tests` runs the affected HTTP scope through the real public boundary and the affected Infrastructure scope against real local resources, with third-party APIs simulated through controlled stubs.
 - Confirm `integration-tests` provisions and cleans its own state and has no test-job dependency on `unit-tests`.
 - Confirm deploy depends on both canonical test jobs.
-- Record commands, local services, required variables/secrets, job names, and manual GitHub settings in `verification.md` and the final report.
+- Record commands, local services, required variables/secrets, job names, and manual settings in profile evidence and the final report.

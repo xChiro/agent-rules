@@ -14,6 +14,7 @@ head_ref="${HEAD_REF:-HEAD}"
 risk_level="${RISK_LEVEL:-}"
 changed_file_list="${CHANGED_FILE_LIST:-}"
 context_used="${CONTEXT_USED_PERCENT:-}"
+allow_legacy_spec_migration="${ALLOW_LEGACY_SPEC_MIGRATION:-0}"
 failed=0
 
 usage() {
@@ -32,6 +33,7 @@ Options:
   --help             Show this help.
 
 Environment equivalents: BASE_REF, HEAD_REF, RISK_LEVEL, CHANGED_FILE_LIST, PROJECT_ROOT, CONTEXT_USED_PERCENT.
+Set ALLOW_LEGACY_SPEC_MIGRATION=1 only for the explicit one-time migration of read-only `specs/features/` content.
 EOF
 }
 
@@ -217,12 +219,18 @@ contains_path() {
 infer_risk_level() {
   all_agent_files=1
   has_production=0
+  has_backend_or_shared_production=0
   for file in "${changed_files[@]}"; do
     if ! is_doc_or_agent_file "$file"; then
       all_agent_files=0
     fi
     if is_production_file "$file"; then
       has_production=1
+      case "$file" in
+        *.go|*.cs|*.java|*.kt|*.rs|*.sql|*/api/*|*/services/*|*/shared/*|*/infrastructure/*|*/application/*|*/domain/*)
+          has_backend_or_shared_production=1
+          ;;
+      esac
     fi
   done
 
@@ -230,8 +238,10 @@ infer_risk_level() {
     echo "L0"
   elif contains_path '(^|/|[-_])(auth|identity|security|tenant|payment|billing|migration|migrations|schema|secrets|oauth|oidc)(/|[-_.]|$)'; then
     echo "L3"
-  elif [[ "$has_production" -eq 1 ]]; then
+  elif [[ "$has_backend_or_shared_production" -eq 1 ]]; then
     echo "L2"
+  elif [[ "$has_production" -eq 1 ]]; then
+    echo "L1"
   else
     echo "L1"
   fi
@@ -255,6 +265,21 @@ esac
 
 echo "SDD validation: risk=$risk_level files=${#changed_files[@]}"
 
+for file in "${changed_files[@]}"; do
+  if [[ "$file" == specs/features/* && "$allow_legacy_spec_migration" != "1" ]]; then
+    fail "legacy specs/features content is read-only; use specs/capabilities and specs/changes for new work"
+  fi
+  case "$file" in
+    specs/capabilities/*/*|specs/changes/active/*/*)
+      owner_dir="$(printf '%s\n' "$file" | cut -d/ -f3)"
+      [[ "$file" == specs/changes/active/* ]] && owner_dir="$(printf '%s\n' "$file" | cut -d/ -f4)"
+      if [[ "$owner_dir" =~ -(draft|proposed|approved|active|implemented|verified|superseded|retired)$ ]]; then
+        fail "lifecycle status must not appear in canonical/change folder name: $owner_dir"
+      fi
+      ;;
+  esac
+done
+
 if [[ "$risk_level" == "L0" ]]; then
   for file in "${changed_files[@]}"; do
     case "$file" in
@@ -272,13 +297,16 @@ has_production=0
 has_backend_production=0
 has_go_production=0
 has_csharp_production=0
-has_spec=0
-has_acceptance=0
+has_change=0
+has_delta=0
+has_design=0
 has_traceability=0
 has_tasks=0
 has_workflow_routing=0
 has_report=0
 has_verification=0
+has_security_review=0
+has_rollout=0
 has_mutation=0
 has_e2e=0
 has_handoff=0
@@ -297,18 +325,21 @@ for file in "${changed_files[@]}"; do
     [[ "$file" == *.go ]] && has_go_production=1
     [[ "$file" == *.cs ]] && has_csharp_production=1
   fi
-  [[ "$file" == specs/features/*/spec.md || "$file" == specs/features/*/change-summary.md || "$file" == specs/features/*/plan.md || "$file" == specs/features/*/spec-adjustment-request.md ]] && has_spec=1
-  [[ "$file" == specs/features/*/acceptance.feature ]] && has_acceptance=1
-  [[ "$file" == specs/features/*/traceability.yaml ]] && has_traceability=1
-  [[ "$file" == specs/features/*/tasks.md ]] && has_tasks=1
-  [[ "$file" == specs/features/*/workflow-routing.md ]] && has_workflow_routing=1
-  [[ "$file" == specs/features/*/red-green-refactor.md ]] && has_report=1
-  [[ "$file" == specs/features/*/verification.md ]] && has_verification=1
-  [[ "$file" == specs/features/*/handoffs/* ]] && has_handoff=1
-  [[ "$file" == specs/features/*/handoffs/context-checkpoints/* || "$file" == specs/features/*/handoffs/latest-context-handoff.md ]] && has_context_checkpoint=1
-  [[ "$file" == specs/features/*/parallel-tracks.md ]] && has_parallel_tracks=1
-  [[ "$file" == specs/features/*/mutation-report.md || "$file" == *mutation* ]] && has_mutation=1
-  [[ "$file" == specs/features/*/critical-e2e.md || "$file" == *e2e* || "$file" == *playwright* || "$file" == *cypress* ]] && has_e2e=1
+  [[ "$file" == specs/changes/active/*/change.md ]] && has_change=1
+  [[ "$file" == specs/changes/active/*/delta.md ]] && has_delta=1
+  [[ "$file" == specs/changes/active/*/design.md ]] && has_design=1
+  [[ "$file" == specs/changes/active/*/traceability.yaml ]] && has_traceability=1
+  [[ "$file" == specs/changes/active/*/tasks.md ]] && has_tasks=1
+  [[ "$file" == specs/changes/active/*/workflow-routing.md ]] && has_workflow_routing=1
+  [[ "$file" == specs/changes/active/*/red-green-refactor.md ]] && has_report=1
+  [[ "$file" == specs/changes/active/*/verification.md ]] && has_verification=1
+  [[ "$file" == specs/changes/active/*/security-review.md ]] && has_security_review=1
+  [[ "$file" == specs/changes/active/*/rollout.md ]] && has_rollout=1
+  [[ "$file" == specs/changes/active/*/handoffs/* ]] && has_handoff=1
+  [[ "$file" == specs/changes/active/*/handoffs/context-checkpoints/* || "$file" == specs/changes/active/*/handoffs/latest-context-handoff.md ]] && has_context_checkpoint=1
+  [[ "$file" == specs/changes/active/*/parallel-tracks.md ]] && has_parallel_tracks=1
+  [[ "$file" == specs/changes/active/*/mutation-report.md || "$file" == *mutation* ]] && has_mutation=1
+  [[ "$file" == specs/changes/active/*/critical-e2e.md || "$file" == *e2e* || "$file" == *playwright* || "$file" == *cypress* ]] && has_e2e=1
 done
 
 changed_paths_matching() {
@@ -364,9 +395,10 @@ validate_inside_out_tasks() {
   local boundary_status
 
   [[ -f "$task_file" ]] || { fail "inside-out task file does not exist: $task_file"; return; }
-  [[ -f "$routing_file" ]] || { fail "workflow routing file does not exist: $routing_file"; return; }
-  rg -q 'WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW' "$routing_file" \
-    || fail "$routing_file does not route the mandatory final context-snapshot gate"
+  if [[ -f "$routing_file" ]]; then
+    rg -q 'primary_workflow|WORKFLOW-' "$routing_file" \
+      || fail "$routing_file exists but contains no workflow routing"
+  fi
 
   while IFS= read -r layer; do
     [[ -n "$layer" ]] && layers+=("$layer")
@@ -403,21 +435,21 @@ validate_inside_out_tasks() {
   if [[ "$outer_affected" -eq 1 ]]; then
     [[ "$boundary_status" == "affected" ]] || fail "$plan_file must mark boundary: affected when outer production is affected"
     printf '%s\n' "${layers[@]}" | rg -q '^boundary$' || fail "$task_file has affected outer production without a boundary task"
-    rg -q 'LAYER-GATE-APPLICATION' "$task_file" "$routing_file" || fail "outer production lacks LAYER-GATE-APPLICATION dependency evidence"
-    rg -q 'Gate 3-BOUNDARY|gate_scope:[[:space:]]*boundary' "$routing_file" || fail "$routing_file does not route Gate 3-BOUNDARY for affected outer production"
+    rg -q 'LAYER-GATE-APPLICATION' "$task_file" "$routing_file" 2>/dev/null || fail "outer production lacks LAYER-GATE-APPLICATION dependency evidence"
+    rg -q 'Gate 3-BOUNDARY|gate_scope:[[:space:]]*boundary' "$task_file" "$routing_file" 2>/dev/null || fail "affected outer production does not route Gate 3-BOUNDARY"
   elif printf '%s\n' "${layers[@]}" | rg -q '^boundary$'; then
     fail "$task_file declares a boundary implementation task while every outer layer is not_affected"
   fi
 
   if [[ "$(layer_status composition "$plan_file")" == "affected" ]]; then
-    rg -qi 'module-owned|module composition|module DI|Add<Module>Module|NewModule' "$task_file" "$routing_file" || fail "affected composition has no module-owned DI task or routing evidence"
+    rg -qi 'module-owned|module composition|module DI|Add<Module>Module|NewModule' "$task_file" "$routing_file" 2>/dev/null || fail "affected composition has no module-owned DI task or routing evidence"
     if [[ "$has_csharp_production" -eq 1 ]]; then
       for method_suffix in Domain Application Infrastructure Interface Module; do
-        rg -q "Add([A-Za-z0-9]+|<Module>)${method_suffix}" "$task_file" "$routing_file" || fail "C# composition evidence is missing Add<Module>${method_suffix}"
+        rg -q "Add([A-Za-z0-9]+|<Module>)${method_suffix}" "$task_file" "$routing_file" 2>/dev/null || fail "C# composition evidence is missing Add<Module>${method_suffix}"
       done
     fi
     if [[ "$has_go_production" -eq 1 ]]; then
-      rg -qi 'NewModule|module initializer|module output|internal/.*/di' "$task_file" "$routing_file" || fail "Go composition evidence is missing the module-owned di initializer/output"
+      rg -qi 'NewModule|module initializer|module output|internal/.*/di' "$task_file" "$routing_file" 2>/dev/null || fail "Go composition evidence is missing the module-owned di initializer/output"
     fi
   fi
 }
@@ -432,21 +464,18 @@ validate_backend_sdd_content() {
 
   while IFS= read -r plan_file; do
     [[ -n "$plan_file" ]] && plan_files+=("$plan_file")
-  done < <(changed_paths_matching 'specs/features/*/plan.md')
+  done < <(changed_paths_matching 'specs/changes/active/*/design.md')
 
-  [[ "${#plan_files[@]}" -gt 0 ]] || { fail "backend production change has no changed plan.md with domain-first evidence"; return; }
+  [[ "${#plan_files[@]}" -gt 0 ]] || { fail "backend production change has no changed design.md with domain-first evidence"; return; }
 
   for plan_file in "${plan_files[@]}"; do
-    feature_dir="${plan_file%/plan.md}"
+    feature_dir="${plan_file%/design.md}"
     task_file="$feature_dir/tasks.md"
     routing_file="$feature_dir/workflow-routing.md"
     printf '%s\n' "${changed_files[@]}" | rg -Fxq "$task_file" || { fail "$feature_dir has no changed tasks.md"; continue; }
-    printf '%s\n' "${changed_files[@]}" | rg -Fxq "$routing_file" || { fail "$feature_dir has no changed workflow-routing.md"; continue; }
     validate_domain_first_plan "$plan_file"
     if [[ "$(layer_status domain "$plan_file")" == "affected" ]]; then
-      invariants_file="$feature_dir/invariants.md"
-      printf '%s\n' "${changed_files[@]}" | rg -Fxq "$invariants_file" || fail "$feature_dir has domain: affected without a changed invariants.md"
-      [[ -f "$invariants_file" ]] || fail "domain invariant artifact does not exist: $invariants_file"
+      rg -qi 'invariant' "$plan_file" || fail "$feature_dir has domain: affected without invariants in design.md"
     fi
     validate_inside_out_tasks "$task_file" "$routing_file" "$plan_file"
   done
@@ -461,31 +490,26 @@ if [[ "$has_backend_production" -eq 1 ]]; then
 fi
 
 if [[ "$risk_level" == "L2" || "$risk_level" == "L3" ]]; then
-  [[ "$has_spec" -eq 1 ]] || fail "L2/L3 change has no changed owning spec artifact under specs/features"
-  [[ "$has_acceptance" -eq 1 ]] || fail "L2/L3 change has no acceptance.feature"
-  [[ "$has_traceability" -eq 1 ]] || fail "L2/L3 change has no traceability.yaml"
-  [[ "$has_tasks" -eq 1 ]] || fail "L2/L3 change has no inside-out tasks.md"
-  [[ "$has_workflow_routing" -eq 1 ]] || fail "L2/L3 change has no workflow-routing.md for scoped Gate 3, layer gates, and the final context-snapshot gate"
-  [[ "$has_report" -eq 1 || "$has_verification" -eq 1 ]] || fail "L2/L3 change has no red-green-refactor.md or verification.md evidence"
+  [[ "$has_change" -eq 1 ]] || fail "L2/L3 change has no specs/changes/active/<change>/change.md"
+  [[ "$has_delta" -eq 1 ]] || fail "L2/L3 change has no delta.md"
+  [[ "$has_design" -eq 1 ]] || fail "L2/L3 change has no design.md"
+  [[ "$has_tasks" -eq 1 ]] || fail "L2/L3 change has no test-first tasks.md"
 fi
 
 if [[ "$risk_level" == "L1" && "$has_production" -eq 1 ]]; then
-  [[ "$has_spec" -eq 1 ]] || fail "L1 production change has no owning spec or refactor artifact under specs/features"
-  [[ "$has_tasks" -eq 1 ]] || fail "L1 production change has no inside-out tasks.md"
-  [[ "$has_workflow_routing" -eq 1 ]] || fail "L1 production change has no workflow-routing.md for scoped Gate 3, layer gates, and the final context-snapshot gate"
-  [[ "$has_report" -eq 1 || "$has_verification" -eq 1 ]] || fail "L1 production change has no red-green-refactor.md or manual verification evidence"
-fi
-
-if [[ "$has_parallel_tracks" -eq 1 ]]; then
-  [[ "$has_handoff" -eq 1 ]] || fail "parallel execution is declared without an append-only role handoff"
+  [[ "$has_change" -eq 1 ]] || fail "L1 production change has no compact specs/changes/active/<change>/change.md"
 fi
 
 if [[ -n "$context_used" && "$context_used" -ge 60 && "$risk_level" != "L0" ]]; then
   [[ "$has_context_checkpoint" -eq 1 ]] || fail "context usage is at least 60% without a context checkpoint handoff"
-  [[ "$has_spec" -eq 1 && "$has_verification" -eq 1 ]] || fail "context checkpoint requires changed spec and verification artifacts"
+  [[ "$has_change" -eq 1 ]] || fail "context checkpoint requires the active change artifact"
 fi
 
 if [[ "$risk_level" == "L3" ]]; then
+  [[ "$has_traceability" -eq 1 ]] || fail "L3 change has no exhaustive traceability.yaml"
+  [[ "$has_verification" -eq 1 ]] || fail "L3 change has no verification.md"
+  [[ "$has_security_review" -eq 1 ]] || fail "L3 change has no security-review.md"
+  [[ "$has_rollout" -eq 1 ]] || fail "L3 change has no rollout.md"
   [[ "$has_e2e" -eq 1 ]] || fail "L3 change has no critical E2E evidence or test path"
   [[ "$has_mutation" -eq 1 ]] || fail "L3 change has no mutation evidence or mutation workflow path"
   [[ "$has_handoff" -eq 1 ]] || fail "L3 change has no Architect/Tester/Coder/Reviewer handoff evidence"

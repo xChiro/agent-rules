@@ -21,7 +21,7 @@ tests/integration/infrastructure/
 ## Phase 1: Establish The Migration Contract
 
 - Create or update the owning refactor spec with `change_type: refactor`, the migration reason, non-goals, risk classification, and a documentation task.
-- Record `WORKFLOW-COMMON_SDD_MIGRATE_LEGACY_TESTS_WORKFLOW` in `workflow-routing.md` and map every legacy test group to one target scope.
+- Record `WORKFLOW-COMMON_SDD_MIGRATE_LEGACY_TESTS_WORKFLOW` inline; create routing only when ownership is ambiguous. Map every legacy test group to one target scope.
 - Show the proposed inventory and migration plan before writing spec artifacts; obtain Gate 1 approval.
 - Do not change production behavior, public contracts, business scenarios, or test expectations as part of this migration.
 - Keep one migration microtask active at a time. Each task has one source group, one target scope, one `TEST-*`/`SCN-*` mapping, a verification command, and a rollback point.
@@ -71,7 +71,7 @@ Run the focused target command after every group. Do not require unit tests to r
 - Remove obsolete test projects, packages, build tags, fixtures, mocks, helpers, and CI commands only when no migrated test references them.
 - Do not retain alias suites or compatibility copies. Git history and the migration spec preserve traceability.
 - Update CI to the canonical jobs `unit-tests` and `integration-tests`; focused HTTP and infrastructure commands remain scopes of `integration-tests`.
-- Update repository maps, test documentation, `tasks.md`, `traceability.yaml`, `verification.md`, and `change-summary.md`.
+- Update repository maps, test documentation, and selected profile evidence.
 
 ## Verification
 

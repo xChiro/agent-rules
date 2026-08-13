@@ -227,13 +227,7 @@ context_gate_id='WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
 context_gate="$repo_root/common/workflows/common-sdd-context-snapshot-gate.workflow.md"
 context_template="$repo_root/common/templates/ai-context-snapshot.md"
 required_context_gate_workflows=(
-  common/workflows/common-sdd-spec.workflow.md
-  common/workflows/common-sdd-change-lifecycle.workflow.md
-  common/workflows/common-sdd-fix-bug.workflow.md
-  common/workflows/common-sdd-refactor-lifecycle.workflow.md
-  common/workflows/common-sdd-create-github-actions-pipeline.workflow.md
-  common/workflows/common-sdd-update-documentation.workflow.md
-  common/workflows/common-sdd-verify-spec.workflow.md
+  common/workflows/common-sdd-consolidate-archive.workflow.md
 )
 for context_gate_workflow in "${required_context_gate_workflows[@]}"; do
   rg -Fq "$context_gate_id" "$repo_root/$context_gate_workflow" \
@@ -243,10 +237,35 @@ rg -Fq 'CONTEXT-SNAPSHOT-GATE: passed' "$context_gate" \
   || fail "context-snapshot gate does not define its canonical pass evidence"
 rg -Fq -- '--snapshot specs/context/ai-snapshots/<snapshot>.md' "$context_gate" \
   || fail "context-snapshot gate does not target the final snapshot in executable validation"
-for context_key in snapshot_id snapshot_title artifact_id artifact_title feature_id feature_title spec_id spec_title status spec_path captured_at source_revision supersedes superseded_by; do
+for context_key in snapshot_id snapshot_title artifact_id artifact_title capability_id capability_title status spec_path archived_change_path captured_at source_revision supersedes superseded_by; do
   rg -q "^${context_key}:" "$context_template" \
     || fail "AI context snapshot template is missing $context_key"
 done
+
+spec_structure="$repo_root/common/rules/common-sdd-spec-structure.md"
+spec_workflow="$repo_root/common/workflows/common-sdd-spec.workflow.md"
+consolidate_workflow="$repo_root/common/workflows/common-sdd-consolidate-archive.workflow.md"
+change_validator="$repo_root/tools/validate-sdd-change.sh"
+for required_model_text in \
+  'specs/capabilities/' \
+  'specs/changes/active/' \
+  'specs/changes/archive/' \
+  '### L1 — Compact Change' \
+  '### L2 — Standard Change' \
+  '### L3 — Governed Change' \
+  'There is no `new-linked-spec` action' \
+  'Lifecycle state belongs in frontmatter and indexes, never in a directory suffix'; do
+  rg -Fq "$required_model_text" "$spec_structure" \
+    || fail "spec structure is missing canonical/delta contract: $required_model_text"
+done
+rg -Fq 'WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW' "$consolidate_workflow" \
+  || fail "consolidation workflow has no canonical workflow ID"
+rg -Fq 'modify + create_delta' "$spec_workflow" \
+  || fail "spec workflow does not evolve an existing canonical owner through a delta"
+rg -Fq 'L1 production change has no compact specs/changes/active/<change>/change.md' "$change_validator" \
+  || fail "SDD validator does not enforce the compact L1 profile"
+rg -Fq 'L3 change has no exhaustive traceability.yaml' "$change_validator" \
+  || fail "SDD validator does not reserve exhaustive traceability for L3"
 
 if [[ "$catalog_failed" -ne 0 ]]; then
   exit 1

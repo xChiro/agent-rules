@@ -15,7 +15,7 @@ This workflow defines how an AI coding agent should implement or modify React fr
 
 ## Workflow Routing For REST Clients
 
-When the feature consumes or changes a REST contract, invoke `WORKFLOW-REACT_REST_API_CLIENT_WORKFLOW` as the supporting workflow and `WORKFLOW-COMMON_REST_API_DESIGN_WORKFLOW` for the contract. Record both in `workflow-routing.md` and on the affected task. If the same spec changes a Go or C# backend, route that task to the corresponding backend REST/Lambda workflow; do not implement backend behavior here.
+When the feature consumes or changes a REST contract, invoke `WORKFLOW-REACT_REST_API_CLIENT_WORKFLOW` as supporting and `WORKFLOW-COMMON_REST_API_DESIGN_WORKFLOW` for the contract. Record both on the affected task; create `workflow-routing.md` only if multi-workflow ownership is ambiguous. Route Go/C# backend tasks to their backend workflow.
 
 The workflow prioritizes:
 
@@ -28,22 +28,22 @@ The workflow prioritizes:
 
 This workflow intentionally does not force backend-style Clean Architecture into React.
 
-For advanced reusable behavior, load `languages/react/skills/react-advanced-patterns-skill.md` and record the selected pattern and rejected simpler alternatives in `plan.md`.
+For advanced reusable behavior, load `languages/react/skills/react-advanced-patterns-skill.md` and record the selected pattern and rejected simpler alternatives in the profile's design section/file.
 
 It still enforces SDD for behavior changes:
 
 - User Stories before production code.
 - BDD Given/When/Then acceptance evidence.
 - Executable unit or component/page/route RED at the owning frontend boundary. Manual or visual QA is supplemental only and never unlocks production code.
-- Small vertical slices and explicit `parallel-tracks.md` ownership for concurrent agent work.
+- Small vertical slices; add `parallel-tracks.md` ownership only for actual concurrent agent work.
 
 ## Step 1 — Understand the Feature
 
 Before writing code:
 
-- Locate or create the owning User Story based spec.
+- Locate the owning canonical capability and active risk-scaled change.
 - Confirm the BDD acceptance scenario and verification status.
-- Check `parallel-tracks.md` before editing files.
+- When parallel execution is declared, check `parallel-tracks.md` before editing files.
 - Identify the user behavior.
 - Identify async interactions.
 - Identify REST/API-client boundaries and route them through `WORKFLOW-REACT_REST_API_CLIENT_WORKFLOW` before service or hook code.

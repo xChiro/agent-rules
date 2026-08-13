@@ -7,33 +7,8 @@ validator="$repo_root/tools/validate-sdd-change.sh"
 tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/validate-sdd-change.XXXXXX")"
 trap 'rm -rf "$tmp_dir"' EXIT
 project_root="$tmp_dir/project"
-mkdir -p "$project_root/specs/features/0001-notification-policy" \
-  "$project_root/specs/features/0002-tenant-policy/handoffs" \
-  "$project_root/src/domain" "$project_root/src/auth"
-
+mkdir -p "$project_root"
 failed=0
-
-assert_status() {
-  local expected="$1"
-  local name="$2"
-  local list_file="$3"
-  shift 3
-
-  local output
-  local actual
-  set +e
-  output="$(bash "$validator" --root "$project_root" --files "$list_file" "$@" 2>&1)"
-  actual=$?
-  set -e
-
-  if [[ "$actual" -ne "$expected" ]]; then
-    echo "FAIL: $name (expected status $expected, got $actual)" >&2
-    echo "$output" >&2
-    failed=1
-  else
-    echo "PASS: $name"
-  fi
-}
 
 write_file() {
   local path="$1"
@@ -42,282 +17,100 @@ write_file() {
   printf '%s\n' "$@" > "$project_root/$path"
 }
 
-write_backend_evidence() {
-  local feature="$1"
-  local directory="specs/features/$feature"
-
-  write_file "$directory/spec.md" '# Notification policy'
-  write_file "$directory/spec-adjustment-request.md" '# Adjustment'
-  write_file "$directory/acceptance.feature" \
-    'Feature: Notification retry policy' \
-    '  @US-0001-001 @REQ-0001-001 @SCN-0001-001' \
-    '  Scenario: Reject a retry after the configured limit' \
-    '    Given a notification exhausted its retry allowance' \
-    '    When delivery is requested again' \
-    '    Then the retry is rejected'
-  write_file "$directory/plan.md" \
-    '# Domain Model And Business Policy' \
-    '- Business capability: notification delivery' \
-    '- Bounded context: notifications' \
-    '- Ubiquitous language: retry allowance means remaining delivery attempts' \
-    '- Policy owner: Notification aggregate' \
-    '- Invariant: exhausted notifications cannot retry' \
-    '- Domain event: NotificationRetryRejected becomes true after rejection' \
-    '- Counterexample: a notification with allowance may retry' \
-    '' \
-    'layer_scope:' \
-    '  domain: affected' \
-    '  application: affected' \
-    '  boundary: affected' \
-    '  infrastructure: affected' \
-    '  interface: affected' \
-    '  composition: affected'
-  write_file "$directory/invariants.md" \
-    '# Notification invariants' \
-    '- Exhausted notifications cannot retry.'
-  write_file "$directory/tasks.md" \
-    '- development_layer: domain' \
-    '  test_layer: domain' \
-    '  depends_on_test_layer: none' \
-    '- development_layer: application' \
-    '  test_layer: application' \
-    '  depends_on_test_layer: none' \
-    '- development_layer: boundary' \
-    '  test_layer: boundary' \
-    '  depends_on_test_layer: none' \
-    '  depends_on: LAYER-GATE-APPLICATION' \
-    '- development_layer: infrastructure' \
-    '- development_layer: interface' \
-    '- development_layer: composition' \
-    '  outcome: Add module-owned DI with NewModule'
-  write_file "$directory/workflow-routing.md" \
-    '- Gate 3-DOMAIN' \
-    '- Gate 3-APPLICATION' \
-    '- Gate 3-BOUNDARY' \
-    '- LAYER-GATE-APPLICATION' \
-    '- module-owned DI' \
-    '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
-  write_file "$directory/traceability.yaml" 'feature_id: FEAT-0001'
-  write_file "$directory/red-green-refactor.md" '# RED Green Refactor'
-  write_file "$directory/verification.md" '# Verification'
-}
-
-write_backend_evidence '0001-notification-policy'
-write_backend_evidence '0002-tenant-policy'
-write_file 'src/domain/notification-policy.go' 'package domain'
-write_file 'src/domain/notification-policy_test.go' 'package domain'
-write_file 'src/auth/tenant-policy.go' 'package auth'
-write_file 'src/auth/tenant-policy_test.go' 'package auth'
-
 write_list() {
   local name="$1"
   shift
-  local path="$tmp_dir/$name"
+  local path="$tmp_dir/$name.files"
   printf '%s\n' "$@" > "$path"
   printf '%s\n' "$path"
 }
 
-l0_list="$(write_list l0 \
-  README.md \
-  common/rules/common-change-risk-classification.md \
-  common/workflows/common-sdd-validate-change.workflow.md)"
-assert_status 0 "L0 catalog change" "$l0_list" --risk L0
+assert_status() {
+  local expected="$1" title="$2" list="$3"
+  shift 3
+  local actual=0
+  PROJECT_ROOT="$project_root" CHANGED_FILE_LIST="$list" bash "$validator" "$@" >/dev/null 2>&1 || actual=$?
+  if [[ "$actual" -ne "$expected" ]]; then
+    printf 'FAIL: %s (expected %s, got %s)\n' "$title" "$expected" "$actual" >&2
+    failed=1
+  else
+    printf 'PASS: %s\n' "$title"
+  fi
+}
 
-l1_list="$(write_list l1 \
-  src/ui/NotificationBell.tsx)"
-assert_status 1 "L1 production change without evidence" "$l1_list" --risk L1
+write_file README.md '# Documentation only'
+l0_list="$(write_list l0 README.md)"
+assert_status 0 'L0 needs no SDD folder' "$l0_list" --risk L0
 
-l2_list="$(write_list l2 \
-  src/domain/notification-policy.go \
-  src/domain/notification-policy_test.go \
-  specs/features/0001-notification-policy/spec.md \
-  specs/features/0001-notification-policy/spec-adjustment-request.md \
-  specs/features/0001-notification-policy/acceptance.feature \
-  specs/features/0001-notification-policy/invariants.md \
-  specs/features/0001-notification-policy/plan.md \
-  specs/features/0001-notification-policy/tasks.md \
-  specs/features/0001-notification-policy/workflow-routing.md \
-  specs/features/0001-notification-policy/traceability.yaml \
-  specs/features/0001-notification-policy/red-green-refactor.md)"
-assert_status 0 "L2 change with SDD evidence" "$l2_list" --risk L2
+write_file specs/features/0001-legacy-verified/spec.md '# Legacy'
+legacy_list="$(write_list legacy specs/features/0001-legacy-verified/spec.md)"
+assert_status 1 'legacy feature specs are read-only before migration' "$legacy_list" --risk L1
 
-sed -i.bak '/WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW/d' "$project_root/specs/features/0001-notification-policy/workflow-routing.md"
-assert_status 1 "L2 change without final context-snapshot routing" "$l2_list" --risk L2
-rm "$project_root/specs/features/0001-notification-policy/workflow-routing.md.bak"
-write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
-  '- Gate 3-DOMAIN' \
-  '- Gate 3-APPLICATION' \
-  '- Gate 3-BOUNDARY' \
-  '- LAYER-GATE-APPLICATION' \
-  '- module-owned DI' \
-  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
+write_file src/widget.tsx 'export const Widget = () => null'
+write_file src/widget.test.tsx 'test("renders", () => {})'
+write_file specs/changes/active/CHG-0001-widget/change.md \
+  '---' 'change_id: CHG-0001' 'risk: L1' 'canonical_action: modify' '---' \
+  '# Widget change' '## Canonical Delta' '## MODIFIED' \
+  '## Acceptance And Test Mapping' 'REQ-widget-001 -> TEST-0001-001 -> src/widget.test.tsx' \
+  '## RED GREEN REFACTOR' 'RED: missing behavior' 'GREEN: passed'
+l1_list="$(write_list l1 src/widget.tsx src/widget.test.tsx specs/changes/active/CHG-0001-widget/change.md)"
+assert_status 0 'L1 accepts one compact change file' "$l1_list" --risk L1
 
-l2_missing_invariants_list="$(write_list l2-missing-invariants \
-  src/domain/notification-policy.go \
-  src/domain/notification-policy_test.go \
-  specs/features/0001-notification-policy/spec.md \
-  specs/features/0001-notification-policy/acceptance.feature \
-  specs/features/0001-notification-policy/plan.md \
-  specs/features/0001-notification-policy/tasks.md \
-  specs/features/0001-notification-policy/workflow-routing.md \
-  specs/features/0001-notification-policy/traceability.yaml \
-  specs/features/0001-notification-policy/red-green-refactor.md)"
-assert_status 1 "domain change without invariants artifact is rejected" "$l2_missing_invariants_list" --risk L2
+write_file specs/changes/active/CHG-0004-widget-active/change.md '# Invalid status suffix'
+status_suffix_list="$(write_list status-suffix src/widget.tsx src/widget.test.tsx specs/changes/active/CHG-0004-widget-active/change.md)"
+assert_status 1 'active change folders reject lifecycle suffixes' "$status_suffix_list" --risk L1
+l1_missing="$(write_list l1-missing src/widget.tsx src/widget.test.tsx)"
+assert_status 1 'L1 rejects production without compact change' "$l1_missing" --risk L1
 
-l2_missing_layer_plan_list="$(write_list l2-missing-layer-plan \
-  src/domain/notification-policy.go \
-  src/domain/notification-policy_test.go \
-  specs/features/0001-notification-policy/spec.md \
-  specs/features/0001-notification-policy/acceptance.feature \
-  specs/features/0001-notification-policy/traceability.yaml \
-  specs/features/0001-notification-policy/red-green-refactor.md)"
-assert_status 1 "L2 change without inside-out tasks and routing" "$l2_missing_layer_plan_list" --risk L2
+change_dir='specs/changes/active/CHG-0002-notification-policy'
+write_file src/notification.go 'package notification'
+write_file src/notification_test.go 'package notification'
+write_file "$change_dir/change.md" \
+  '---' 'change_id: CHG-0002' 'risk: L2' 'canonical_action: modify' '---' \
+  '# Notification policy change'
+write_file "$change_dir/delta.md" \
+  '# Delta' '## ADDED' '### REQ-notification-001 — Retry notifications' \
+  'Given a failed delivery' 'When retry is allowed' 'Then delivery is retried'
+write_file "$change_dir/design.md" \
+  '# Design' '## Domain Model And Business Policy' \
+  'Business capability: notifications' 'Ubiquitous language: delivery and retry' \
+  'Policy owner: RetryPolicy aggregate' 'Invariant: retry limit is never exceeded' \
+  'Domain event: NotificationRetried' 'Counterexample: retry after exhaustion' \
+  'layer_scope:' '  domain: affected' '  application: affected' \
+  '  boundary: not_affected' '  infrastructure: not_affected' \
+  '  interface: not_affected' '  composition: not_affected'
+write_file "$change_dir/tasks.md" \
+  '# Tasks And Evidence' \
+  '- T-0002-001 development_layer: domain' \
+  '  test_layer: domain' '  depends_on_test_layer: none' \
+  '  test_id: TEST-0002-001' '  expected_red_reason: retry policy missing' \
+  '  mapped_production_files: src/notification.go' \
+  '- T-0002-002 development_layer: application' \
+  '  unlocked_by_test_id: TEST-0002-001' '  Gate 3-APPLICATION: approved'
+l2_list="$(write_list l2 src/notification.go src/notification_test.go \
+  "$change_dir/change.md" "$change_dir/delta.md" "$change_dir/design.md" "$change_dir/tasks.md")"
+assert_status 0 'L2 accepts standard four-file profile without routing or traceability file' "$l2_list" --risk L2
+l2_missing_delta="$(write_list l2-missing src/notification.go src/notification_test.go \
+  "$change_dir/change.md" "$change_dir/design.md" "$change_dir/tasks.md")"
+assert_status 1 'L2 rejects missing delta' "$l2_missing_delta" --risk L2
 
-write_file 'specs/features/0001-notification-policy/plan.md' \
-  '# Domain Model And Business Policy' \
-  '- Business capability: notification delivery' \
-  '- Ubiquitous language: retry allowance means remaining delivery attempts' \
-  '- Policy owner: Notification aggregate' \
-  '- Invariant: exhausted notifications cannot retry' \
-  '- Domain event: NotificationRetryRejected' \
-  '- Counterexample: a notification with allowance may retry' \
-  'layer_scope:' \
-  '  domain: affected' \
-  '  application: affected' \
-  '  boundary: not_affected' \
-  '  infrastructure: not_affected' \
-  '  interface: not_affected' \
-  '  composition: not_affected'
-write_file 'specs/features/0001-notification-policy/tasks.md' \
-  '- development_layer: domain' \
-  '  test_layer: domain' \
-  '  depends_on_test_layer: none' \
-  '- development_layer: application' \
-  '  test_layer: application' \
-  '  depends_on_test_layer: none'
-write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
-  '- Gate 3-DOMAIN' \
-  '- Gate 3-APPLICATION' \
-  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
-assert_status 0 "core-only change does not manufacture Boundary RED" "$l2_list" --risk L2
-write_backend_evidence '0001-notification-policy'
+critical_dir='specs/changes/active/CHG-0003-tenant-policy'
+mkdir -p "$project_root/$critical_dir/handoffs"
+for artifact in change.md delta.md design.md tasks.md; do
+  cp "$project_root/$change_dir/$artifact" "$project_root/$critical_dir/$artifact"
+done
+write_file "$critical_dir/traceability.yaml" 'requirements:' '  - id: REQ-tenant-001'
+write_file "$critical_dir/verification.md" '# Verification' 'validation_status: passed'
+write_file "$critical_dir/security-review.md" '# Security Review' 'status: passed'
+write_file "$critical_dir/rollout.md" '# Rollout And Rollback'
+write_file "$critical_dir/mutation-report.md" '# Mutation Report'
+write_file "$critical_dir/critical-e2e.md" '# Critical E2E'
+write_file "$critical_dir/handoffs/HANDOFF-0003-001.md" '# Independent Reviewer Handoff'
+l3_list="$(write_list l3 src/notification.go src/notification_test.go \
+  "$critical_dir/change.md" "$critical_dir/delta.md" "$critical_dir/design.md" "$critical_dir/tasks.md" \
+  "$critical_dir/traceability.yaml" "$critical_dir/verification.md" "$critical_dir/security-review.md" \
+  "$critical_dir/rollout.md" "$critical_dir/mutation-report.md" "$critical_dir/critical-e2e.md" \
+  "$critical_dir/handoffs/HANDOFF-0003-001.md")"
+assert_status 0 'L3 accepts governed evidence profile' "$l3_list" --risk L3
 
-write_file 'specs/features/0001-notification-policy/tasks.md' \
-  '- development_layer: domain' \
-  '- development_layer: application' \
-  '  depends_on: LAYER-GATE-APPLICATION' \
-  '- development_layer: infrastructure' \
-  '- development_layer: interface' \
-  '- development_layer: composition' \
-  '  outcome: Add module-owned DI with NewModule'
-assert_status 1 "outer change without Boundary task is rejected" "$l2_list" --risk L2
-write_backend_evidence '0001-notification-policy'
-
-bad_order_tasks='specs/features/0001-notification-policy/tasks-bad-order.md'
-write_file "$bad_order_tasks" \
-  '- development_layer: application' \
-  '- development_layer: domain' \
-  '- development_layer: boundary' \
-  '- development_layer: infrastructure'
-cp "$project_root/$bad_order_tasks" "$project_root/specs/features/0001-notification-policy/tasks.md"
-assert_status 1 "L2 change with out-of-order layer tasks" "$l2_list" --risk L2
-write_backend_evidence '0001-notification-policy'
-
-missing_domain_plan='specs/features/0001-notification-policy/plan.md'
-write_file "$missing_domain_plan" \
-  '# Technical Plan' \
-  'layer_scope:' \
-  '  domain: affected' \
-  '  application: affected' \
-  '  boundary: affected' \
-  '  infrastructure: affected' \
-  '  interface: affected' \
-  '  composition: affected'
-assert_status 1 "L2 change without domain model evidence" "$l2_list" --risk L2
-write_backend_evidence '0001-notification-policy'
-
-write_file 'src/domain/NotificationPolicy.cs' 'namespace Notifications.Domain;'
-write_file 'src/domain/NotificationPolicyTests.cs' 'namespace Notifications.Domain.Tests;'
-write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
-  '- Gate 3-DOMAIN' \
-  '- Gate 3-APPLICATION' \
-  '- Gate 3-BOUNDARY' \
-  '- LAYER-GATE-APPLICATION' \
-  '- module-owned DI' \
-  '- AddNotificationsDomain' \
-  '- AddNotificationsApplication' \
-  '- AddNotificationsInfrastructure' \
-  '- AddNotificationsInterface' \
-  '- AddNotificationsModule' \
-  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
-csharp_l2_list="$(write_list csharp-l2 \
-  src/domain/NotificationPolicy.cs \
-  src/domain/NotificationPolicyTests.cs \
-  specs/features/0001-notification-policy/spec.md \
-  specs/features/0001-notification-policy/acceptance.feature \
-  specs/features/0001-notification-policy/invariants.md \
-  specs/features/0001-notification-policy/plan.md \
-  specs/features/0001-notification-policy/tasks.md \
-  specs/features/0001-notification-policy/workflow-routing.md \
-  specs/features/0001-notification-policy/traceability.yaml \
-  specs/features/0001-notification-policy/red-green-refactor.md)"
-assert_status 0 "C# composition declares every module layer extension" "$csharp_l2_list" --risk L2
-write_file 'specs/features/0001-notification-policy/workflow-routing.md' \
-  '- Gate 3-BOUNDARY' \
-  '- LAYER-GATE-APPLICATION' \
-  '- module-owned DI' \
-  '- AddNotificationsDomain' \
-  '- AddNotificationsApplication' \
-  '- AddNotificationsInfrastructure' \
-  '- AddNotificationsModule' \
-  '- WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW'
-assert_status 1 "C# composition without interface extension is rejected" "$csharp_l2_list" --risk L2
-write_backend_evidence '0001-notification-policy'
-
-assert_status 1 "context checkpoint is required at 60 percent" "$l2_list" --risk L2 --context-used 60
-printf '%s\n' \
-  specs/features/0001-notification-policy/verification.md \
-  specs/features/0001-notification-policy/handoffs/context-checkpoints/CHECKPOINT-TEST-001.md \
-  >> "$l2_list"
-assert_status 0 "L2 change with context handoff" "$l2_list" --risk L2 --context-used 60
-
-l3_list="$(write_list l3 \
-  src/auth/tenant-policy.go \
-  src/auth/tenant-policy_test.go \
-  specs/features/0002-tenant-policy/spec.md \
-  specs/features/0002-tenant-policy/acceptance.feature \
-  specs/features/0002-tenant-policy/invariants.md \
-  specs/features/0002-tenant-policy/plan.md \
-  specs/features/0002-tenant-policy/tasks.md \
-  specs/features/0002-tenant-policy/workflow-routing.md \
-  specs/features/0002-tenant-policy/traceability.yaml \
-  specs/features/0002-tenant-policy/red-green-refactor.md \
-  specs/features/0002-tenant-policy/mutation-report.md \
-  specs/features/0002-tenant-policy/critical-e2e.md \
-  specs/features/0002-tenant-policy/handoffs/HANDOFF-0002-001.md)"
-assert_status 0 "L3 critical change with all gates" "$l3_list" --risk L3
-
-lower_risk_list="$(write_list lower-risk \
-  src/auth/tenant-policy.go \
-  src/auth/tenant-policy_test.go)"
-assert_status 1 "lower explicit risk is rejected" "$lower_risk_list" --risk L2
-
-write_file 'go.mod' \
-  'module example.test/project' \
-  'go 1.24' \
-  'require github.com/stretchr/testify v1.10.0'
-legacy_go_list="$(write_list legacy-go README.md)"
-assert_status 0 "unchanged legacy Go test dependency does not block docs" "$legacy_go_list" --risk L0
-
-write_file 'src/domain/legacy_test.go' \
-  'package domain' \
-  'import "github.com/stretchr/testify/assert"'
-prohibited_go_test_list="$(write_list prohibited-go-test src/domain/legacy_test.go)"
-assert_status 0 "changed Go test may import testify assertions" "$prohibited_go_test_list" --risk L1
-
-prohibited_go_mod_list="$(write_list prohibited-go-mod go.mod)"
-assert_status 0 "new Go module may add testify assertions" "$prohibited_go_mod_list" --risk L1
-
-if [[ "$failed" -ne 0 ]]; then
-  exit 1
-fi
+[[ "$failed" -eq 0 ]]

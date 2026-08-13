@@ -16,7 +16,7 @@ These rules define how an AI coding agent must create, review, and refactor Reac
 
 React projects must not be forced into strict backend-style Clean Architecture. They still follow SDD and `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: behavior starts in a spec, the correctly classified executable RED comes before its mapped production code, and manual/visual QA remains supplemental. Prefer a standard React feature-based architecture with clear separation between UI, hooks, services, DTO modules, and types.
 
-Use React's composition model as the primary architectural tool. A pattern is justified only when it protects a current boundary, removes meaningful duplication, or makes a difficult call site clearer. Record a non-obvious pattern choice in the feature `plan.md` and cover its observable behavior with tests.
+Use React's composition model as the primary architectural tool. A pattern is justified only when it protects a current boundary, removes meaningful duplication, or makes a difficult call site clearer. Record a non-obvious pattern choice in the active change's design and cover observable behavior with tests.
 
 ## Core Decision
 

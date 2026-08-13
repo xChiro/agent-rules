@@ -81,4 +81,4 @@ The old E2E suite is not a third backend test suite. Its public HTTP scenarios, 
 - Response and relevant resource side effects are asserted.
 - The test can run in CI without production credentials or shared state.
 - The documented boundary command passes alone from clean state and does not depend on the unit-test job.
-- `traceability.yaml` and `verification.md` record the test ID, command, resources, and evidence.
+- The selected risk-profile mapping records the test ID, command, resources, and evidence; only L3 requires separate `traceability.yaml`/`verification.md`.

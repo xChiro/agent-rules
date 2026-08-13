@@ -23,7 +23,7 @@ usage() {
 Usage: tools/create-sdd-context-checkpoint.sh [options]
 
 Options:
-  --spec <directory>       Active specs/features/<number>-<slug> directory.
+  --spec <directory>       Active specs/changes/active/<change-id> directory.
   --context-used <0-100>   Observed or conservatively estimated context use.
   --current-task <T-ID>    Current microtask.
   --current-task-title <text>
@@ -115,16 +115,14 @@ if [[ "$state_file" != /* ]]; then
 fi
 
 case "$spec_dir" in
-  "$repo_root"/specs/features/*) ;;
-  *) fail "spec must be inside specs/features" ;;
+  "$repo_root"/specs/changes/active/*) ;;
+  *) fail "change must be inside specs/changes/active" ;;
 esac
 
-[[ -d "$spec_dir" ]] || fail "active spec directory not found: $spec_dir"
+[[ -d "$spec_dir" ]] || fail "active change directory not found: $spec_dir"
 [[ -s "$state_file" ]] || fail "state file is missing or empty: $state_file"
 
-for required in spec.md change-summary.md acceptance.feature plan.md tasks.md workflow-routing.md parallel-tracks.md traceability.yaml verification.md; do
-  [[ -f "$spec_dir/$required" ]] || fail "required spec artifact is missing: $required"
-done
+[[ -f "$spec_dir/change.md" ]] || fail "required active change artifact is missing: change.md"
 
 case "$current_task" in
   T-[A-Za-z0-9._-]*) ;;
@@ -147,17 +145,17 @@ fi
 
 frontmatter_value() {
   local key="$1"
-  sed -n "s/^${key}:[[:space:]]*//p" "$spec_dir/spec.md" | head -1
+  sed -n "s/^${key}:[[:space:]]*//p" "$spec_dir/change.md" | head -1
 }
 
-feature_id="$(frontmatter_value feature_id)"
-feature_title="$(frontmatter_value feature_title)"
-spec_id="$(frontmatter_value spec_id)"
-spec_title="$(frontmatter_value spec_title)"
-feature_id="${feature_id:-FEAT-UNKNOWN}"
-spec_id="${spec_id:-SPEC-UNKNOWN}"
-[[ -n "$feature_title" ]] || fail "spec.md is missing feature_title metadata"
-[[ -n "$spec_title" ]] || fail "spec.md is missing spec_title metadata"
+feature_id="$(frontmatter_value change_id)"
+feature_title="$(frontmatter_value change_title)"
+spec_id="$(frontmatter_value capability_id)"
+spec_title="$(frontmatter_value capability_title)"
+feature_id="${feature_id:-CHG-UNKNOWN}"
+spec_id="${spec_id:-CAP-UNKNOWN}"
+feature_title="${feature_title:-Active SDD change}"
+spec_title="${spec_title:-Owning capability}"
 
 timestamp="$(date -u +%Y%m%d-%H%M%S)"
 checkpoint_id="${checkpoint_id:-CHECKPOINT-$timestamp}"
@@ -166,8 +164,8 @@ case "$checkpoint_id" in
   *) fail "checkpoint ID must start with CHECKPOINT-" ;;
 esac
 
-handoff_id="HANDOFF-${feature_id#FEAT-}-CONTEXT-$timestamp"
-artifact_id="ART-${feature_id#FEAT-}-CONTEXT-HANDOFF"
+handoff_id="HANDOFF-${feature_id#CHG-}-CONTEXT-$timestamp"
+artifact_id="ART-${feature_id#CHG-}-CONTEXT-HANDOFF"
 handoff_dir="$spec_dir/handoffs/context-checkpoints"
 handoff_path="$handoff_dir/$checkpoint_id.md"
 latest_path="$spec_dir/handoffs/latest-context-handoff.md"
@@ -207,14 +205,14 @@ trap cleanup EXIT
         }
       }
       {
-        gsub(/HANDOFF-<FEAT>-CONTEXT-<NNN>/, handoff_id)
+        gsub(/HANDOFF-<CHANGE>-CONTEXT-<NNN>/, handoff_id)
         replace_literal("Continue <human-readable current work>", handoff_title)
-        gsub(/FEAT-<NNNN>/, feature_id)
-        replace_literal("<human-readable feature title>", feature_title)
-        gsub(/SPEC-<NNNN>/, spec_id)
-        replace_literal("<human-readable spec title>", spec_title)
-        gsub(/ART-<FEAT>-CONTEXT-HANDOFF/, artifact_id)
-        replace_literal("Context continuation handoff for <feature title>", artifact_title)
+        gsub(/CHG-<NNNN>/, feature_id)
+        replace_literal("<human-readable change title>", feature_title)
+        gsub(/CAP-<SLUG>/, spec_id)
+        replace_literal("<human-readable capability title>", spec_title)
+        gsub(/ART-<CHANGE>-CONTEXT-HANDOFF/, artifact_id)
+        replace_literal("Context continuation handoff for <change title>", artifact_title)
         gsub(/CHECKPOINT-<YYYYMMDD>-<HHMMSS>/, checkpoint_id)
         replace_literal("Pause after <human-readable completed outcome>", checkpoint_title)
         gsub(/<PERCENT>/, context_used)
@@ -244,7 +242,7 @@ handoff_relative="${handoff_path#"$repo_root/"}"
   printf -- '- Current task: `%s` — %s\n' "$current_task" "$current_task_title"
   printf -- '- Next task: `%s` — %s\n' "$next_task" "$next_task_title"
   printf -- '- Context use: `%s%%`\n' "$context_used"
-  printf -- '- Read this file first, then the active spec at `%s`.\n' "$spec_relative"
+  printf -- '- Read this file first, then the active change at `%s`.\n' "$spec_relative"
 } > "$tmp_latest"
 mv "$tmp_latest" "$latest_path"
 
@@ -264,9 +262,9 @@ append_record() {
   } >> "$target"
 }
 
-append_record "$spec_dir/verification.md"
-append_record "$spec_dir/change-summary.md"
-append_record "$spec_dir/tasks.md"
+append_record "$spec_dir/change.md"
+[[ -f "$spec_dir/verification.md" ]] && append_record "$spec_dir/verification.md"
+[[ -f "$spec_dir/tasks.md" ]] && append_record "$spec_dir/tasks.md"
 
 if ! git -C "$repo_root" diff --check -- "$spec_relative"; then
   fail "git diff --check failed after writing the checkpoint"
@@ -275,5 +273,5 @@ fi
 trap - EXIT
 cleanup
 echo "Context checkpoint created: $handoff_relative"
-echo "Spec continuity records updated: verification.md and change-summary.md"
+echo "Active change continuity records updated."
 echo "Pause and request a new context before starting another task."

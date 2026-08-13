@@ -29,12 +29,12 @@ Every task in `tasks.md` declares one `work_type` and the rules it loads:
 | `ci-pipeline` | `common-sdd-create-github-actions-pipeline.workflow.md` |
 | `documentation` | owning spec and repository documentation |
 
-Do not switch workflows when a vertical slice crosses work types. Split it into small ordered tasks under one spec.
+Do not switch parent workflows when a vertical slice crosses work types. Split it into small ordered tasks under one active change.
 
 ## Required Test Order
 
-1. Show the read-only SDD plan, including exact sequential/parallel tasks and agent slots, and obtain Gate 1 before spec writes. For each behavior partition record `test_type`, `test_layer`, optional `integration_scope`, `TEST-*`, test path, standalone command, expected RED reason, and mapped C# production files.
-2. Create/evolve User Stories, abstract BDD scenarios, layer scope, inside-out tasks, execution waves, tracks, and traceability.
+1. Show canonical ownership, risk profile, active-change files, and conditional execution artifacts; obtain Gate 1 before SDD writes. For each partition record test type/layer/scope, path/command, RED reason, and mapped C# files.
+2. Create the risk-scaled active change with acceptance, layer scope, test-first tasks, and L1/L2/L3 traceability depth.
 3. Show the written artifacts and obtain Gate 2 before creating, modifying, or running tests.
 4. Write Domain RED, obtain Gate 3-DOMAIN, then complete Domain GREEN/refactor and pass `LAYER-GATE-DOMAIN` when affected.
 5. Write Application RED, obtain Gate 3-APPLICATION, then complete Application GREEN/refactor and pass `LAYER-GATE-APPLICATION` when affected.
@@ -42,7 +42,7 @@ Do not switch workflows when a vertical slice crosses work types. Split it into 
 7. When outer production is affected, write/confirm executable RED before production: use the real HTTP/message boundary for the HTTP scope, or invoke the Application use case with the real adapter path and local resource for the Infrastructure scope. Obtain Gate 3-BOUNDARY with the integration scope recorded; otherwise run existing boundary evidence GREEN and record `not_affected`.
 8. Add EF Core/infrastructure adapters, delivery interfaces, and module-owned composition/DI/IaC in that order; make Infrastructure-scope RED GREEN against the real local resource.
 9. Make HTTP or message-boundary evidence green through real local resources, and make Infrastructure-scope evidence green through the use case and real adapter implementation.
-10. Refactor with tests green and converge the spec and layer gates.
+10. Refactor with tests green and converge the selected profile and layer gates.
 11. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` by invoking `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` before final validation; record affected surfaces or the workflow's explicit no-change result.
 
 Every production task declares `unlocked_by_test_id` and the approved scoped Gate 3. During GREEN, change only the C# files mapped to the current RED and write only enough code for that test. If another type, interface, DTO, port, controller, adapter, configuration, or wiring responsibility is needed but not mapped, stop and create its owning RED before editing it. Manual verification, build, format, lint/analyzers, coverage, or a test added later never unlocks production code.
@@ -60,7 +60,7 @@ Each business module exposes `Add<Module>Domain`, `Add<Module>Application`, `Add
 ## REST And Lambda
 
 - Invoke `WORKFLOW-CSHARP_REST_API_WORKFLOW` for the C# adapter and `WORKFLOW-COMMON_REST_API_DESIGN_WORKFLOW` for the provider-neutral contract before endpoint code.
-- For Lambda, also invoke `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`; record payload version, IaC, cost assumptions, and verification commands in `workflow-routing.md`.
+- For Lambda, also invoke `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`; record payload version, IaC, cost assumptions, and verification commands on the task or conditional routing file.
 - Model REST resources, DTOs, error contracts, and status codes before endpoint code.
 - Keep controllers, Minimal APIs, and Lambda handlers thin.
 - Keep ASP.NET, API Gateway, Lambda, EF Core, and AWS SDK types out of domain/application.
@@ -82,4 +82,4 @@ Each business module exposes `Add<Module>Domain`, `Add<Module>Application`, `Add
 - Invoke `common-sdd-coverage-gate.workflow.md` and record `>= 90%` aggregate coverage for the complete project production scope with no affected-scope regression.
 - Invoke `common-sdd-update-documentation.workflow.md` through the common documentation gate after implementation is complete and required test evidence is green, and before final validation.
 - Run architecture, coverage, mutation, format, build, SAM/template, or security gates when touched or required by the spec.
-- Record commands and evidence in `verification.md`.
+- Record commands and evidence in `change.md`, `tasks.md`, or L3 `verification.md` according to risk.

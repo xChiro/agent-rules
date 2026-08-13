@@ -1,50 +1,48 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW
 trigger: manual
-description: "Create or update compact AI context, one indexed feature snapshot, and final-spec links before verified status."
+description: "Conditionally update compact AI context after canonical consolidation when durable cross-session context is justified."
 ---
 
 # Common SDD Context Snapshot Gate Workflow
 
-Run this last inside `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`, after every other required gate. It owns creation/update of durable AI context, one feature snapshot, its index, and final-spec links. Do not report `verified` until it passes against the final path.
+Run this after `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW` only when `context_scope` is `existing` or justified `initialize`. It owns durable AI context, one capability snapshot, its index, and links to the stable canonical spec and archived change. It is not a universal SDD artifact or gate.
 
-A 60% context checkpoint is an in-progress handoff; this workflow publishes completion context.
+A 60% context checkpoint is an in-progress handoff and is independent from this optional completion snapshot.
 
 ## 1. Discover
 
-Read only the minimum chain `context entry point/index -> latest relevant snapshot -> owning spec`, then inspect final verification, change summary, contracts, docs, and diff. Never load all historical snapshots.
+Read only `context index -> latest relevant snapshot -> canonical capability spec -> latest archived change`. Never load all historical snapshots.
 
-Record `context_scope: existing | initialize | none`:
+Classify:
 
-- `existing`: any AI-context/snapshot convention exists; update it.
-- `initialize`: reusable behavior, contract, architecture, command, or operational knowledge was created but no convention exists; create `specs/context/README.md`, `ai-snapshots/index.md`, and the snapshot.
-- `none`: neither condition applies; record evidence. Do not create ceremonial files.
+- `existing`: an AI-context/snapshot convention already exists; update it.
+- `initialize`: the change introduced reusable cross-session capability, contract, architecture, command, or operational knowledge; record the justification and initialize `specs/context/README.md`, `ai-snapshots/index.md`, and one snapshot.
+- `none`: neither condition applies. Record the reason in the archived change outcome, stop this workflow, and create no context artifacts.
 
 ## 2. Create Or Update
 
-Update durable AI context with current capability/contract, ownership, canonical paths/commands, constraints, and active risks. Exclude full specs, chat/task logs, reasoning, obsolete decisions, secrets, and personal data.
+Update durable AI context with current capability/contract, ownership, canonical paths/commands, constraints, and active risks. Exclude full specs, task/chat logs, private reasoning, obsolete decisions, secrets, and personal data.
 
-Create or update one snapshot from `common/templates/ai-context-snapshot.md` (<150 physical lines). Include canonical IDs/titles, status and actual spec path, date/revision, outcome/contract, ownership delta, authoritative commands/results, gate results, residual risk, and supersession.
+Create or update one snapshot from `common/templates/ai-context-snapshot.md` (<150 physical lines). Include capability IDs/titles, `status: current`, stable canonical spec path, archived change path, date/revision, outcome/contract, ownership delta, authoritative commands/results, applicable gates, residual risk, and supersession.
 
-Preserve historical outcomes. Fix broken metadata/paths explicitly; when replacing a snapshot, set the new `supersedes` and old `superseded_by`, mark the old one `superseded`, and keep both indexed. Update the <150-line index so lookup remains `index -> one snapshot -> owning spec`:
+Preserve historical outcomes. When replacing a snapshot, link `supersedes`/`superseded_by`, mark the old one `superseded`, and keep both indexed. The index remains <150 lines:
 
 ```text
-| snapshot_id | status | feature_id | snapshot | spec |
-| SNAP-* | verified | FEAT-* | relative snapshot link | relative final-spec link |
+| snapshot_id | status | capability_id | snapshot | canonical_spec | archived_change |
+| SNAP-* | current | CAP-* | relative snapshot link | stable canonical link | archive link |
 ```
 
-## 3. Validate Final State
+## 3. Validate
 
 Require:
 
-- all referenced paths exist;
-- unique IDs; every snapshot indexed exactly once; only one current snapshot per feature;
-- canonical metadata only (reject `completed_path`, `completed_spec`, and `final validation evidence_id`);
-- status, `spec.md`, folder suffix, source revision/reviewed diff, current repository behavior, and evidence agree;
-- no `TBD`, stale path/ID, secret, credential, personal data, or chain-of-thought;
+- all canonical, archive, snapshot, and index paths resolve;
+- unique IDs, one index row per snapshot, and one current snapshot per capability;
+- canonical metadata only;
+- snapshot status, canonical `spec.md`, archived change, source revision, repository behavior, and evidence agree;
+- no placeholder, stale path/ID, secret, credential, personal data, or chain-of-thought;
 - snapshot and index each remain <150 physical lines.
-
-Any later code, contract, spec, documentation, test, gate, or path change resets this gate.
 
 When available, run:
 
@@ -56,27 +54,27 @@ bash <agent-rules-root>/tools/validate-ai-context.sh \
 
 ## 4. Record
 
-Record in `verification.md` and `change-summary.md`:
+Record in the archived change outcome or L3 `verification.md`:
 
 ```yaml
 context_snapshot_gate: passed
-context_scope: existing
-ai_context_action: updated | not_affected
-snapshot_action: created | updated | superseded | not_applicable
-snapshot_path: specs/context/ai-snapshots/<snapshot>.md | not_applicable
-snapshot_index: specs/context/ai-snapshots/index.md | not_applicable
-final_spec_path: specs/features/<final-path>
+context_scope: existing | initialize
+ai_context_action: updated | initialized
+snapshot_path: specs/context/ai-snapshots/<snapshot>.md
+snapshot_index: specs/context/ai-snapshots/index.md
+canonical_spec_path: specs/capabilities/<capability>/spec.md
+archived_change_path: specs/changes/archive/<YYYY>/<change>/
 source_revision: <revision-or-reviewed-diff>
 validation_commands:
   - <command>
 residual_context_risk: none | <risk>
 ```
 
-Use `blocked` when required context is stale, missing, ambiguous, unindexed, or broken.
+Use `blocked` when applicable context is stale, missing, ambiguous, unindexed, or broken.
 
 ## Done
 
-- Applicable durable AI context, snapshot, index, final spec, and repository state agree; otherwise evidence supports `context_scope: none`.
-- When snapshots apply, an AI can identify the current one from the index without loading unrelated history.
-- `CONTEXT-SNAPSHOT-GATE: passed` is recorded against the final spec path.
-- `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` may now report the spec as verified.
+- Applicable durable AI context, snapshot, canonical spec, archived change, and repository state agree.
+- An AI can identify the current snapshot without loading unrelated history.
+- `CONTEXT-SNAPSHOT-GATE: passed` is recorded only for `existing` or `initialize`.
+- `context_scope: none` remains a valid complete archival result without invoking this gate.

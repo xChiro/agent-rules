@@ -1,18 +1,18 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW
 trigger: manual
-description: "Mandatory final security review before an SDD spec enters verified status, including OAuth 2.0, OIDC, web session cookies, secrets, authorization, and supply-chain evidence."
+description: "Risk-selected security review for L3 and changes affecting trust, identity, secrets, authorization, data exposure, or supply chain."
 ---
 
 # Common SDD Security Gate Workflow
 
-Run this workflow after Green, Refactor, relevant tests, documentation convergence, and before final validation review. It is mandatory before an SDD spec enters verified status. A spec with no security-sensitive change still runs the scope review and records `security_role: none` with the reason security impact is unchanged.
+Run after Green/Refactor and documentation when the change is L3 or affects a security surface. L1/L2 changes with no security impact record `security_role: none` plus a concise reason in an existing profile artifact and do not create or execute a ceremonial deep review.
 
 Load `common-security-and-identity.md` for the detailed baseline. This workflow is language-neutral and applies to Go, C#, React, Web, REST, Lambda, CI, persistence, messaging, and local-resource changes. It supplements, but does not replace, the existing SDD, test, architecture, coverage, and PR-review workflows.
 
 ## Security Gate Principles
 
-1. Security review is a validation gate, not an optional scanner step.
+1. When selected by risk, security review is a validation gate, not an optional scanner step.
 2. Review the diff, trust boundaries, identity role, data, configuration, dependencies, and operational behavior together.
 3. Do not invent or hand-roll OAuth, OIDC, JWT validation, cryptography, session protocols, or password storage.
 4. OAuth 2.0 authorization, OIDC authentication, resource-server token validation, and identity-server responsibilities must be explicitly separated.
@@ -24,14 +24,14 @@ Load `common-security-and-identity.md` for the detailed baseline. This workflow 
 
 Read:
 
-- The active spec or defect spec, `change-summary.md`, `plan.md`, `acceptance.feature`, `tasks.md`, `workflow-routing.md`, `traceability.yaml`, `verification.md`, and history.
+- The active change's risk-profile artifacts and any conditionally present routing, traceability, or verification evidence.
 - The complete diff from the approved baseline, including deleted files, generated files, dependency manifests, lockfiles, CI/IaC, environment configuration, schemas, contracts, and deployment settings.
 - The applicable `common-security-and-identity.md`, REST rules, HTTP integration harness, language rules, and local project security policy.
 
-Create or update the human-readable artifact:
+L3 always creates the governed artifact below. L1/L2 record a no-impact or scoped review in `change.md`/`tasks.md`, and create a separate review only when an affected trust boundary requires deeper evidence:
 
 ```text
-specs/features/<number>-<slug>-<status>/security-review.md
+specs/changes/active/<change-id>/security-review.md
 ```
 
 Use stable metadata:
@@ -166,24 +166,18 @@ If security verification is rejected, update only the authorized spec/security/t
 
 ## Phase 7: Record And Route Validation
 
-Update:
+Record role, scope, commands, findings, exceptions, and decision in the existing profile artifact. L3 updates `security-review.md`, `verification.md`, and exhaustive traceability; L1/L2 use `change.md`/`tasks.md` unless a changed trust boundary justified a separate review. Do not create routing or history files solely for this result.
 
-- `security-review.md` to `status: passed` or `status: blocked`.
-- `verification.md` with `WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW`, role, scope, commands, findings, exceptions, and decision.
-- `change-summary.md` with a security review change/evidence row.
-- `workflow-routing.md` and `traceability.yaml` with the security gate and `SEC-*`, `SEC-CHECK-*`, and `FINDING-*` IDs.
-- `history/` with the review decision and any accepted residual risk.
-
-Only after the security gate passes may `common-sdd-verify-spec.workflow.md` record `status: verified`.
+Only after the applicable security review passes may final review approve canonical consolidation and archival.
 
 ## Definition Of Done
 
-- The workflow ran for the spec, including `security_role: none` when no security surface changed.
+- The workflow ran when selected by risk, including `security_role: none` when a scoped review found no changed security surface.
 - The final diff and changed trust boundaries were reviewed.
 - OAuth 2.0/OIDC roles and protocol decisions are explicit when applicable.
 - Web authentication uses `HttpOnly` secure session cookies by default and has CSRF/CORS/header evidence.
 - No secrets, tokens, credentials, or private endpoints are exposed.
 - Applicable security scans, dependency checks, IaC checks, and unit/HTTP integration security tests passed or have documented authorized exceptions.
 - No unresolved Critical/High findings exist; all lower-severity exceptions are owned, mitigated, expiry-bound, and traceable.
-- `security-review.md`, `verification.md`, `change-summary.md`, routing, traceability, and history converge.
+- Security evidence converges at the selected risk depth.
 - Final validation proceeds only after this workflow and any required coverage gate pass.

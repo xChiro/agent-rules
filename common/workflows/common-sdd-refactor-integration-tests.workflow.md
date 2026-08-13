@@ -21,7 +21,7 @@ Use this tool for `tests/integration/infrastructure/` or the repository's equiva
 ## Execution
 
 1. Show the refactor plan, use case, actor, real resources, third-party simulators, isolation namespace, cleanup, non-goals, and commands; obtain the parent lifecycle Gate 1, or reuse it for an exact approved cleanup scope.
-2. Update spec artifacts, `TEST-*` mapping, routing, tasks, and change summary; obtain the parent Gate 2 before editing tests or infrastructure, without repeating it for an unchanged approved scope.
+2. Update the selected profile's `TEST-*` mapping and tasks; add routing only when conditional. Obtain Gate 2 before editing tests or infrastructure.
 3. Run the baseline integration/infrastructure command from a clean process and capture readiness, schema/migration, seed, diagnostics, and cleanup evidence.
 4. Refactor one test concern at a time: fixture lifecycle, readiness, namespace, Object Mother/Builder, use-case SUT factory, WireMock scenario, assertions, cleanup, or test-order isolation.
 5. Keep the real resource and application wiring intact. Run the focused integration test after every change, then the complete infrastructure scope, unit scope for regression, and applicable architecture/coverage/security gates.

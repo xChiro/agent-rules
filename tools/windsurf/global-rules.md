@@ -1,29 +1,29 @@
 # Global SDD Engineering Rules
 
-Canonical: `~/.codeium/windsurf/common`. No managed project copies. Specs: `specs/`.
+Canonical: `~/.codeium/windsurf/common`. Specs: `specs/`.
 
 ## Required Lifecycle
 
 - Start from a traceable User Story and abstract BDD scenario using business language, examples, and observable outcomes.
 - Route defects through `common-sdd-fix-bug.workflow.md`: reproduce, classify, preserve the contract, and record `BUG-*`/`REG-*`; never weaken acceptance to make a bug pass.
-- Create/evolve the owning spec before code. If discovery changes intent, plan, architecture, risk, or tests, pause and seek approval through `common-sdd-spec.workflow.md`.
-- Create `workflow-routing.md` in every feature spec with primary/supporting workflow IDs for each phase and task.
+- Identify the canonical capability and create the L1–L3 active change before code. If discovery changes intent, design, risk, or tests, pause and seek approval through `common-sdd-spec.workflow.md`.
+- Record routing inline; create `workflow-routing.md` only when multiple workflows or phase ownership would be ambiguous.
 - Give every SDD ID one concise title. Display `<ID> — <title>`; store `*_id`/`*_title` separately. Task/change titles start with an action verb.
 - Before writing `specs/**`, show the complete plan and ask for approval; after writing it, show traceability, tasks, waves, ownership, and planned tests before RED.
 - Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: Gate 1 before specs, Gate 2 before tests, and Gate 3 after the correctly classified RED before mapped production. Manual QA/build/lint/typecheck never unlock production.
 - Work one small `T-* — <action and outcome>` microtask at a time; record its outcome, verification, and next step before starting another.
-- At 60% context, run `common-sdd-context-checkpoint.workflow.md`, update the spec, and request a new context.
+- At 60% context, run `common-sdd-context-checkpoint.workflow.md`, update the active change, and request a new context.
 - Follow `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: domain model → Domain RED/GREEN/gate → Application RED/GREEN/core gate → conditional boundary RED. Domain uses real values; Application uses hand-written outgoing-port doubles.
 - Tests: fresh Mothers/builders in Arrange; one-line Act; assertions only in Assert.
-- Invoke `common-sdd-review-test-evidence.workflow.md` after RED and record the decision in `verification.md` before Green.
+- Invoke `common-sdd-review-test-evidence.workflow.md` after RED and record the decision in the risk profile's evidence before Green.
 - Implement minimally; refactor only with tests green.
 - Run `tools/validate-sdd-change.sh` in every PR and before final validation; record risk and result.
 - For L2 non-trivial logic and all L3 changes, run the mutation gate; every L3 change, including any journey marked critical, also runs the critical-E2E gate.
-- Run documentation first. In final verification run `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW` last; applicable context, snapshot, and final path agree, or record evidence-backed `context_scope: none`.
+- Run documentation before final review. Invoke the context-snapshot workflow after consolidation only for `context_scope: existing | initialize`; `none` creates no context artifacts.
 - Run clean-up before final validation; apply Fowler refactorings and keep in-scope maintained source, tests, configuration, CI, and scripts below 150 physical lines.
-- Then run the security gate; record role, trust-boundary evidence, and no Critical/High findings.
-- Run the coverage gate for every spec; production scope requires `>= 90%` and no affected-scope regression.
-- After required gates converge, run `common-sdd-verify-spec.workflow.md`; only its approved final evidence review may record `status: verified` and rename the folder to its `-verified` suffix. Create no external lifecycle artifact.
+- When selected by risk, run the security gate; record role, trust-boundary evidence, and no Critical/High findings.
+- Run the coverage gate when selected by risk; applicable production scope requires `>= 90%` and no affected-scope regression.
+- After required gates converge, run `common-sdd-verify-spec.workflow.md`, then consolidate the approved delta into stable `specs/capabilities/` paths and archive it through `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`.
 - Each task declares ownership, dependencies, wave, outcome, verification, and next step; default to one agent.
 
 ## Architecture

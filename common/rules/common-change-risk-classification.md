@@ -4,9 +4,9 @@ trigger: always_on
 description: "Risk classification and quality-gate matrix for scaling SDD evidence without weakening architecture or test discipline."
 ---
 
-# Change Risk Classification
+# Change Risk And Artifact Profile Classification
 
-Classify the change during the read-only SDD plan before choosing artifacts, tests, gates, or parallel tracks. The highest applicable level wins. A task may be escalated at any time when evidence reveals additional risk.
+Classify the change during read-only discovery before choosing artifacts, tests, gates, or execution tracks. The highest applicable level wins. Risk selects both verification depth and the maximum required artifact profile from `RULE-COMMON_SDD_SPEC_STRUCTURE`; it must not create empty evidence files.
 
 ## Levels
 
@@ -21,7 +21,7 @@ Required for a catalog/documentation-only change with no executable behavior cha
 - `git diff --check`;
 - shell/YAML/JSON syntax checks when those files change.
 
-No product acceptance, unit, HTTP, E2E, mutation, or coverage gate is required for the L0 change itself unless executable behavior changes. If the change belongs to a spec entering `verified`, the applicable security, clean-up, and coverage gates still apply; documentation-only validation records `coverage_scope: none`.
+Artifact profile: no active SDD change folder and no capability-spec mutation unless product behavior actually changes. The commit/PR diff is the evidence. No product acceptance, unit, HTTP, E2E, mutation, security, snapshot, or coverage gate is required for L0.
 
 ### L1 — Low-Risk Local Behavior
 
@@ -29,7 +29,7 @@ Examples: isolated presentation changes, copy, styling, a local component refact
 
 Required for a production or executable behavior change:
 
-- owning spec or documented refactor intent;
+- one compact `specs/changes/active/<change-id>/change.md` when behavior changes; a behavior-preserving refactor may record `canonical_scope: not_affected` in the same file;
 - focused executable unit/component/integration/contract test selected through `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; manual QA may supplement it but cannot replace it;
 - typecheck/lint/build and relevant accessibility checks;
 - Red → Green → Refactor report when production behavior changes.
@@ -42,7 +42,7 @@ Examples: domain/application rules, commands, queries, DTO contracts, persistenc
 
 Required:
 
-- SDD artifacts required by the risk and the Gate 1–3 implementation sequence;
+- the standard four-file change profile: `change.md`, `delta.md`, `design.md`, and `tasks.md`;
 - BDD acceptance scenario and executable acceptance/public-boundary evidence;
 - focused unit/component test written and RED before production code;
 - HTTP integration when a public or local-resource boundary changes;
@@ -51,6 +51,8 @@ Required:
 - security review when a trust boundary changes;
 - role contracts and handoffs for multi-agent work.
 
+L2 traceability is compact in `tasks.md`: requirement -> test-first task -> test path/command -> mapped production files. It does not require `traceability.yaml`, `workflow-routing.md`, `parallel-tracks.md`, handoffs, or AI snapshots unless their independent triggers apply.
+
 ### L3 — Critical Or High-Impact Behavior
 
 Examples: authentication, authorization, tenant isolation, payments, financial values, destructive operations, migrations, data loss, concurrency/idempotency, secrets, public security contracts, or critical end-to-end journeys.
@@ -58,6 +60,7 @@ Examples: authentication, authorization, tenant isolation, payments, financial v
 Required:
 
 - all L2 evidence;
+- governed artifacts `traceability.yaml`, `verification.md`, `security-review.md`, and `rollout.md`;
 - executable Gherkin-backed E2E through the real user/public boundary;
 - mandatory mutation testing with no unexplained surviving mutants;
 - security gate with explicit trust-boundary evidence;
@@ -69,22 +72,27 @@ Required:
 
 | Gate | L0 | L1 | L2 | L3 |
 | --- | --- | --- | --- | --- |
-| Spec / change classification | required | required | required | required |
+| SDD artifact profile | none | one compact `change.md` | four standard files | L2 plus governed evidence |
 | Gate 1–3 | no for catalog-only work; required if behavior emerges | required for production behavior | required | required |
-| Final validation review | no for non-SDD catalog work | required for SDD specs | required | required |
+| Final validation review | no | required for active changes | required | required |
 | BDD acceptance | no | when behavior changes | required | required |
 | Unit/component RED | no | required for behavior changes | required | required |
 | HTTP integration | no | boundary-dependent | boundary-dependent | required when applicable |
 | Critical E2E | no | no | no unless escalated to L3 | required |
 | Mutation testing | no | optional | non-trivial logic | required |
 | Security review | no for non-SDD catalog work | scope review; deep evidence when boundary changes | scope review; deep evidence when boundary changes | required with trust-boundary evidence |
-| Project-wide coverage | no for catalog-only work | ≥90% before `verified` when production code is in scope | ≥90% before `verified` | ≥90% before `verified` |
-| Role handoffs | no | optional | multi-agent | Architect → Tester → Coder → Reviewer |
+| Project-wide coverage | no | when selected; ≥90% before archive | ≥90% before archive | ≥90% before archive |
+| Exhaustive `traceability.yaml` | no | no | no | required |
+| Workflow routing file | no | only when ambiguous | only when ambiguous/multi-workflow | when governance requires it |
+| Parallel tracks and handoffs | no | only when used | only when used | handoff required for independent review |
+| Final AI snapshot | no | conditional | conditional | conditional |
+| Role handoffs | no | only on transfer | multi-agent transfer only | Architect → Tester → Coder → Reviewer |
 
 ## Exceptions And Escalation
 
-- Documentation-only work has no production-test requirement. Generated code, migrations, or emergency fixes still require the closest correctly classified executable RED before production behavior changes, plus any exception and compensating verification in `verification.md`.
+- Documentation-only work has no production-test requirement. Generated code, migrations, or emergency fixes still require the closest correctly classified executable RED before production behavior changes, plus any exception and compensating verification in the selected profile artifact.
 - A missing test harness is not permission to skip evidence; use the closest deterministic boundary and document the gap.
 - A change that crosses levels uses the higher level's gates.
 - Never lower a level to avoid a failing gate.
-- This risk matrix selects additional evidence such as mutation and critical E2E. It does not override spec validation: every spec entering `verified` runs `common-sdd-coverage-gate.workflow.md`; when production code is in scope, the project-wide result must be `>= 90%` with no affected-scope regression. Documentation-only specs record `coverage_scope: none` and prove that no production files changed.
+- This risk matrix selects evidence such as coverage, mutation, and critical E2E. It does not authorize universal placeholder artifacts. Record not-applicable results inside an existing profile artifact.
+- After final approval, L1–L3 changes consolidate through `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`; canonical capability paths remain stable and lifecycle status stays in metadata.

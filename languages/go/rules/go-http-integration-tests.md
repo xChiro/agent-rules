@@ -87,7 +87,7 @@ Keep exhaustive business-rule combinations in unit tests.
 - Run the focused suite with `go test -v -tags=integration ./tests/integration/http/...`.
 - For every new or changed test, Given/When/Then naming and exact `// Arrange`, `// Act`, and `// Assert` comments are mandatory; local casing conventions must not remove the BDD meaning or weaken the one-line Act rule.
 - Use Go's standard `testing` package for the runner and `testify/assert` or `testify/require` for assertions. Do not use `require.NoError(t, err)`; use an explicit context-rich error check and `t.Fatalf` when continuation is unsafe, or `assert.NoError` when continuation is safe. Put all assertion calls in `// Assert`; production API types may be imported, but do not add generated mocks or mocking frameworks.
-- Use `-parallel` only after isolation is explicit in the spec and `parallel-tracks.md`.
+- Use `-parallel` only after isolation is explicit in the active change; require `parallel-tracks.md` only when execution/ownership is actually parallel.
 - Unit tests run without tags using the repository's normal `go test` command.
 - Run boundary evidence with `-count=1`; execute it from clean state without a preceding unit command and record the standalone result.
 - Do not reuse a unit-test `httptest.Server`, global router, token, environment mutation, fixture, temporary directory, in-memory repository, or generated ID.
@@ -99,4 +99,4 @@ Keep exhaustive business-rule combinations in unit tests.
 - Test state is isolated and cleaned.
 - The HTTP suite passes alone and produces the same result regardless of whether unit layers ran before it.
 - The relevant unit and integration/http or integration/infrastructure scopes pass.
-- `traceability.yaml` and `verification.md` record the concrete test path and command.
+- The selected risk-profile mapping records the concrete test path and command; only L3 requires separate traceability/verification files.

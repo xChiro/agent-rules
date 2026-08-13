@@ -10,7 +10,7 @@ Load this rule for the final clean-up gate. The gate reviews every file created 
 
 ## Review Scope And Exceptions
 
-- Determine the exact baseline commit and changed file set from the spec, `change-summary.md`, and Git diff. Do not silently review only the files that are convenient.
+- Determine the exact baseline and changed file set from the active change and Git diff. Do not silently review only convenient files.
 - Review all created files and every modified file that belongs to the spec. Review adjacent files only when needed to prove a dependency, naming, ownership, or architecture violation.
 - Generated, vendor, third-party, binary, and formatter-owned files may be excluded from the size threshold only when the repository identifies them and the exclusion is recorded with path, reason, owner, and explicit human approval in `code-quality-review.md`. Maintained source, test, configuration, CI, and script files have no other size exception.
 - A quality exception needs a reason, owner, expiry or follow-up spec, and explicit human approval. The agent cannot approve an exception for its own change.

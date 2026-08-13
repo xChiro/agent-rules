@@ -6,9 +6,9 @@ usage() {
 Usage:
   sync-hbk-spec-status-suffixes.sh [--root PATH] [--apply]
 
-Synchronizes every HBK feature-spec folder with the lifecycle status declared
-in its spec.md. The status is encoded as the final folder suffix and every
-textual path reference under HBK is updated accordingly.
+Legacy migration helper only. It synchronizes pre-canonical HBK feature folders
+with historical lifecycle suffixes. New work uses stable `specs/capabilities/`
+and `specs/changes/` paths and must not invoke this helper.
 EOF
 }
 

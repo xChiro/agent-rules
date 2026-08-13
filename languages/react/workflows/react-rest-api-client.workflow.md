@@ -21,7 +21,7 @@ Always load:
 
 ## Execution Order
 
-1. Record this workflow as primary and the common REST workflow as supporting in `workflow-routing.md`.
+1. Record this workflow as primary and the common REST workflow as supporting in the active task; create `workflow-routing.md` only when routing is otherwise ambiguous.
 2. Write the abstract business scenario and obtain Gate 1 before spec writes; obtain Gate 2 before RED.
 3. Confirm the REST contract: resource, method, request/response DTOs, error codes, auth/session context, pagination, cancellation, retry/idempotency, and compatibility.
 4. Select the next single behavior partition and classify it as `unit` for a pure mapping/validator/reducer/service policy, `component` for hook/component/route behavior, or `integration` for an owned real network/browser boundary. Record its `TEST-*`, standalone command, expected RED reason, and mapped production files.

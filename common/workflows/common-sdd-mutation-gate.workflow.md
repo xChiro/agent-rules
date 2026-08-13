@@ -58,5 +58,5 @@ Never delete or weaken a test merely to improve the mutation score. Prefer tests
 
 - The mutation command and scope are reproducible.
 - L2 non-trivial and L3 required mutants are resolved or explicitly justified.
-- `verification.md`, `change-summary.md`, and `red-green-refactor.md` contain the evidence.
+- The selected profile's `change.md`, `tasks.md`, or L3 `verification.md` contains the evidence without duplicate reports.
 - Final validation is not requested while unexplained critical survivors remain.

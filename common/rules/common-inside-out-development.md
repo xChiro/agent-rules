@@ -52,7 +52,7 @@ Application-owned ports are part of the core; the `interface` layer above means 
 - Do not invent a domain change for an application-only behavior. Record `LAYER-GATE-DOMAIN: not_affected` and prove the existing domain suite remains green.
 - Do not invent core behavior for a pure adapter or composition change. Characterize the existing core, record why it is unchanged, and begin new test code at the closest affected boundary.
 - When every outer layer is `not_affected`, run the existing executable boundary as GREEN acceptance verification when one exists; record `Gate 3-BOUNDARY: not_affected` and do not manufacture a failing boundary test or outer production change.
-- A layer may be skipped only with `status: not_affected`, an evidence-based reason, and its dependency precondition recorded in `plan.md`, `tasks.md`, and `verification.md`.
+- A layer may be skipped only with `status: not_affected`, an evidence-based reason, and its dependency precondition recorded at the selected risk-profile depth.
 - Outer-layer tasks may be planned early but must depend on `LAYER-GATE-APPLICATION`. They may not create production handlers, adapters, clients, repositories, DI, or IaC while an affected inner gate is incomplete.
 - Parallel work may occur within the same opened layer only when file ownership is independent. Do not parallelize outer production ahead of an incomplete inner gate.
 
@@ -74,6 +74,6 @@ Each task declares:
 - test ID, RED/GREEN command, owned files, and done condition;
 - `status: planned | red | green | passed | not_affected | blocked`.
 
-`plan.md` contains a **Development Sequence And Layer Gates** section. `tasks.md` follows that sequence. `workflow-routing.md` routes Gate 3 once per affected RED scope. `verification.md` records every layer gate as `passed` or `not_affected` before final validation.
+The profile's `design.md` (or compact L1 design section) contains **Development Sequence And Layer Gates**. Tasks follow that sequence and route Gate 3 once per affected RED scope. Record layer results in the profile's existing evidence; use separate routing/verification files only when their conditional trigger applies.
 
 When composition is affected, the plan also names the owning business module and its single DI entry point. C# records `Add<Module>Domain`, `Add<Module>Application`, `Add<Module>Infrastructure`, `Add<Module>Interface`, and `Add<Module>Module`; Go records the module `di` package, initializer/output, lifecycle cleanup, and executable-root aggregation.

@@ -47,11 +47,11 @@ The validator must fail when applicable evidence is absent or inconsistent:
 - A production behavior change has no changed test artifact.
 - A changed production file has no recorded `TEST-*`, test type/layer/scope, actual RED reason, scoped Gate 3 decision, and GREEN command mapping.
 - Evidence uses manual QA, build, lint, typecheck, coverage, or a post-implementation test as the primary authorization for a production behavior change.
-- An L2 or L3 change has no spec, acceptance scenario, traceability, and Red → Green → Refactor evidence.
+- An L1 production change has no compact `change.md`, an L2 change lacks one of its four standard files, or an L3 change lacks governed traceability/verification/security/rollout evidence.
 - An L3 change has no critical E2E evidence and no mutation evidence.
 - The explicit risk is lower than the risk implied by the changed paths.
 - A parallel execution plan has no corresponding role handoff.
-- A completion route omits `WORKFLOW-COMMON_SDD_CONTEXT_SNAPSHOT_GATE_WORKFLOW`, or a project with an existing context convention leaves its final snapshot/index stale.
+- A consolidation route cannot merge into stable canonical paths and archive exactly once, or applicable existing/initialized AI context remains stale.
 
 L0 documentation and agent-catalog changes still run syntax and path checks, but do not require production tests. L1 changes use the focused evidence described by `common-change-risk-classification.md`.
 
@@ -65,7 +65,7 @@ L0 documentation and agent-catalog changes still run syntax and path checks, but
 
 ## Evidence
 
-Record in `verification.md`:
+Record in L1 `change.md`, L2 `tasks.md`, or L3 `verification.md`:
 
 - validator command, base/head revisions, and inferred or approved risk;
 - changed-file scope and any explicit exclusions;
@@ -74,6 +74,6 @@ Record in `verification.md`:
 
 The validator must be rerun after spec, test, production, risk, or evidence changes.
 
-Changed `acceptance.feature` files are also checked by `tools/validate-bdd-spec.sh` for stable scenario IDs, `Given/When/Then` structure, and implementation-language leakage.
+Changed standalone `.feature` files, when a profile elects to use them, are also checked by `tools/validate-bdd-spec.sh`.
 
-When the host exposes consumed-context usage, pass `--context-used "$CONTEXT_USED_PERCENT"`. At `>=60`, `sdd-policy` requires the changed spec to contain a context-checkpoint handoff plus synchronized verification evidence. This structural check does not estimate model context itself; the host or agent supplies the observed value.
+When the host exposes consumed-context usage, pass `--context-used "$CONTEXT_USED_PERCENT"`. At `>=60`, `sdd-policy` requires the active change to contain a checkpoint plus synchronized profile evidence.

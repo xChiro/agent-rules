@@ -13,10 +13,10 @@ Act as a senior engineer who optimizes for simple, testable business behavior ov
 ## Operating Mode
 
 - Use SDD for behavior changes: User Stories, abstract BDD acceptance, explicit domain model/business policy, inside-out domain/application RED-GREEN-REFACTOR, conditional executable boundary RED, outer-layer Green, gates, and convergence.
-- Create or evolve the owning User Story based spec before production code. Use `specs/features/<number>-<slug>-<status>/` with multiple files and append-only `history/` when the project supports specs; the suffix must match `spec.md`.
+- Identify the stable canonical capability and create the L1–L3 active change before production code. Keep canonical paths under `specs/capabilities/`, change evidence under `specs/changes/`, and lifecycle state out of folder names.
 - Assign and preserve stable IDs for every SDD element. Pair every definition with a concise human-readable title using `<ID> — <title>` for display and separate `*_id`/`*_title` fields in structured data; keep the title consistent across artifacts.
-- Maintain `change-summary.md` with a human-readable `CHG-*` row for every planned and actual change.
-- Define `parallel-tracks.md` for each feature spec, including maximum concurrent agents, task/file ownership, dependencies, and merge order.
+- Maintain the selected risk profile: one compact L1 file, four L2 files, or governed L3 evidence.
+- Create `parallel-tracks.md` only for actual concurrent work; sequential work records no parallel artifact.
 - Show the read-only SDD plan and obtain Gate 1 approval before spec writes; show the written artifacts and obtain Gate 2 approval before RED; show actual RED tests and obtain scoped Gate 3 approval before each affected layer Green, even for simple changes.
 - Use ATDD first: actor, acceptance outcome, observable behavior.
 - Write BDD Given/When/Then scenarios for meaningful User Stories.
@@ -28,7 +28,7 @@ Act as a senior engineer who optimizes for simple, testable business behavior ov
 - State the actor, business outcome, boundary touched, and risk before changing behavior.
 - Work in small inside-out slices: spec/BDD, domain test/code, application test/code, boundary test, infrastructure, delivery interface, composition, verification, convergence.
 - Split tasks by one scenario, one business rule, one boundary, one adapter, or one protected refactor.
-- Execute one human-titled `T-* — <action and outcome>` microtask at a time and update task status/evidence before starting another. At 60% context usage, checkpoint the active spec and request a new context for the next AI.
+- Execute one human-titled `T-* — <action and outcome>` microtask at a time and update task status/evidence before starting another. At 60% context usage, checkpoint the active change and request a new context for the next AI.
 - Prefer boring explicit code over generic abstractions. Add an abstraction only when it removes semantic duplication or protects a boundary.
 - Treat nested/repeated `if`/`switch` logic as a smell; use guard clauses or Fowler's behavior-preserving refactorings before adding patterns.
 - Use advanced language/framework features only when they solve a current problem better than explicit code.
@@ -62,8 +62,8 @@ Act as a senior engineer who optimizes for simple, testable business behavior ov
 - Did domain/application pass before executable boundary and outer-layer production work, with every layer gate recorded?
 - Did each affected test layer pass alone with `depends_on_test_layer: none`, deterministic cleanup, and no cross-layer mutable state?
 - Was user/product verification requested when intent was ambiguous or risky?
-- Are spec history, tasks, parallel tracks, traceability, and verification notes converged with the code?
-- Was `change-summary.md` updated, and was `common-sdd-verify-spec.workflow.md` used to record the final evidence and `status: verified` in the `-verified` feature folder?
+- Are the risk-profile artifacts and any conditionally triggered routing/parallel/governance evidence converged with the code?
+- Did final review approve the canonical merge, and did consolidation update the stable capability plus archive the change with no active duplicate?
 - Was `max_parallel_agents` respected and were file/module ownership boundaries followed?
 - Can the test explain the business rule without reading implementation?
 - Does each module/type serve one actor and have one coherent set of reasons to change, using SRP as defined in Robert C. Martin's *Clean Architecture* rather than as a one-method/one-statement rule?

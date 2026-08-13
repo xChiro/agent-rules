@@ -20,7 +20,7 @@ Use this tool for `tests/integration/http/`, the repository's equivalent HTTP in
 ## Execution
 
 1. Show the refactor plan, public entry, actor, scenario, real resources, third-party simulator, isolation, cleanup, non-goals, and commands; obtain the parent lifecycle Gate 1, or reuse it for an exact approved cleanup scope.
-2. Update spec artifacts, `TEST-*` mapping, routing, tasks, and change summary; obtain the parent Gate 2 before editing tests or outer production, without repeating it for an unchanged approved scope.
+2. Update the selected profile's `TEST-*` mapping and tasks; add routing only when conditional. Obtain Gate 2 before editing tests or outer production.
 3. Run the baseline public-boundary integration command from a clean process and capture readiness, schema/migration, seed, diagnostics, and cleanup evidence.
 4. Refactor one test concern at a time: input/request builder, Object Mother, SUT/public client factory, fixture lifecycle, readiness, WireMock scenario, assertion grouping, output/response contract, or isolation.
 5. Run the focused boundary test after every change, then the complete public-entry scope, relevant infrastructure scope, core unit regression, and applicable architecture/coverage/security gates.

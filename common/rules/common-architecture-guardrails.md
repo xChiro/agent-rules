@@ -11,15 +11,14 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 ## Architecture Defaults
 
 - Start from the requested business behavior and the actor-visible outcome.
-- Create or update the owning User Story based spec before production code when behavior, contracts, architecture, or risk changes.
-- Assign stable IDs for specs, artifacts, User Stories, requirements, scenarios, tasks, tracks, and tests.
+- Identify the owning canonical capability and create the risk-scaled active change before production code when behavior, contracts, architecture, or risk changes.
+- Assign stable IDs to durable requirements, changes, tasks, tests, and decisions; do not assign IDs to every file by default.
 - Classify every change with `common-change-risk-classification.md` before selecting gates; use the highest applicable risk level.
-- Work one small `T-*` microtask at a time, with one outcome, done condition, verification command, and next step; update the spec before beginning another.
-- At 60% consumed context, invoke `common-sdd-context-checkpoint.workflow.md` and leave an explicit resume handoff in the active spec before requesting a new context.
+- Work one small `T-*` microtask at a time, with one outcome, done condition, verification command, and next step; update the active change before beginning another.
+- At 60% consumed context, invoke `common-sdd-context-checkpoint.workflow.md` and leave an explicit resume handoff in the active change before requesting a new context.
 - For behavior or production-structure work, apply Gate 1 before spec writes, Gate 2 before RED/characterization evidence, and scoped Gate 3 before each affected layer Green/refactor, even when risk is low. L0 catalog/documentation-only work follows the L0 matrix and does not invent an SDD spec unless executable behavior emerges.
 - Record BDD Given/When/Then acceptance scenarios for meaningful User Stories.
-- Define `parallel-tracks.md` for every feature spec, including `max_parallel_agents`, track ownership, dependencies, and merge order.
-- Mark every task with `track_id`, `parallelizable`, dependencies, `can_run_with`, ownership, and execution wave; generate exact task-to-agent assignments for parallel work.
+- Default to sequential work without `parallel-tracks.md`; create it only for actual concurrent execution, with disjoint ownership, dependencies, and merge order.
 - Keep domain and application logic free of frameworks, transport DTOs, persistence models, cloud SDKs, logging implementations, and environment configuration.
 - Keep Domain and Application names provider-neutral and expressed in business language or consumer-owned capabilities. Do not use technology/provider names such as `Dynamo`, `DynamoDB`, `Cosmos`, `Cosmos DB`, `Kafka`, `SQS`, `SNS`, `Redis`, `PostgreSQL`, `EF`, `EF Core`, or `AWS` in Domain/Application file names, package/namespace names, types, interfaces, methods, fields, DTOs, events, or errors. Keep provider names in Infrastructure, Interface, or Composition adapters and their provider-specific mapping/configuration. For example, Application may own `EventPublisher` or `NotificationStore`, while Infrastructure may implement them as `KafkaEventPublisher` or `DynamoNotificationStore`.
 - Use cases orchestrate behavior and own the consumer-side ports they need.
@@ -56,10 +55,9 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 - Green: implement only enough production code to pass that test.
 - Refactor: improve naming, duplication, boundaries, and size while tests stay green.
 - Backend repositories use two test folders/suites: `unit` and `integration`. Integration contains `http` and `infrastructure` scopes; these are not extra runtime suites.
-- Every spec entering `verified` runs `common-sdd-coverage-gate.workflow.md`; when production code is in scope it requires `>= 90%` aggregate coverage across the project production scope, with no affected-scope regression.
+- Run `common-sdd-coverage-gate.workflow.md` when selected by the risk profile; production scopes requiring the gate target `>= 90%` aggregate coverage with no affected-scope regression.
 - L2 non-trivial logic and every L3 change run `common-sdd-mutation-gate.workflow.md`; every L3 change also runs `common-sdd-critical-e2e.workflow.md`.
-- Every spec entering `verified` runs `common-sdd-security-gate.workflow.md` and records `security-review.md`, including a no-impact review when `security_role: none`.
-- Every spec entering `verified` runs `common-sdd-clean-up-gate.workflow.md` and records `code-quality-review.md` for every created or modified file.
+- Run security and clean-up gates at their risk-selected depth. Only L3 requires separate governed review files; L1/L2 record compact results in existing profile artifacts.
 - Unit tests cover domain/application rules and run without external infrastructure.
 - Boundary integration tests enter through the real public mechanism for `integration/http`, or through the Application use case for `integration/infrastructure`; both cover real routing/use-case wiring, auth/session context when applicable, validation, response mapping, DI, persistence, schema, and local-resource behavior. HTTP integration is the public-entry specialization.
 - Apply `common/rules/common-http-integration-harness.md` for resource setup, readiness, isolation, cleanup, diagnostics, and public-boundary evidence.
@@ -75,7 +73,7 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 
 ## Parallel Work Defaults
 
-- Default to one active agent per spec.
+- Default to one active agent per change.
 - Allow multiple agents only when `parallel-tracks.md` assigns independent tasks and files/modules/spec sections.
 - Do not overlap edits to the same file, public contract, migration, generated artifact, or spec section.
 - Merge tracks sequentially and rerun the affected acceptance, unit, HTTP integration, and architecture checks after each merge.
