@@ -8,7 +8,7 @@ description: "Implement a static or lightweight web frontend change without Reac
 
 ## SDD Baseline
 
-This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, create the smallest correctly classified BDD-linked UI RED, apply the common test rules, obtain Gate 3 before production behavior, and refactor only while evidence stays green. An automation gap pauses production behavior work; it is not an exception. Do not duplicate or reorder the parent lifecycle here.
+This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, create the smallest correctly classified BDD-linked UI RED, apply the common test rules, obtain Gate 3 before production behavior, implement the minimum GREEN, and complete mandatory BLUE for production and tests while evidence stays green. An automation gap pauses production behavior work; it is not an exception. Do not duplicate or reorder the parent lifecycle here.
 
 
 Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in projects that are not React apps.
@@ -32,7 +32,7 @@ Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in p
 - Treat browser/manual/visual QA as supplemental only. Build, lint, screenshots without executable assertions, or an automation-gap note do not unlock production code.
 - When no suitable harness exists, add only the minimum behavior-free test harness first, record those harness files, and then produce RED.
 
-## 3. GREEN And Refactor
+## 3. GREEN Then BLUE
 
 - Change the smallest set of files that owns the behavior.
 - Keep semantic HTML and accessible labels.
@@ -40,7 +40,7 @@ Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in p
 - Keep scripts small and event-driven.
 - Do not add backend-style layers, ports, or use cases to static frontend work.
 - Edit only production files mapped to the approved RED. A newly discovered responsibility starts a new test-first cycle before its production edit.
-- Make the focused test GREEN, then refactor in small steps while it remains green.
+- Make the focused test GREEN, then complete BLUE in small steps while it remains green. Refactor HTML/CSS/script production and test code, preserve the project's frontend architecture, remove duplication and hidden test policy, and keep every changed maintained source/test/configuration/CI/script file `< 150` physical lines. Do not force backend-style Clean Architecture or ceremonial Value Objects into a lightweight frontend.
 
 ## 4. Validate
 

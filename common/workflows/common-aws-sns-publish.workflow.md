@@ -46,7 +46,7 @@ Every Application and message-boundary command follows `RULE-COMMON_TEST_LAYER_I
 
 ## Done When
 
-The event is a stable business fact, the application is broker-independent, the publisher has an explicit reliability policy, consumers can evolve safely, IaC permissions are least-privilege, and RED/GREEN/REFACTOR evidence is traceable.
+The event is a stable business fact, the application is broker-independent, the publisher has an explicit reliability policy, consumers can evolve safely, IaC permissions are least-privilege, and RED/GREEN/BLUE evidence is traceable.
 
 ## AWS References
 

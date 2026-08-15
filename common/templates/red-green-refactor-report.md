@@ -1,15 +1,20 @@
 ---
 artifact_id: ART-<FEAT>-RED-GREEN-REFACTOR
-artifact_title: RED Green Refactor evidence for <feature title>
+artifact_title: RED Green BLUE refactor evidence for <feature title>
 feature_id: FEAT-<NNNN>
 feature_title: <human-readable feature title>
 spec_id: SPEC-<NNNN>
 spec_title: <human-readable spec title>
 status: draft
-report_version: 1
+report_version: 2
 ---
 
-# Red → Green → Refactor Evidence
+# Red → Green → BLUE (Refactor) Evidence
+
+Compatibility template: existing repositories may retain the historical
+`red-green-refactor.md` filename. New optional standalone reports use
+`red-green-blue.md`; risk-profile `change.md`, `tasks.md`, or `verification.md`
+may store the same evidence inline.
 
 Append one cycle entry per behavior partition. Do not combine unrelated partitions or replace an earlier cycle; each entry must be reproducible from its commands and stable IDs.
 
@@ -78,13 +83,17 @@ Append one cycle entry per behavior partition. Do not combine unrelated partitio
 - Combined-suite result:
 - Resulting layer-gate status: passed | not_affected | blocked
 
-## REFACTOR
+## BLUE (Refactor)
 
-- Structural changes:
-- Behavior preserved evidence:
-- Tests rerun:
-- Architecture/ownership changes:
-- Remaining risk:
+- Production structural changes:
+- Test structural changes:
+- Behavior-preserved evidence:
+- Value-object decision (`introduced | reused | not_applicable`) and reason:
+- Clean Code/SOLID/Clean Architecture/CQRS review:
+- Changed maintained source/test physical-line inventory (`< 150` each):
+- Focused tests rerun after each transformation:
+- Affected layer/scope command and result:
+- Remaining risk or authorized exception:
 
 ## Handoff Evidence
 

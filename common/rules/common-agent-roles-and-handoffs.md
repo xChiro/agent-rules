@@ -70,7 +70,7 @@ Owns:
 - Domain GREEN before Application GREEN, followed by infrastructure, delivery interface, and composition/IaC only after the core gate;
 - preserving the approved architecture and public contract;
 - GREEN implementation, DTO/adapter boundaries, and test-driven refactoring;
-- focused verification and updated Red → Green → Refactor evidence.
+- mandatory production/test BLUE refactoring and updated RED → GREEN → BLUE evidence.
 
 Must not:
 
@@ -80,7 +80,7 @@ Must not:
 - hide failures with retries, swallowed errors, or broad mocks;
 - edit files owned by another track without an updated handoff.
 
-Handoff output: production diff, GREEN results, refactor summary, residual risk, and `CODER -> REVIEWER` request.
+Handoff output: production diff, GREEN results, BLUE production/test refactor summary, value-object and architecture decisions, `< 150` line inventory, post-BLUE results, residual risk, and `CODER -> REVIEWER` request.
 
 ## Reviewer
 

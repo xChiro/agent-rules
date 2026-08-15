@@ -100,7 +100,7 @@ src/
 
 Do not pre-create production folders, types, providers, components, hooks, styles, or wiring from this tree. Bootstrap only the minimum behavior-free test runner/configuration needed to execute RED, record those files as `test_harness`, and prove no template behavior exists in them.
 
-Create and run one test before its mapped production component. At minimum, execute separate RED → GREEN → REFACTOR cycles for:
+Create and run one test before its mapped production component. At minimum, execute separate RED → GREEN → BLUE cycles for:
 
 - the HBK theme being the default
 - changing theme through the user control
@@ -111,7 +111,7 @@ Add feature folders only when there is an actual business feature. The base temp
 
 For every cycle record `test_type: component` (or `unit` for a pure mapper/utility), the `TEST-*`, standalone command, expected RED reason, mapped production files, and Gate 3 decision. Manual browser/visual QA remains supplemental.
 
-Steps 3–9 define GREEN design constraints, not permission to implement them in one batch. Before each production file in those steps, execute the owning RED from Step 2; after the minimal GREEN, rerun the focused test and refactor while it remains green.
+Steps 3–9 define GREEN design constraints, not permission to implement them in one batch. Before each production file in those steps, execute the owning RED from Step 2; after the minimal GREEN, rerun the focused test and complete mandatory BLUE for production and tests while it remains green.
 
 ## Step 3 - Establish The Theme Contract
 

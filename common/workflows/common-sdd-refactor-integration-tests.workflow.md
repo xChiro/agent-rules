@@ -8,6 +8,8 @@ description: "Refactor infrastructure integration tests driven by Application us
 
 Use this tool for `tests/integration/infrastructure/` or the repository's equivalent infrastructure-integration scope. Load `common-sdd-refactor-lifecycle.workflow.md`, `common-test-layer-isolation.md`, and `common-test-data-and-double-patterns.md`. If the test enters through HTTP, use `common-sdd-refactor-http-tests.workflow.md` instead.
 
+This is mandatory BLUE for integration-test code. Preserve behavior and Clean Architecture while keeping each maintained test/helper file `< 150` physical lines; exactly 150 fails.
+
 ## Mandatory Integration Contract
 
 - The test starts from the Application use case and exercises the real Application port, adapter implementation, and locally managed resource. Do not call the adapter as the system under test in isolation.

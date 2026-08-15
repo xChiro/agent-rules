@@ -58,6 +58,8 @@ Keep one double per outgoing port when useful. Do not mock domain objects, the S
 
 ## Review Checklist
 
+- BLUE reviewed and refactored production and test code while focused and affected-scope commands stayed green.
+- Every changed maintained test/support file is `< 150` physical lines and has one behavior, fixture lifecycle, builder, SUT factory, or outgoing-port-double responsibility.
 - The test name and scenario state Given/When/Then behavior.
 - `// Arrange` creates fresh data/doubles without assertions; `// Act` has exactly one physical-line call that executes the SUT appropriate to the layer; `// Assert` observes the outcome.
 - Test data names reveal the business concept and the scenario override.

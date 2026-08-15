@@ -331,7 +331,7 @@ for file in "${changed_files[@]}"; do
   [[ "$file" == specs/changes/active/*/traceability.yaml ]] && has_traceability=1
   [[ "$file" == specs/changes/active/*/tasks.md ]] && has_tasks=1
   [[ "$file" == specs/changes/active/*/workflow-routing.md ]] && has_workflow_routing=1
-  [[ "$file" == specs/changes/active/*/red-green-refactor.md ]] && has_report=1
+  [[ "$file" == specs/changes/active/*/red-green-blue.md || "$file" == specs/changes/active/*/red-green-refactor.md ]] && has_report=1
   [[ "$file" == specs/changes/active/*/verification.md ]] && has_verification=1
   [[ "$file" == specs/changes/active/*/security-review.md ]] && has_security_review=1
   [[ "$file" == specs/changes/active/*/rollout.md ]] && has_rollout=1

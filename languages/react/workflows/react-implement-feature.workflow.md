@@ -8,7 +8,7 @@ description: "Standard workflow for implementing React features using feature-ba
 
 ## SDD Baseline
 
-This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, classify the lowest correct frontend test, create the smallest BDD-linked RED, apply the common test assertion/data rules, obtain Gate 3, implement only the mapped production responsibility, and refactor only while tests stay green. Do not duplicate or reorder the parent lifecycle here.
+This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, classify the lowest correct frontend test, create the smallest BDD-linked RED, apply the common test assertion/data rules, obtain Gate 3, implement only the mapped minimum GREEN, and complete mandatory BLUE for production and tests while tests stay green. Do not duplicate or reorder the parent lifecycle here.
 
 
 This workflow defines how an AI coding agent should implement or modify React frontend features.
@@ -86,6 +86,8 @@ Record the stable `TEST-*`, behavior partition, standalone command, expected fai
 ## Step 4 — Implement The Smallest GREEN
 
 Create only the types, service, hook, component, route, styles, or wiring required by the approved current RED. Do not build an entire feature stack ahead of its tests. If the next production responsibility is not mapped to the current test, stop and begin another RED cycle.
+
+After the focused test is GREEN, complete BLUE before the next behavior partition. Refactor mapped production and test code, remove duplication/dead branches/inline lint suppression, improve feature ownership and test builders/fixtures, and keep every changed maintained source/test/configuration/CI/script file `< 150` physical lines. Preserve React feature architecture; do not introduce backend-style Clean Architecture or ceremonial Value Objects. If BLUE needs new user-visible behavior, return to RED.
 
 When the current GREEN needs them, create explicit TypeScript types for:
 

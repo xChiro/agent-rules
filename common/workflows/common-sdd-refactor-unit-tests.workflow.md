@@ -8,6 +8,8 @@ description: "Refactor backend unit tests and frontend unit/component/page tests
 
 Use this tool for `tests/unit/`, the repository's equivalent Domain/Application unit-test scope, or frontend unit-level component, page, route, hook, and service tests. Load `common-sdd-refactor-lifecycle.workflow.md` and `common-test-assertion-structure.md`; use the language-specific test rules and applicable React/Web workflow as stricter constraints.
 
+This is mandatory BLUE for test code: preserve behavior while improving readability, isolation, ownership, and test architecture. Keep every maintained test/helper file `< 150` physical lines; exactly 150 fails.
+
 Backend unit tests cover only Domain and Application behavior. Frontend tests exercise their public UI/hook/service boundary without becoming a backend runtime suite. Do not use this tool for real HTTP, database, messaging, cache, storage, cloud SDK, adapter, DI, or composition behavior; route those tests to the integration or HTTP/public-boundary refactor tool.
 
 ## Mandatory Test Contract

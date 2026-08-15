@@ -8,6 +8,8 @@ description: "Refactor HTTP and equivalent public-boundary integration tests thr
 
 Use this tool for `tests/integration/http/`, the repository's equivalent HTTP integration scope, or the canonical public-entry scope used by a message, worker, or CLI system. Load `common-sdd-refactor-lifecycle.workflow.md`, `common-test-layer-isolation.md`, and `common-test-data-and-double-patterns.md`; load `common-http-integration-harness.md` only for HTTP.
 
+This is mandatory BLUE for public-boundary test code. Preserve behavior and Clean Architecture while keeping each maintained test/helper file `< 150` physical lines; exactly 150 fails.
+
 ## Mandatory Public-Boundary Contract
 
 - The test enters through the real public HTTP, message, worker, or CLI boundary and uses the real composition root, Application use case, adapters, and locally managed infrastructure. HTTP sends a real request through the router/server or API Gateway/Lambda harness.

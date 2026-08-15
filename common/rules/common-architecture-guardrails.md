@@ -16,7 +16,7 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 - Classify every change with `common-change-risk-classification.md` before selecting gates; use the highest applicable risk level.
 - Work one small `T-*` microtask at a time, with one outcome, done condition, verification command, and next step; update the active change before beginning another.
 - At 60% consumed context, invoke `common-sdd-context-checkpoint.workflow.md` and leave an explicit resume handoff in the active change before requesting a new context.
-- For behavior or production-structure work, apply Gate 1 before spec writes, Gate 2 before RED/characterization evidence, and scoped Gate 3 before each affected layer Green/refactor, even when risk is low. L0 catalog/documentation-only work follows the L0 matrix and does not invent an SDD spec unless executable behavior emerges.
+- For behavior or production-structure work, apply Gate 1 before spec writes, Gate 2 before RED/characterization evidence, and scoped Gate 3 before each affected layer GREEN/BLUE, even when risk is low. L0 catalog/documentation-only work follows the L0 matrix and does not invent an SDD spec unless executable behavior emerges.
 - Record BDD Given/When/Then acceptance scenarios for meaningful User Stories.
 - Default to sequential work without `parallel-tracks.md`; create it only for actual concurrent execution, with disjoint ownership, dependencies, and merge order.
 - Keep domain and application logic free of frameworks, transport DTOs, persistence models, cloud SDKs, logging implementations, and environment configuration.
@@ -46,14 +46,14 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 ## SDD Testing Defaults
 
 - Use BDD first to specify abstract actor-visible acceptance before production code.
-- Use inside-out TDD after acceptance framing: Domain Red/Green/Refactor, then Application Red/Green/Refactor.
+- Use inside-out TDD after acceptance framing: Domain RED/GREEN/BLUE, then Application RED/GREEN/BLUE.
 - Show actual RED evidence and obtain Gate 3-DOMAIN or Gate 3-APPLICATION before that core scope's production code.
 - After the core gate, create executable public-boundary RED when outer behavior changes and obtain Gate 3-BOUNDARY before outer production.
 - Red: capture the next actor-visible business rule at the smallest owning layer.
 - Do not edit production code until that unit-level test is written, has or maps to a `TEST-*` ID, and fails for the intended reason.
 - Test code should read in ATDD style where practical: Given business context, When actor action/command/query, Then observable outcome.
 - Green: implement only enough production code to pass that test.
-- Refactor: improve naming, duplication, boundaries, and size while tests stay green.
+- BLUE (Refactor): improve production and test naming, duplication, boundaries, value-object ownership, and size while tests stay green; the layer gate requires every changed maintained source/test file to be `< 150` physical lines.
 - Backend repositories use two test folders/suites: `unit` and `integration`. Integration contains `http` and `infrastructure` scopes; these are not extra runtime suites.
 - Run `common-sdd-coverage-gate.workflow.md` when selected by the risk profile; production scopes requiring the gate target `>= 90%` aggregate coverage with no affected-scope regression.
 - L2 non-trivial logic and every L3 change run `common-sdd-mutation-gate.workflow.md`; every L3 change also runs `common-sdd-critical-e2e.workflow.md`.
@@ -92,7 +92,7 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 - Prioritize correctness, behavioral regressions, architecture boundary violations, missing meaningful tests, operational risk, and security exposure.
 - Report findings with file/location, risk, and concrete fix direction.
 - Avoid broad refactors unless they are part of the verified spec or directly reduce risk in the requested change.
-- Refactor only with relevant tests green and update spec/plan/docs when structure or boundaries change.
+- Complete BLUE only with relevant tests green and update spec/plan/docs when structure or boundaries change. If observable behavior changes, return to RED.
 - Preserve local project conventions unless the task explicitly asks to standardize them.
 
 ## Instruction Precedence And Conflict Resolution

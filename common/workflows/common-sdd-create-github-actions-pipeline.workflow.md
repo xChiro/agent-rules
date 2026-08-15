@@ -31,7 +31,7 @@ Build, lint, format, typecheck, architecture validation, security scanning, temp
 - Identify branches, GitHub environments, OIDC roles, variables, artifacts, and deployment targets.
 - Preserve discovered service-specific commands, local resource setup, artifacts, branch conditions, variables, and deploy dependencies in the generated workflow and profile evidence.
 - Record the layer scope. A pipeline-only change normally records `LAYER-GATE-DOMAIN`, `LAYER-GATE-APPLICATION`, `LAYER-GATE-INFRASTRUCTURE`, and `LAYER-GATE-INTERFACE` as evidence-backed `not_affected`; its executable policy/workflow test is Boundary RED, and the workflow/configuration change is composition.
-- If the requested pipeline behavior requires a new domain or application policy, stop and complete those RED/GREEN/refactor cycles and `LAYER-GATE-APPLICATION` before changing workflow production files.
+- If the requested pipeline behavior requires a new domain or application policy, stop and complete those RED/GREEN/BLUE cycles and `LAYER-GATE-APPLICATION` before changing workflow production files.
 
 ## Phase 2: Pull Request Validation
 

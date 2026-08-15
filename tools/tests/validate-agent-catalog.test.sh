@@ -60,6 +60,16 @@ if AGENT_CATALOG_ROOT="$test_first_fixture_root" bash "$repo_root/tools/validate
 fi
 rg -q 'does not apply RULE-COMMON_TEST_FIRST_DEVELOPMENT' "$tmp_dir/test-first-stderr"
 
+blue_fixture_root="$tmp_dir/blue-catalog"
+mkdir -p "$blue_fixture_root"
+cp -R "$repo_root/." "$blue_fixture_root"
+sed -i.bak '/Complete mandatory BLUE for every opened layer with tests green/d' "$blue_fixture_root/languages/go/workflows/go-sdd-implement-change.workflow.md"
+if AGENT_CATALOG_ROOT="$blue_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/blue-stdout" 2>"$tmp_dir/blue-stderr"; then
+  echo "FAIL: Go workflow without mandatory BLUE was accepted" >&2
+  exit 1
+fi
+rg -q 'does not require the BLUE TDD phase' "$tmp_dir/blue-stderr"
+
 manual_qa_fixture_root="$tmp_dir/manual-qa-catalog"
 mkdir -p "$manual_qa_fixture_root"
 cp -R "$repo_root/." "$manual_qa_fixture_root"
@@ -80,4 +90,4 @@ if AGENT_CATALOG_ROOT="$context_gate_fixture_root" bash "$repo_root/tools/valida
 fi
 rg -q 'does not route the final context-snapshot gate' "$tmp_dir/context-gate-stderr"
 
-echo "PASS: catalog validator rejects legacy lifecycle wording, incomplete clean-up/CQRS routing, missing React ESLint discipline, TDD production-lock regressions, and missing conditional context routing"
+echo "PASS: catalog validator rejects legacy lifecycle wording, incomplete clean-up/CQRS routing, missing React ESLint discipline, TDD production-lock/BLUE regressions, and missing conditional context routing"

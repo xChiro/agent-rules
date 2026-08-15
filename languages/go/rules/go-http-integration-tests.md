@@ -17,7 +17,7 @@ Apply `common/rules/common-test-assertion-structure.md`: use Given/When/Then beh
 - Apply the common SDD lifecycle before changing test or production code.
 - Trace each test with a `TEST-*` ID linked to its `US-*`, `REQ-*`, and `SCN-*` IDs.
 - Write the abstract BDD acceptance scenario first.
-- Complete affected domain/application RED-GREEN-refactor cycles and pass `LAYER-GATE-APPLICATION` before creating executable HTTP RED.
+- Complete affected domain/application RED-GREEN-BLUE cycles and pass `LAYER-GATE-APPLICATION` before creating executable HTTP RED.
 - Confirm HTTP integration RED and obtain Gate 3-BOUNDARY before implementing infrastructure, delivery, or composition changes.
 
 ## Only Two Backend Suites

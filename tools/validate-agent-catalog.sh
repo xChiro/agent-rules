@@ -183,12 +183,42 @@ test_first_rule="$repo_root/common/rules/common-test-first-development.md"
 required_test_first_contract=(
   '## Non-Negotiable Production Lock'
   '## Select The Test Before Writing It'
-  '## RED → GREEN → REFACTOR Micro-Cycle'
+  '## RED → GREEN → BLUE (Refactor) Micro-Cycle'
+  'BLUE is mandatory whenever GREEN adds or changes maintained production or test code'
+  'Exactly 150 lines fails'
   'manual_qa: supplemental | not_applicable'
 )
 for required_test_first_clause in "${required_test_first_contract[@]}"; do
   rg -Fq "$required_test_first_clause" "$test_first_rule" \
     || fail "test-first rule is missing contract clause: $required_test_first_clause"
+done
+
+blue_contract_surfaces=(
+  common/rules/common-test-first-development.md
+  common/workflows/common-sdd-change-lifecycle.workflow.md
+  languages/go/workflows/go-sdd-implement-change.workflow.md
+  languages/csharp/workflows/csharp-sdd-implement-change.workflow.md
+  languages/react/workflows/react-implement-feature.workflow.md
+  languages/web/workflows/web-implement-frontend-change.workflow.md
+  tools/windsurf/global-rules.md
+)
+for blue_surface in "${blue_contract_surfaces[@]}"; do
+  rg -qi 'BLUE.*mandatory|mandatory.*BLUE' "$repo_root/$blue_surface" \
+    || fail "$blue_surface does not require the BLUE TDD phase"
+  rg -q '< 150' "$repo_root/$blue_surface" \
+    || fail "$blue_surface does not enforce the canonical < 150 physical-line limit during BLUE"
+  rg -qi 'production.*test|test.*production' "$repo_root/$blue_surface" \
+    || fail "$blue_surface does not apply BLUE to production and test code"
+  rg -qi 'value object' "$repo_root/$blue_surface" \
+    || fail "$blue_surface does not record the BLUE Value Object decision"
+  rg -qi 'Clean Architecture' "$repo_root/$blue_surface" \
+    || fail "$blue_surface does not preserve architecture during BLUE"
+done
+
+blue_template="$repo_root/common/templates/red-green-blue-report.md"
+for blue_template_clause in '## RED' '## GREEN' '## BLUE (Refactor)' 'Production refactor:' 'Test refactor:' 'Value-object decision and reason:' 'physical-line inventory (`< 150` each):' 'Post-BLUE focused and affected-scope results:'; do
+  rg -Fq "$blue_template_clause" "$blue_template" \
+    || fail "RED/GREEN/BLUE template is missing: $blue_template_clause"
 done
 
 test_first_workflows=(

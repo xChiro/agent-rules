@@ -13,7 +13,7 @@ Use this as a supporting workflow for `rest-endpoint`, `lambda-rest-endpoint`, a
 1. Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` and write the business-readable scenario from value and concrete examples.
 2. Obtain Gate 1 for the spec and Gate 2 before creating or running tests.
 3. Define the smallest resource/contract partition: one behavior, one endpoint change, or one compatibility decision.
-4. Complete affected domain and application `TEST-*` RED/GREEN/refactor cycles and pass `LAYER-GATE-APPLICATION`.
+4. Complete affected domain and application `TEST-*` RED/GREEN/BLUE cycles and pass `LAYER-GATE-APPLICATION`.
 5. Create acceptance RED before outer production: use the real public boundary for `integration/http`, or the affected Application use case plus real local resource for `integration/infrastructure`. Record the `TEST-*`, test type/scope, standalone command, expected failure, and mapped production files; invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW` as Gate 3-BOUNDARY.
 6. Implement the smallest mapped infrastructure adapter, delivery interface, and composition change in that order; make the relevant test GREEN with the real implementation/resource and refactor only while green. A newly discovered production responsibility requires a new RED cycle before it is edited.
 7. Run the applicable HTTP integration, contract, security, quality, and mandatory coverage gates; mutation and critical-E2E gates remain selected by risk.

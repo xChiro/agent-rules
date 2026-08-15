@@ -43,10 +43,10 @@ Show the user:
 - Confirmation that no production file was changed before RED.
 - Confirmation that manual or visual QA is supplemental or not applicable, never the primary evidence.
 - Parallel-track ownership and files that must remain untouched.
-- The concise RED/GREEN/REFACTOR entry in `change.md`, `tasks.md`, or L3 `verification.md`, including:
+- The concise RED/GREEN/BLUE entry in `change.md`, `tasks.md`, or L3 `verification.md`, including:
   - `RED`: test IDs, command, expected failure, and why the failure proves the missing behavior.
   - `GREEN`: the minimal production change and the passing command/result (complete after implementation).
-  - `REFACTOR`: behavior-preserving cleanup, design/architecture checks, and the final green result before final validation.
+  - `BLUE`: planned behavior-preserving production/test cleanup, value-object decision, `< 150` line inventory, design/architecture checks, and the final green result before final validation.
 
 ## Gate 3-<SCOPE>: Approve Test Evidence Before That Scope GREEN
 

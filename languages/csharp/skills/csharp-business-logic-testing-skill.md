@@ -24,7 +24,7 @@ Apply `RULE-COMMON_TEST_DATA_AND_DOUBLE_PATTERNS`: use fresh Object Mothers/Test
 1. ATDD frame: state the actor, acceptance outcome, and observable behavior.
 2. Red: add the smallest failing test for the next business rule.
 3. Green: implement the minimum production code that passes.
-4. Refactor: improve names, duplication, boundaries, and size with tests green.
+4. BLUE (Refactor): improve production and test names, duplication, boundaries, Value Object ownership, and size with tests green; preserve Clean Architecture/CQRS and keep changed maintained source/test files `< 150` physical lines.
 5. Repeat for edge cases, adapter behavior, and transport mapping.
 
 ## Test Selection
@@ -64,7 +64,7 @@ Then add the happy path.
 
 - A failing test existed before production code for changed business behavior.
 - Production change is minimal.
-- Refactor did not change behavior.
+- BLUE refactored production and tests without changing behavior, and post-BLUE commands are green.
 - Tests for the touched scope pass.
 - Project-wide production coverage and domain/application unit coverage remain at 90% or higher, with no touched-scope regression.
 - No unused test doubles, ports, request fields, or helpers remain.

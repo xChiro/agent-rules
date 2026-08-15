@@ -6,7 +6,7 @@ description: "Risk-scaled final code-quality review and controlled behavior-pres
 
 # Common SDD Clean Up Gate Workflow
 
-Run after implementation/documentation and before final risk-selected security/coverage review. Review every changed maintained source, test, configuration, CI, and script file; generated/vendor/binary exclusions require evidence.
+Run after each behavior partition has completed BLUE and before final risk-selected security/coverage review. This gate verifies BLUE across the complete diff; it does not postpone refactoring until the end. Review every changed maintained source, test, configuration, CI, and script file; generated/vendor/binary exclusions require evidence.
 
 ## Evidence Location
 
@@ -18,7 +18,7 @@ Do not create routing, traceability, history, or review files merely to state `n
 
 ## Review Scope
 
-Inspect the complete diff and adjacent owners. Record final file list, physical line counts, responsibility/actor, naming, dependency direction, tests, and exclusions. Every in-scope maintained file must remain below 150 physical lines unless an authorized exception has owner, reason, and expiry.
+Inspect the complete diff and adjacent owners. Record final file list, physical line counts, responsibility/actor, naming, dependency direction, tests, value-object decisions, and exclusions. Every in-scope maintained file must remain below 150 physical lines unless an authorized exception has owner, reason, and expiry.
 
 Run repository-native formatter, compiler/typecheck, linter, unused/dependency checks, architecture/cycle checks, complexity/CRAP, duplication, and relevant test scopes where available. Where tooling is absent, record a deterministic manual search and its exact scope.
 
@@ -30,6 +30,8 @@ Manually verify:
 - one focused command/query port and adapter per behavior;
 - thin handlers/controllers/composition;
 - one owner for business rules, authorization, validation, mapping, and errors;
+- value objects own meaningful domain validation/normalization/invariants instead of repeated primitive checks, without ceremonial wrappers;
+- test code follows the same actor/responsibility, `< 150` line, naming, duplication, architecture, and isolation discipline as production;
 - no meaningful duplication, speculative abstraction, dead branch, hidden side effect, or unjustified conditional complexity.
 
 ## Findings And Cleanup
@@ -57,6 +59,7 @@ Show final scope, commands/results, refactors, protected behavior, remaining app
 
 ## Done
 
+- Every behavior-changing partition has reproducible RED, minimum GREEN, and mandatory BLUE evidence.
 - Every changed maintained file was reviewed or explicitly excluded.
 - File size, naming, Clean Code, SOLID, Clean Architecture, CQRS, complexity, duplication, dead code, and tests pass or have authorized exceptions.
 - Required cleanup followed behavior-preserving test evidence and gates.

@@ -25,8 +25,9 @@ Use this workflow after implementation, refactoring, testing, documentation, and
    - L2 requirement -> task -> test -> production files in `tasks.md`;
    - L3 exhaustive `traceability.yaml`.
 4. Reject production-first ordering, wrong-level tests, environment/tooling RED, unmapped production files, and manual QA used as primary evidence.
-5. Review the exact proposed canonical merge and `specs/index.md` update. The canonical spec must contain current durable behavior, not the change's task or gate transcript.
-6. Classify final context as `existing`, `initialize`, or `none`. Snapshot/index work is not required for `none`.
+5. Reject missing mandatory BLUE evidence for production and tests, an unrecorded Value Object decision, architecture drift, files not `< 150` physical lines, or behavior added during BLUE without a new approved RED.
+6. Review the exact proposed canonical merge and `specs/index.md` update. The canonical spec must contain current durable behavior, not the change's task or gate transcript.
+7. Classify final context as `existing`, `initialize`, or `none`. Snapshot/index work is not required for `none`.
 
 ## Phase 2: Human Verification Review
 

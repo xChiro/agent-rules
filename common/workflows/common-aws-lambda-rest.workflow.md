@@ -16,7 +16,7 @@ Use after `WORKFLOW-COMMON_REST_API_DESIGN_WORKFLOW` for a REST endpoint impleme
 4. Complete affected domain/application `TEST-*` cycles and pass `LAYER-GATE-APPLICATION`.
 5. Create public HTTP RED, record its integration scope, expected failure, and mapped production files, then obtain Gate 3-BOUNDARY.
 6. Implement only the mapped infrastructure, thin Lambda delivery adapter, and composition/IaC responsibilities in that order; make local HTTP evidence GREEN. Open a new RED cycle before editing any production responsibility not mapped to the current test.
-7. Refactor with tests green, validate IaC/package/build, and run mandatory security, quality, and coverage gates; mutation and critical-E2E gates remain selected by risk.
+7. Complete mandatory BLUE for production and tests while green, validate IaC/package/build, and run mandatory security, quality, and coverage gates; mutation and critical-E2E gates remain selected by risk.
 
 ## Boundary And Contract Rules
 

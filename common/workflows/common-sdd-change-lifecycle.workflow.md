@@ -43,20 +43,20 @@ For each behavior partition, record:
 
 Traceability is direct in L1, compact in L2 `tasks.md`, and exhaustive in L3 `traceability.yaml`.
 
-## Phase 4: Gate 2, RED, Scoped Gate 3, GREEN
+## Phase 4: Gate 2, RED, Scoped Gate 3, GREEN, BLUE
 
 After Gate 2 approval, execute one partition at a time:
 
-1. Domain RED -> Gate 3-DOMAIN -> GREEN/refactor -> `LAYER-GATE-DOMAIN` when affected.
-2. Application RED -> Gate 3-APPLICATION -> GREEN/refactor -> `LAYER-GATE-APPLICATION` when affected.
+1. Domain RED -> Gate 3-DOMAIN -> minimum GREEN -> mandatory BLUE -> `LAYER-GATE-DOMAIN` when affected.
+2. Application RED -> Gate 3-APPLICATION -> minimum GREEN -> mandatory BLUE -> `LAYER-GATE-APPLICATION` when affected.
 3. Boundary RED -> Gate 3-BOUNDARY before outer production when a public/resource/component boundary changes.
-4. Infrastructure -> Interface -> Composition GREEN in that order, using only files mapped to the approved test.
+4. Infrastructure -> Interface -> Composition GREEN in that order, using only files mapped to the approved test; complete BLUE for each opened outer layer before its layer gate.
 
 If another production responsibility appears, stop and open a new RED cycle. Manual QA, build, lint, typecheck, or coverage never substitutes for RED.
 
-## Phase 5: Refactor And Verify
+## Phase 5: BLUE And Verify
 
-Refactor only while relevant tests are green. Run:
+Complete behavior-preserving BLUE for mapped production and test code while relevant tests remain green. BLUE must record the production/test refactor, `< 150` physical-line inventory, Value Object decision, Clean Architecture/SOLID/CQRS review, and post-refactor commands. Run:
 
 - focused unit/component and applicable integration scopes;
 - build/typecheck/lint/format and architecture checks;
@@ -70,7 +70,7 @@ Store evidence in the profile's existing artifacts. Do not create `not_affected`
 Converge code, tests, contracts, documentation, delta, design, tasks, and applicable governed evidence. Invoke `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` and show:
 
 - exact canonical merge;
-- test-first and gate evidence;
+- test-first RED/GREEN/BLUE and gate evidence;
 - conditional artifacts used/omitted with reasons;
 - stable canonical and dated archive paths;
 - `context_scope: existing | initialize | none`.

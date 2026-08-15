@@ -1,7 +1,7 @@
 ---
 rule_id: RULE-COMMON_TEST_FIRST_DEVELOPMENT
 trigger: model_decision
-description: "Mandatory test-first protocol: classify the test, prove RED, implement only the mapped production behavior, and refactor while GREEN."
+description: "Mandatory RED-GREEN-BLUE protocol: classify the test, prove RED, implement only mapped behavior, then complete a verified behavior-preserving BLUE refactor."
 ---
 
 # Common Test-First Development
@@ -45,7 +45,7 @@ Backend runtime tests still use only the canonical `unit` and `integration` suit
 
 Do not choose a unit test for framework wiring, persistence, serialization, routing, or infrastructure just because it is faster. Do not choose integration/E2E when a domain or application unit test owns the rule. A public-boundary scenario may supplement inner tests but cannot replace them.
 
-## RED → GREEN → REFACTOR Micro-Cycle
+## RED → GREEN → BLUE (Refactor) Micro-Cycle
 
 Execute one behavior partition at a time:
 
@@ -54,8 +54,16 @@ Execute one behavior partition at a time:
 3. **Review** — invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW`; production remains locked until its scoped approval.
 4. **GREEN** — write the smallest mapped production change that makes the current test pass. Do not add behavior for later scenarios.
 5. **Verify GREEN** — run the focused test, then the affected standalone layer/scope command. Both must pass.
-6. **REFACTOR** — improve structure only while green; after each small change rerun the narrowest relevant command.
-7. **Record** — complete the cycle in the selected profile's `change.md`, `tasks.md`, or L3 `verification.md` before starting the next partition.
+6. **BLUE (Refactor)** — refactor the mapped production code and its tests while behavior remains green. Remove duplication, dead code, primitive obsession, mixed responsibilities, and boundary leaks; improve business names and cohesion; keep every in-scope maintained source, test, configuration, CI, and script file below 150 physical lines.
+7. **Verify BLUE** — after each small refactor run the narrowest relevant test, then rerun the affected layer/scope command. Confirm Clean Architecture dependency direction, actor-based SRP, CQRS ownership, test-layer isolation, and the file-size inventory before the layer gate passes.
+8. **Record** — complete RED, GREEN, and BLUE evidence in the selected profile's `change.md`, `tasks.md`, or L3 `verification.md` before starting the next partition.
+
+BLUE is mandatory whenever GREEN adds or changes maintained production or test code; “the test passes” is not the end of a TDD cycle. BLUE must review both sides of the behavior:
+
+- **Production code**: keep Domain policy and invariants inward, Application orchestration and consumer-owned ports focused, Infrastructure/Interface translation thin, and Composition last. Extract a value object when a primitive represents a domain concept with validation, normalization, equality, units, range, or other invariants; do not wrap primitives ceremonially when no domain rule exists.
+- **Test code**: keep one observable behavior per test, exact Arrange/Act/Assert ownership, fresh Mothers/builders, small SUT factories, hand-written outgoing-port doubles, deterministic isolation, and no business policy or assertions hidden in helpers.
+- **All maintained files**: count physical lines after refactoring. Exactly 150 lines fails the canonical `< 150` limit. Split only along a real actor, responsibility, behavior, fixture, data builder, adapter, or boundary.
+- **Stop condition**: if BLUE discovers or requires new observable behavior, a new production responsibility, a public-contract change, or a new invariant, stop refactoring and open the next approved RED cycle.
 
 Never batch several RED tests and then implement them as one large GREEN unless the approved spec proves they are one indivisible behavior partition. Prefer one failing example and one minimal production response at a time.
 
@@ -76,9 +84,13 @@ For every production file changed, the selected risk profile must identify:
 - scoped Gate 3 decision;
 - mapped production files;
 - focused and layer/scope GREEN commands;
-- refactor command/result; and
+- BLUE production/test refactor summary;
+- BLUE value-object decision (`introduced | reused | not_applicable`) and reason;
+- BLUE Clean Architecture/SOLID/CQRS review;
+- physical-line inventory for every in-scope maintained source and test file;
+- focused and affected-scope commands/results after BLUE; and
 - `manual_qa: supplemental | not_applicable`, never `primary`.
 
-Final validation fails when a changed production file has no mapping to an approved RED/GREEN cycle, when the selected test level does not own the behavior, or when repository history/evidence shows production preceded its test.
+Final validation fails when a changed production file has no mapping to an approved RED/GREEN/BLUE cycle, when BLUE omits production or test cleanup, when an in-scope maintained file is `>= 150` physical lines without an authorized exception, when the selected test level does not own the behavior, or when repository history/evidence shows production preceded its test.
 
 L1 stores this mapping compactly in `change.md`; L2 stores it in `tasks.md`; L3 may split it between `tasks.md`, `traceability.yaml`, and `verification.md`. Evidence depth changes, test-first rigor does not.

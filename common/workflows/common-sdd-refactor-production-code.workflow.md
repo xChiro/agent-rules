@@ -6,7 +6,7 @@ description: "Refactor backend production code while preserving behavior, Clean 
 
 # Common SDD Refactor Production Code Workflow
 
-Use this tool for behavior-preserving refactors of production code in Domain, Application, Infrastructure, Interface, or Composition. Load `common-sdd-refactor-lifecycle.workflow.md` as the governing parent, apply the characterization/Green-protection exception in `RULE-COMMON_TEST_FIRST_DEVELOPMENT`, and use the language-specific refactor adapter when one exists.
+Use this tool for behavior-preserving BLUE refactors of production code in Domain, Application, Infrastructure, Interface, or Composition. Load `common-sdd-refactor-lifecycle.workflow.md` as the governing parent, apply the characterization/GREEN-protection exception in `RULE-COMMON_TEST_FIRST_DEVELOPMENT`, and use the language-specific refactor adapter when one exists.
 
 This workflow may improve structure, ownership, duplication, complexity, naming, or boundaries. It must not change acceptance behavior, public contracts, authorization, security, data semantics, event meaning, or CQRS responsibilities. If any of those must change, stop and route through `common-sdd-spec.workflow.md`.
 
@@ -18,6 +18,8 @@ This workflow may improve structure, ownership, duplication, complexity, naming,
 - Keep Domain/Application names abstract and provider-neutral. Refactors must not create or retain names such as `DynamoDB`, `Cosmos`, `Kafka`, `SQS`, `SNS`, or `AWS` in inner-layer files, packages, ports, types, DTOs, events, methods, or errors; provider-specific names belong in outer adapters and composition only.
 - Review all five SOLID principles before and after every structural wave: SRP, OCP, LSP, ISP, and DIP. Record actor, variation boundary, substitutability contract, interface consumer, and dependency direction.
 - Preserve CQRS command/query separation, one executable operation and one behavior per focused port, error identity, cancellation, resource ownership, and public contracts. Split repository-shaped or multi-operation ports into one command/query interface per behavior and mirror the split with one Infrastructure adapter implementation per port; keep same-behavior variations in typed request/options values.
+- Model concepts with identity-free domain semantics or invariants as Value Objects; reject wrappers that add no validation, behavior, or ubiquitous-language meaning.
+- Keep each maintained production and test file `< 150` physical lines; exactly 150 fails. Split by actor, responsibility, or test concern without changing behavior.
 
 ## Execution
 
@@ -36,3 +38,4 @@ This workflow may improve structure, ownership, duplication, complexity, naming,
 - The named use case, actor ownership, dependency direction, and all five SOLID checks are recorded and pass.
 - No business policy moved outward and no speculative abstraction was introduced.
 - The common clean-up gate and documentation gate pass.
+- BLUE production/test evidence, the Value Object decision, and the `< 150` inventory are recorded.

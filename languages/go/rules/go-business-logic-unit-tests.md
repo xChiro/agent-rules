@@ -12,7 +12,7 @@ globs: "**/*_test.go"
 Apply `RULE-COMMON_SDD_AGENTIC_DISCIPLINE`, `RULE-COMMON_TEST_ASSERTION_STRUCTURE`, `RULE-COMMON_TEST_DATA_AND_DOUBLE_PATTERNS`, and `RULE-COMMON_TEST_LAYER_ISOLATION`. This rule adds Go unit-test mechanics only; the common lifecycle owns BDD, Domain/Application gates, traceability, and convergence.
 
 
-**Principles**: ATDD acceptance behavior-first, TDD Red-Green-Refactor, behavior over implementation, isolation, deterministic, YAGNI testing
+**Principles**: ATDD acceptance behavior-first, TDD RED-GREEN-BLUE, behavior over implementation, isolation, deterministic, YAGNI testing
 
 See `go-test-suites.md` for test suite tags. Unit tests should run by default without requiring a Go build tag.
 

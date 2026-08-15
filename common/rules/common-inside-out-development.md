@@ -26,22 +26,22 @@ For every backend behavior slice, discover the business model first and then exe
 2. **Scope map**: derive the technical map from that model; mark `domain`, `application`, `boundary`, `infrastructure`, `interface`, and `composition` as `affected` or `not_affected`, with a reason.
 3. **Domain RED**: write the smallest unit test for one invariant, value object, entity transition, or domain service rule.
 4. **Gate 3-DOMAIN**: review the actual RED evidence before domain production changes.
-5. **Domain GREEN and refactor**: implement pure policy with no application, transport, persistence, cloud SDK, framework, or deployment dependency. Keep Domain names provider-neutral; `DynamoDB`, `Cosmos`, `Kafka`, and equivalent technology names belong only to outer adapters/configuration.
-6. **`LAYER-GATE-DOMAIN`**: domain tests are green and dependency direction is clean.
+5. **Domain GREEN then BLUE**: implement the minimum pure policy, then refactor production and tests while green. Put validation/invariants in an existing or new value object when the business concept requires it; keep Domain free of application, transport, persistence, cloud SDK, framework, or deployment dependencies.
+6. **`LAYER-GATE-DOMAIN`**: domain tests remain green after BLUE, dependency direction is clean, and every changed maintained source/test file is below 150 physical lines.
 7. **Application RED**: write the smallest use-case test. Define consumer-owned incoming/outgoing ports in application as required by the behavior.
 8. **Gate 3-APPLICATION**: review the actual RED evidence before application production changes.
-9. **Application GREEN and refactor**: implement orchestration against domain types and application-owned ports. Name ports, use cases, DTOs, events, errors, files, and packages by business capability, never by the selected provider or SDK.
-10. **`LAYER-GATE-APPLICATION`**: domain/application unit tests are green; the core has no outer-layer dependency. This is the core gate and blocks all new outer production code.
+9. **Application GREEN then BLUE**: implement the minimum orchestration against domain types and application-owned ports, then refactor production and tests while green. Keep one command/query behavior per port and remove provider or SDK language from the core.
+10. **`LAYER-GATE-APPLICATION`**: domain/application unit tests remain green after BLUE; the core has no outer-layer dependency and changed maintained source/test files are below 150 physical lines. This is the core gate and blocks all new outer production code.
 11. **Conditional Boundary RED**: only when `boundary`, `infrastructure`, `interface`, or `composition` is affected, create the executable acceptance test at the approved HTTP, message, CLI, or UI boundary.
 12. **Gate 3-BOUNDARY**: only for affected outer production, review the actual boundary RED before outer production changes.
 13. **`LAYER-GATE-BOUNDARY-RED`**: the failure proves missing wiring or I/O behavior, not missing core policy.
-14. **Infrastructure GREEN**: implement persistence, identity, clock, ID, SNS/SQS, service-bus, or external-client adapters for application-owned ports.
+14. **Infrastructure GREEN then BLUE**: implement only the required adapters for application-owned ports, then refactor adapter and infrastructure-test code while green.
 15. **`LAYER-GATE-INFRASTRUCTURE`**: adapters translate and perform I/O without owning business policy.
-16. **Interface GREEN**: implement thin REST/Lambda/message/UI delivery adapters that validate and map boundary data, invoke one application use case, and map the result.
+16. **Interface GREEN then BLUE**: implement thin delivery adapters, then refactor delivery and boundary-test code while green; validation/mapping stays at the boundary and business policy stays inward.
 17. **`LAYER-GATE-INTERFACE`**: delivery code contains no domain decisions and depends inward.
-18. **Composition GREEN**: add module-owned DI, router/handler registration, configuration, IAM/IaC, and deployment wiring last; the executable root only aggregates modules.
+18. **Composition GREEN then BLUE**: add module-owned wiring last, then refactor composition/contract-test code while green; the executable root only aggregates modules.
 19. **`LAYER-GATE-COMPOSITION`**: the real composition root is complete and the boundary test is green through required local resources.
-20. **Final refactor and gates**: run the full affected unit/boundary suites plus architecture, security, coverage, documentation, clean-up, mutation, and E2E gates selected by the spec.
+20. **Final cross-scope BLUE and gates**: verify production and tests together for naming, duplication, value-object ownership, `< 150` physical lines, Clean Architecture, SOLID, CQRS, and test isolation; then run the full affected suites plus security, coverage, documentation, clean-up, mutation, and E2E gates selected by the spec.
 
 At every Domain, Application, and Boundary gate, run that layer's documented standalone command from clean state before the combined verification command.
 

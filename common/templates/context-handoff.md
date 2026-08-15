@@ -39,7 +39,7 @@ This is an interim append-only continuation record. Read it before resuming the 
 ## Evidence
 
 - Commands run and results:
-- RED/GREEN/REFACTOR status:
+- RED/GREEN/BLUE status:
 - Gates passed/still required:
 - Test IDs and artifact links:
 

@@ -31,7 +31,7 @@ Always load:
 8. Use `unknown` at the external boundary, narrow it with a parser/type guard/schema already accepted by the repository, and preserve strict TypeScript. Do not use `any` to bypass a contract.
 9. Handle initial/loading/refresh/empty/error/success, cancellation, stale responses, retry, and auth failures intentionally. Retry only safe/idempotent operations unless the contract supplies an idempotency key.
 10. Validate Vite configuration: only public, non-secret values may be exposed through `import.meta.env`; never place credentials or private tokens in `VITE_*` variables or the bundle.
-11. Make each focused test GREEN before the next RED, refactor with tests green, remove any inline `eslint-disable` directive by resolving its cause, then run typecheck, lint, build, accessibility, boundary, security, and mandatory coverage gates; E2E remains selected by risk.
+11. Make each focused test GREEN, then complete mandatory BLUE before the next RED. Refactor client production and test code while green, remove any inline `eslint-disable` by resolving its cause, preserve typed DTO/hook/component boundaries, and keep changed maintained source/test/configuration/CI/script files `< 150` physical lines. Then run typecheck, lint, build, accessibility, boundary, security, and mandatory coverage gates; E2E remains selected by risk.
 
 ## Patterns
 

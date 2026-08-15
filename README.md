@@ -24,7 +24,7 @@ Este repositorio combina cuatro prácticas complementarias:
 
 - **SDD** conserva intención, decisiones, trazabilidad y evidencia.
 - **BDD** descubre el valor, los ejemplos y el comportamiento en lenguaje de negocio.
-- **TDD** conduce el diseño interno mediante ciclos RED, GREEN y refactor.
+- **TDD** conduce el diseño interno mediante ciclos RED, GREEN y BLUE; BLUE es el refactor obligatorio, con tests verdes, para production code y test code.
 - **ATDD** demuestra el resultado observable desde el límite ejecutable del sistema.
 
 ## Principio domain-first
@@ -148,11 +148,11 @@ descubrimiento read-only: capacidad canónica + riesgo + perfil
   -> descubrir valor, ejemplos, BDD y modelo de dominio
   -> crear sólo el perfil L1, L2 o L3 requerido
   -> Gate 2: autorizar el inicio de RED
-  -> Domain RED -> Gate 3-DOMAIN -> GREEN/refactor -> layer gate
-  -> Application RED -> Gate 3-APPLICATION -> GREEN/refactor -> core gate
+  -> Domain RED -> Gate 3-DOMAIN -> GREEN mínimo -> BLUE -> layer gate
+  -> Application RED -> Gate 3-APPLICATION -> GREEN mínimo -> BLUE -> core gate
   -> si cambia producción externa: Boundary RED -> Gate 3-BOUNDARY
   -> Infrastructure -> Interface -> Composition/IaC
-  -> Boundary GREEN a través del composition root real
+  -> Boundary GREEN a través del composition root real -> BLUE de capas externas
   -> gates de limpieza, seguridad, cobertura y documentación según el riesgo
   -> convergencia entre delta, código, tests y documentación
   -> revisión final del delta y evidencia
@@ -180,8 +180,17 @@ clasificar el test correcto
   -> aprobar Gate 3 del scope
   -> implementar el GREEN mínimo sólo en archivos mapeados
   -> verificar GREEN
-  -> refactorizar manteniendo GREEN
+  -> ejecutar BLUE: refactorizar producción y tests manteniendo GREEN
+  -> verificar < 150 líneas físicas, Value Objects con semántica real y Clean Architecture
 ```
+
+BLUE no es una revisión opcional al final. Después de cada GREEN revisa y mejora
+el production code y su test code: nombres, responsabilidades, duplicación,
+fixtures/doubles, Value Objects cuando poseen validación o invariantes, SOLID,
+CQRS y dependencias de Clean Architecture. Cada archivo mantenido de source,
+tests, configuración, CI o scripts debe quedar en menos de 150 líneas físicas;
+exactamente 150 falla. Si el refactor requiere comportamiento nuevo, BLUE se
+detiene y comienza otro RED aprobado.
 
 La selección base es:
 

@@ -6,7 +6,18 @@ description: "Cross-language Clean Code, naming, strict maintained-file size, co
 
 # Common Clean Up Guardrails
 
-Load this rule for the final clean-up gate. The gate reviews every file created or modified by the SDD spec, including production code, tests, contracts, configuration, CI, documentation, and generated artifacts. The language rules and repository conventions remain authoritative when they are stricter.
+Load this rule during every BLUE phase and again for the final clean-up gate. BLUE performs the refactor while focused tests stay green; the final gate verifies the complete diff. Both review every file created or modified by the SDD spec, including production code, tests, contracts, configuration, CI, documentation, and generated artifacts. The language rules and repository conventions remain authoritative when they are stricter.
+
+## BLUE Is A Required TDD Phase
+
+GREEN proves the smallest behavior; BLUE makes that behavior maintainable without changing it. A behavior-changing TDD cycle is incomplete until BLUE has reviewed and, where needed, refactored both mapped production code and its test code.
+
+- Keep the focused test green after each small transformation and rerun the affected scope before completing BLUE.
+- Apply Clean Code, actor-based SRP, all five SOLID principles, Clean Architecture dependency direction, and CQRS ownership to production and test support code.
+- Count every in-scope maintained source, test, configuration, CI, and script file; each must be `< 150` physical lines. Exactly 150 is a blocker.
+- Inspect domain primitives during BLUE. Introduce or reuse a value object when the value has business identity by value, normalization, validation, units, range, format, or an invariant that must prevent invalid state. Keep transport/persistence primitives at their boundary and map through the domain constructor. Do not create value objects merely to wrap strings or numbers.
+- Refactor tests as first-class maintained code: one observable behavior, clear Arrange/Act/Assert, fresh data builders/Mothers, small SUT factories, explicit hand-written doubles, deterministic fixtures, and no hidden assertions or business policy.
+- If a refactor changes observable behavior, contract, security meaning, data semantics, or ownership, BLUE stops and the work returns to RED under the normal lifecycle.
 
 ## Review Scope And Exceptions
 
@@ -82,6 +93,8 @@ The mandatory threshold means the gate must produce a blocker finding and refact
 - Prefer CRAP <= 8 for modified high-risk functions when the repository supports CRAP measurement. A high score requires meaningful tests, reduced branching, or both.
 - Do not use coverage padding to pass this gate. The mandatory >=90% coverage gate remains separate and must be rerun after any refactor.
 - Tests should assert observable behavior, edge partitions, authorization, errors, state transitions, events, projections, HTTP responses, or UI outcomes. Avoid private internals and brittle call-order assertions.
+- Test files and support files follow the same `< 150` physical-line threshold and ownership rules as production. Split by behavior, scenario family, fixture lifecycle, data builder, SUT factory, or outgoing port; never by arbitrary line ranges.
+- Test helpers remain in their owning test layer and may depend on inward production contracts appropriate to that layer. They must not create a parallel production architecture, import outer details into Domain/Application tests, or make one test layer execute another.
 - Refactor only with relevant tests green. If behavior or a public contract changes, stop the clean-up gate and return to SDD spec evolution.
 
 ## Conditional Complexity And Fowler Refactoring

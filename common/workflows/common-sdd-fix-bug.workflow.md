@@ -54,7 +54,7 @@ Define one regression partition at the lowest owning level:
 2. confirm production remains unchanged;
 3. obtain the matching scoped Gate 3;
 4. implement the smallest root-cause fix only in mapped files;
-5. make the regression GREEN and refactor while green.
+5. make the regression GREEN, then complete mandatory BLUE for mapped production and test code while green.
 
 For backend slices, proceed Domain -> Application -> Boundary -> Infrastructure -> Interface -> Composition. Add a public-boundary regression before affected outer production. Never weaken an existing test or canonical requirement to make the bug disappear.
 

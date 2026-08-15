@@ -67,7 +67,7 @@ Before adding strategy, worker pool, functional options, generic helpers, event 
 3. Drive use-case orchestration with the standard `testing` runner and hand-written outgoing-port doubles; pass `LAYER-GATE-APPLICATION`.
 4. When outer production is affected, create executable HTTP/message RED and obtain Gate 3-BOUNDARY; otherwise run existing boundary evidence GREEN.
 5. Add infrastructure adapters, delivery interfaces, and composition/DI/IaC in that order.
-6. Make boundary evidence green through real local resources and refactor with tests green.
+6. Make boundary evidence GREEN through real local resources, then complete mandatory BLUE for production and tests while green.
 7. Maintain 90%+ aggregate project-wide production coverage; domain/application unit coverage must also remain at least 90%, and integration tests do not replace core coverage.
 
 ## Test Tags

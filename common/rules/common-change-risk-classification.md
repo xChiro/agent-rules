@@ -32,7 +32,7 @@ Required for a production or executable behavior change:
 - one compact `specs/changes/active/<change-id>/change.md` when behavior changes; a behavior-preserving refactor may record `canonical_scope: not_affected` in the same file;
 - focused executable unit/component/integration/contract test selected through `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; manual QA may supplement it but cannot replace it;
 - typecheck/lint/build and relevant accessibility checks;
-- Red → Green → Refactor report when production behavior changes.
+- RED → GREEN → BLUE evidence when production behavior changes; a standalone `red-green-blue.md` is optional when the risk-profile artifact already contains it.
 
 E2E, mutation, security, and full HTTP integration are conditional on the touched boundary. The common SDD approval sequence still applies to behavior changes; risk selects additional evidence, not permission to edit production code before the corresponding inside-out RED and scoped Gate 3.
 
@@ -77,6 +77,7 @@ Required:
 | Final validation review | no | required for active changes | required | required |
 | BDD acceptance | no | when behavior changes | required | required |
 | Unit/component RED | no | required for behavior changes | required | required |
+| Mandatory BLUE for production and tests | no | required for behavior changes | required | required |
 | HTTP integration | no | boundary-dependent | boundary-dependent | required when applicable |
 | Critical E2E | no | no | no unless escalated to L3 | required |
 | Mutation testing | no | optional | non-trivial logic | required |

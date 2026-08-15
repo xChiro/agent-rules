@@ -99,7 +99,7 @@ specs/changes/active/<change-id>/
 └── tasks.md      # test-first tasks plus verification evidence
 ```
 
-The four files are the complete default. `design.md` records canonical layer scope when backend production is involved. `tasks.md` contains the requirement-to-test mapping and RED/GREEN evidence; separate routing, traceability, verification, and RGR files are not required.
+The four files are the complete default. `design.md` records canonical layer scope when backend production is involved. `tasks.md` contains the requirement-to-test mapping and RED/GREEN/BLUE evidence; separate routing, traceability, verification, and RGB report files are not required.
 
 ### L3 — Governed Change
 
@@ -151,7 +151,7 @@ Every definition pairs its ID with a concise human-readable title. References ma
 - links to relevant current ADRs and the latest archived changes;
 - metadata including `status: current`, creation/update date, and last consolidated change.
 
-It excludes implementation task lists, chat/handoff logs, RED/GREEN transcripts, transient file lists, workflow routing, and repeated gate reports. Those belong to the active or archived change.
+It excludes implementation task lists, chat/handoff logs, RED/GREEN/BLUE transcripts, transient file lists, workflow routing, and repeated gate reports. Those belong to the active or archived change.
 
 ## Delta Contract
 
@@ -185,7 +185,7 @@ Do not restate the entire canonical spec. A delta with no behavior change record
 - L2: `tasks.md` maps requirement -> test-first task -> test path/command -> production files. Scenario and workflow IDs are added only when they resolve ambiguity.
 - L3: `traceability.yaml` exhaustively maps requirement -> scenario -> task -> test -> contract/metric, plus owners, gates, and evidence.
 
-All profiles preserve the test-first contract from `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: each production behavior partition identifies the correct test level, expected RED reason, approved Gate 3 scope, mapped production files, and GREEN result. Compact storage does not weaken the evidence.
+All profiles preserve the test-first contract from `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: each production behavior partition identifies the correct test level, expected RED reason, approved Gate 3 scope, mapped production files, minimum GREEN result, and mandatory BLUE evidence for production/tests, value-object decision, architecture, `< 150` physical lines, and post-BLUE commands. Compact storage does not weaken the evidence.
 
 ## Workflow And Parallel Routing
 
@@ -219,7 +219,7 @@ Before consolidation:
 
 - required artifacts for the selected profile exist and contain no placeholders;
 - code, tests, delta, design, tasks, and evidence agree;
-- each production file maps to a correctly classified RED/GREEN cycle;
+- each production file maps to a correctly classified RED/GREEN/BLUE cycle;
 - conditional artifacts exist only when their trigger applies and are internally consistent;
 - no unresolved blocker, in-scope task, security finding, or unapproved exception remains;
 - documentation and risk-selected quality gates have passed;

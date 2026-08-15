@@ -23,10 +23,10 @@ Apply `RULE-COMMON_TEST_DATA_AND_DOUBLE_PATTERNS`: use fresh Object Mothers/Test
 ## TDD Cycle
 
 1. ATDD frame: state the actor, acceptance outcome, and observable behavior.
-2. Domain Red/Green/Refactor when an invariant changes; pass `LAYER-GATE-DOMAIN`.
-3. Application Red/Green/Refactor with hand-written outgoing-port doubles; pass `LAYER-GATE-APPLICATION`.
+2. Domain RED/GREEN/BLUE when an invariant changes; pass `LAYER-GATE-DOMAIN` only after production and test refactoring remains green.
+3. Application RED/GREEN/BLUE with hand-written outgoing-port doubles; pass `LAYER-GATE-APPLICATION` only after production and test refactoring remains green.
 4. When outer production is affected, create executable Boundary RED, then implement infrastructure, delivery, and module-owned composition in order; otherwise keep Boundary GREEN and `not_affected`.
-5. Refactor each layer with tests green and repeat for meaningful partitions.
+5. Complete BLUE for each layer: refactor production and tests, introduce/reuse Value Objects only for real domain invariants, preserve Clean Architecture/CQRS, and keep changed maintained source/test files `< 150` physical lines.
 
 ## Test Shape
 

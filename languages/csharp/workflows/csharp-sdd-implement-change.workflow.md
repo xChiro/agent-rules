@@ -36,13 +36,13 @@ Do not switch parent workflows when a vertical slice crosses work types. Split i
 1. Show canonical ownership, risk profile, active-change files, and conditional execution artifacts; obtain Gate 1 before SDD writes. For each partition record test type/layer/scope, path/command, RED reason, and mapped C# files.
 2. Create the risk-scaled active change with acceptance, layer scope, test-first tasks, and L1/L2/L3 traceability depth.
 3. Show the written artifacts and obtain Gate 2 before creating, modifying, or running tests.
-4. Write Domain RED, obtain Gate 3-DOMAIN, then complete Domain GREEN/refactor and pass `LAYER-GATE-DOMAIN` when affected.
-5. Write Application RED, obtain Gate 3-APPLICATION, then complete Application GREEN/refactor and pass `LAYER-GATE-APPLICATION` when affected.
+4. Write Domain RED, obtain Gate 3-DOMAIN, then complete the minimum Domain GREEN, mandatory Domain BLUE for production and tests, and `LAYER-GATE-DOMAIN` when affected.
+5. Write Application RED, obtain Gate 3-APPLICATION, then complete the minimum Application GREEN, mandatory Application BLUE for production and tests, and `LAYER-GATE-APPLICATION` when affected.
 6. Invoke the selected boundary workflow after the core gate: REST design, AWS Lambda REST, SNS publisher, or SQS consumer.
 7. When outer production is affected, write/confirm executable RED before production: use the real HTTP/message boundary for the HTTP scope, or invoke the Application use case with the real adapter path and local resource for the Infrastructure scope. Obtain Gate 3-BOUNDARY with the integration scope recorded; otherwise run existing boundary evidence GREEN and record `not_affected`.
 8. Add EF Core/infrastructure adapters, delivery interfaces, and module-owned composition/DI/IaC in that order; make Infrastructure-scope RED GREEN against the real local resource.
 9. Make HTTP or message-boundary evidence green through real local resources, and make Infrastructure-scope evidence green through the use case and real adapter implementation.
-10. Refactor with tests green and converge the selected profile and layer gates.
+10. Complete mandatory BLUE for every opened layer with tests green. Refactor mapped C# production and test code; enforce business-first names, meaningful immutable Value Objects for validation/invariants, Clean Code, SOLID, Clean Architecture/CQRS, manual test doubles, deterministic fixtures/builders, and `< 150` physical lines for every changed maintained source/test/configuration/CI/script file. Rerun focused and affected-scope commands and converge BLUE evidence before the layer gate.
 11. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` by invoking `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` before final validation; record affected surfaces or the workflow's explicit no-change result.
 
 Every production task declares `unlocked_by_test_id` and the approved scoped Gate 3. During GREEN, change only the C# files mapped to the current RED and write only enough code for that test. If another type, interface, DTO, port, controller, adapter, configuration, or wiring responsibility is needed but not mapped, stop and create its owning RED before editing it. Manual verification, build, format, lint/analyzers, coverage, or a test added later never unlocks production code.

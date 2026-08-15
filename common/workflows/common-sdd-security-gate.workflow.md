@@ -6,7 +6,7 @@ description: "Risk-selected security review for L3 and changes affecting trust, 
 
 # Common SDD Security Gate Workflow
 
-Run after Green/Refactor and documentation when the change is L3 or affects a security surface. L1/L2 changes with no security impact record `security_role: none` plus a concise reason in an existing profile artifact and do not create or execute a ceremonial deep review.
+Run after GREEN/BLUE and documentation when the change is L3 or affects a security surface. L1/L2 changes with no security impact record `security_role: none` plus a concise reason in an existing profile artifact and do not create or execute a ceremonial deep review.
 
 Load `common-security-and-identity.md` for the detailed baseline. This workflow is language-neutral and applies to Go, C#, React, Web, REST, Lambda, CI, persistence, messaging, and local-resource changes. It supplements, but does not replace, the existing SDD, test, architecture, coverage, and PR-review workflows.
 

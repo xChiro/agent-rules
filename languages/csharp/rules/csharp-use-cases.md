@@ -27,7 +27,7 @@ When creating or changing a use case:
 6. Implement the smallest orchestration that passes.
 7. Move domain rules into entities/value objects/domain services when appropriate.
 8. Add HTTP integration coverage when the public path touches adapters or local infrastructure.
-9. Refactor with tests green.
+9. Complete mandatory BLUE for production and tests with the affected commands green.
 
 ## Shape
 

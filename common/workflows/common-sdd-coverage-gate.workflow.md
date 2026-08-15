@@ -6,7 +6,7 @@ description: "Risk-selected project coverage gate recorded in the existing SDD a
 
 # Common SDD Coverage Gate Workflow
 
-Run after Green/Refactor when selected by the risk matrix or a stricter local policy. L0 has no coverage gate. Do not create a coverage file merely to record `not_affected`.
+Run after GREEN/BLUE when selected by the risk matrix or a stricter local policy. L0 has no coverage gate. Do not create a coverage file merely to record `not_affected`.
 
 ## Threshold
 
