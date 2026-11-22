@@ -56,6 +56,8 @@ If another production responsibility appears, stop and open a new RED cycle. Man
 
 ## Phase 5: BLUE And Verify
 
+Invoke the critical-E2E gate for every L3 change; only its explicitly approved HBK Web App frontend-only evidence route may substitute unit/component results for an unavailable browser journey.
+
 Complete behavior-preserving BLUE for mapped production and test code while relevant tests remain green. BLUE must record the production/test refactor, `< 150` physical-line inventory, Value Object decision, Clean Architecture/SOLID/CQRS review, and post-refactor commands. Run:
 
 - focused unit/component and applicable integration scopes;
