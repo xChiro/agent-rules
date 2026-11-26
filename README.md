@@ -308,6 +308,12 @@ En una nueva conversación de Devin Local puedes usar `/common-sdd-spec`,
 `~/.config/devin/skills/`; no necesita archivos administrados en los proyectos
 consumidores. Consulta el [mapa de IDs y skills](./devin/catalog.tsv).
 
+Para coordinar varios repositorios de un solo proyecto desde HBK, OrgRadio o
+Biaani, inicia Devin en la raíz del proyecto y usa
+`/common-sdd-portfolio-change`. El agente principal presenta un plan conjunto
+con repositorios, dependencias, pruebas y trabajo paralelo para una sola
+aprobación inicial; solicita una revisión final cuando toda la evidencia pasa.
+
 ## Instalación global en Windsurf y JetBrains
 
 El repositorio es la fuente de verdad. No deben copiarse reglas administradas dentro de cada proyecto HBK.

@@ -1,6 +1,21 @@
 # Devin agents for HBK, OrgRadio and Biaani
 
-Run Devin from the owning Git repository. The five profiles in `devin/agents/` are shared; `AGENTS.md` in each repository supplies product and boundary constraints. The existing native skills supply the full procedures only when selected. A profile is a role, not a permanent process or an automatic job.
+For a single-repository task, run Devin from the owning Git repository. The five profiles in `devin/agents/` are shared; `AGENTS.md` in each repository supplies product and boundary constraints. The existing native skills supply the full procedures only when selected. A profile is a role, not a permanent process or an automatic job.
+
+For a change spanning repositories **within one project**, start from that project's parent directory and invoke `/common-sdd-portfolio-change` in the main Devin session. The main agent discovers the affected repositories and remains the human-facing coordinator; the five profiles are bounded subagents. Use the single-repository flow below when only one repository is affected.
+
+```mermaid
+flowchart LR
+    U[One project request] --> C[Main Devin session: discover repositories]
+    C --> P[One project plan: contract, repos, tests, waves]
+    P --> A[Human approval A]
+    A --> W1[Independent repository tracks, max two by default]
+    W1 --> W2[Dependent producer and consumer waves]
+    W2 --> G[Per-repo SDD checks plus cross-repo integration]
+    G --> R[Security and PR findings resolved]
+    R --> F[Human approval B: whole project result]
+    F --> X[Per-repo canonical consolidation and archive]
+```
 
 ```mermaid
 flowchart TD
@@ -29,6 +44,7 @@ flowchart TD
 
 | Situation | Profile | Primary skill | Evidence |
 | --- | --- | --- | --- |
+| Several repositories in one project | main Devin session coordinating bounded profiles | `/common-sdd-portfolio-change` | one approved repository map, dependency waves, per-repo evidence and one final review |
 | Unclear scope, owner or business rule | `portfolio-planner` | `/common-sdd-spec` if a spec is required | owner, risk, contract, test plan |
 | Go or C# behavior | `portfolio-implementer` | `/common-sdd-change-lifecycle` parent plus `/go-sdd-implement-change` or `/csharp-sdd-implement-change` primary | plan approval, technical RED checks, GREEN, BLUE, affected unit/integration tests |
 | React or lightweight web | `portfolio-implementer` | `/common-sdd-change-lifecycle` parent plus `/react-implement-feature` or `/web-implement-frontend-change` primary | plan approval, technical RED checks, visible behavior and affected component/boundary tests |
@@ -38,6 +54,8 @@ flowchart TD
 | Verified documentation update | `portfolio-documenter` | `/common-sdd-update-documentation` when applicable | status and source of evidence |
 
 Use the local `AGENTS.md` and canonical source workflow when a skill points to one. For every L1-L3 change, the common lifecycle is the parent and exactly one language implementation workflow is primary; supporting workflows add only affected boundaries. The lead agent should delegate only a bounded task with a baseline, relevant files, expected output and no overlapping write ownership. The active change records the initial plan approval, technical RED checks, and final approval; changing profiles or handing off work grants no new authority. Review agents are read-only and cannot grant security exceptions or merge. Do not spawn all five profiles for every task: a small L0 docs change needs one agent; a security-sensitive behavior change warrants independent security and PR review.
+
+Parallel implementation is limited to independent repositories with disjoint files and resources. Producer/consumer work runs in dependency waves, followed by a cross-repository contract check. The default cap is two implementation tracks at once to limit token cost. The project approval is referenced in each affected active change; no subagent asks for another SDD approval. Devin's tool permissions may still prompt according to the CLI mode.
 
 ## Project-specific boundaries
 

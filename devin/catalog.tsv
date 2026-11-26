@@ -34,6 +34,7 @@ WORKFLOW-COMMON_SDD_CRITICAL_E2E_WORKFLOW	common-sdd-critical-e2e	common/workflo
 WORKFLOW-COMMON_SDD_FIX_BUG_WORKFLOW	common-sdd-fix-bug	common/workflows/common-sdd-fix-bug.workflow.md
 WORKFLOW-COMMON_SDD_MIGRATE_LEGACY_TESTS_WORKFLOW	common-sdd-migrate-legacy-tests	common/workflows/common-sdd-migrate-legacy-tests.workflow.md
 WORKFLOW-COMMON_SDD_MUTATION_GATE_WORKFLOW	common-sdd-mutation-gate	common/workflows/common-sdd-mutation-gate.workflow.md
+WORKFLOW-COMMON_SDD_PORTFOLIO_CHANGE_WORKFLOW	common-sdd-portfolio-change	common/workflows/common-sdd-portfolio-change.workflow.md
 WORKFLOW-COMMON_SDD_REFACTOR_HTTP_TESTS_WORKFLOW	common-sdd-refactor-http-tests	common/workflows/common-sdd-refactor-http-tests.workflow.md
 WORKFLOW-COMMON_SDD_REFACTOR_INTEGRATION_TESTS_WORKFLOW	common-sdd-refactor-integration-tests	common/workflows/common-sdd-refactor-integration-tests.workflow.md
 WORKFLOW-COMMON_SDD_REFACTOR_LIFECYCLE_WORKFLOW	common-sdd-refactor-lifecycle	common/workflows/common-sdd-refactor-lifecycle.workflow.md
