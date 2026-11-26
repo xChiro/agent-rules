@@ -72,8 +72,8 @@ Clean coding rules for writing idiomatic, maintainable Go code following Clean A
 
 ### Testing Rules
 - **Approved test toolchain**: Use Go's `testing` package for the runner, `testify/assert` or `testify/require` for assertions, and hand-written doubles. Production APIs under test may be imported; do not add generated mocks or mocking frameworks.
-- **Error assertions**: Do not use `require.NoError(t, err)`. Use an explicit `if err != nil` check with a context-rich `t.Fatalf` when the test cannot continue, or `assert.NoError` only when continuation is safe.
-- **Assertions**: Keep explicit expected/actual checks in `// Assert` (Then); an `if` that immediately calls `t.Error`, `t.Errorf`, `t.Fatal`, or `t.Fatalf` is the idiomatic assertion form.
+- **Error assertions**: Apply `RULE-GO_TEST_ASSERTIONS`: use `require.NoError(t, err)` before checks that need success, or `assert.NoError` only when continuation is safe.
+- **Assertions**: Use direct Testify assert/require calls in `// Assert` (Then); replace manual assertion branches with the matching library assertion.
 - **Test doubles**: Domain tests use real values. Application tests use small hand-written doubles only for outgoing ports.
 - **No unused code**: Every function, variable, import, and type must be used
 - **Remove unused imports**: Use compiler warnings and static analysis tools

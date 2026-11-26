@@ -16,13 +16,13 @@ Apply the behavior-preserving path in `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: prot
 - Classify risk. L0 documentation/config refactors create no SDD folder; executable L1 refactors use one compact `change.md` with `canonical_scope: not_affected`; L2/L3 use their normal profiles only when boundary/risk complexity requires them.
 - State the design problem, structural outcome, affected actor/boundary, non-goals, files, protection tests, commands, and documentation impact.
 - Default to sequential execution. Create routing, parallel, or handoff files only when their triggers apply.
-- Obtain Gate 1 for active-change writes and Gate 2 before creating/running new characterization evidence.
+- Obtain one human approval of the complete refactor, test protection and verification plan before active-change writes or characterization tests.
 
 ## Phase 2: Protect Existing Behavior
 
 - Use existing GREEN unit/component/integration evidence or add the smallest characterization test.
 - Show why RED is not applicable when the test protects already-current behavior.
-- Obtain scoped Gate 3 before editing production structure.
+- Pass the scoped technical Gate 3 check before editing production structure.
 - Never weaken assertions or change expected public behavior to simplify the refactor.
 
 ## Phase 3: BLUE Incrementally
@@ -45,7 +45,7 @@ Apply the behavior-preserving path in `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: prot
 
 ## Done
 
-- Protection existed before production refactoring and Gate 3 approved it.
+- Protection existed before production refactoring and the scoped technical Gate 3 passed.
 - Observable behavior and public contracts remain unchanged.
 - Architecture/ownership improved or the stated smell was removed.
 - Mandatory BLUE covered production and test code, recorded the Value Object decision, and kept every maintained file `< 150` physical lines.

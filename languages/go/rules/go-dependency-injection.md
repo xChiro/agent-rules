@@ -249,20 +249,18 @@ func (m *CreateOrderCommandSpy) Execute(ctx context.Context, order Order) error 
     return m.Error
 }
 
-// Test - manual DI (NOT Wire)
-func TestOrderCreator(t *testing.T) {
+// Test - manual DI (NOT Wire); apply RULE-GO_TEST_ASSERTIONS.
+func Test_given_valid_request_when_creating_order_then_order_is_saved(t *testing.T) {
+    // Arrange
     createCmd := &CreateOrderCommandSpy{}
     validateCmd := &ValidateOrderUniquenessStub{}
     useCase := NewOrderCreator(createCmd, validateCmd)
+    // Act
     _, err := useCase.Execute(ctx, request)
 
     // Assert
-    if err != nil {
-        t.Fatalf("Execute() error = %v, want nil", err)
-    }
-    if got := len(createCmd.Calls); got != 1 {
-        t.Errorf("CreateOrder calls = %d, want 1", got)
-    }
+    require.NoError(t, err, "create order")
+    assert.Len(t, createCmd.Calls, 1)
 }
 ```
 

@@ -12,9 +12,9 @@ Use for `message-consumer` work where Lambda consumes Amazon SQS. Invoke `WORKFL
 
 1. Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` and describe the business outcome of processing a valid message.
 2. Define queue ownership, message contract, idempotency key, batch behavior, retry/DLQ policy, ordering, concurrency limit, and downstream capacity.
-3. Obtain Gate 1 and Gate 2; partition valid, invalid, duplicate, and failure policies into small cycles, then create the first focused Domain/Application RED with its test type/layer, expected failure, and mapped production files.
-4. Obtain Gate 3-DOMAIN and/or Gate 3-APPLICATION as affected, implement the core operation, and pass `LAYER-GATE-APPLICATION`.
-5. Create executable consumer-boundary RED, record its integration scope and mapped outer production files, and obtain Gate 3-BOUNDARY.
+3. Obtain the single plan approval; partition valid, invalid, duplicate, and failure policies into small cycles, then create Application RED first, deriving required Domain cycles from the use case with its test type/layer, expected failure, and mapped production files.
+4. Pass technical Gate 3-DOMAIN and/or Gate 3-APPLICATION as affected, implement the core operation, and pass `LAYER-GATE-APPLICATION`.
+5. Create executable consumer-boundary RED, record its integration scope and mapped outer production files, and pass technical Gate 3-BOUNDARY.
 6. Implement only the mapped infrastructure dependencies, thin event-source adapter, and composition/IaC in that order; make boundary evidence GREEN. Start a new RED cycle before editing an unmapped production responsibility.
 7. Create or update the source queue, DLQ, redrive policy, event-source mapping, IAM, alarms, and IaC settings only through checked-in infrastructure; validate them, then run mandatory quality, security, coverage, and operational gates, with mutation selected by risk.
 

@@ -71,7 +71,7 @@ Append one cycle entry per behavior partition. Do not combine unrelated partitio
 - Production files unchanged: yes | no
 - Production-to-test mapping complete: yes | no
 - Manual QA role: supplemental | not_applicable
-- Scoped Gate 3 decision/history reference:
+- Scoped Gate 3 technical result/history reference:
 
 ## GREEN
 

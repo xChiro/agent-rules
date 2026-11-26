@@ -35,7 +35,7 @@ Every test follows this order. BDD scenarios and behavior names use `Given/When/
 
 - Builders, fixtures, setup/teardown, constructors, fakes, spies, mocks, and action helpers return data/errors/state; they never assert.
 - An assertion helper is allowed only when it represents one stable contract, is named `assert...`/equivalent, lives with test assertions, and is called only from `// Assert`.
-- Do not hide assertions in setup or action control flow. Languages such as Go may use an `if`/`switch` in `// Assert` when the branch immediately calls the standard test failure API; third-party assertion libraries are not required.
+- Do not hide assertions in setup or action control flow. Follow the language's approved assertion policy. In Go, apply `RULE-GO_TEST_ASSERTIONS`: use Testify assert/require directly in `// Assert`; replace manual assertion branches and use `require.NoError` before dependent checks.
 - Keep one behavior partition per test and order assertions from primary outcome to relevant side effects. Avoid unrelated or exhaustive field assertions.
 
 ## Review Check

@@ -8,7 +8,7 @@ description: "Implement a static or lightweight web frontend change without Reac
 
 ## SDD Baseline
 
-This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, create the smallest correctly classified BDD-linked UI RED, apply the common test rules, obtain Gate 3 before production behavior, implement the minimum GREEN, and complete mandatory BLUE for production and tests while evidence stays green. An automation gap pauses production behavior work; it is not an exception. Do not duplicate or reorder the parent lifecycle here.
+This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns the single plan approval and technical Gate 3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After the single plan approval, create the smallest correctly classified BDD-linked UI RED, apply the common test rules, pass technical Gate 3 before production behavior, implement the minimum GREEN, and complete mandatory BLUE for production and tests while evidence stays green. An automation gap pauses production behavior work; it is not an exception. Do not duplicate or reorder the parent lifecycle here.
 
 
 Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in projects that are not React apps.
@@ -48,4 +48,4 @@ Use this workflow for HTML, CSS, JavaScript, or TypeScript frontend changes in p
 - Run the project build or static check if one exists.
 - Verify links, forms, assets, and API calls touched by the change.
 - Make sure no secrets or environment-only values were committed into frontend code.
-- Confirm every changed production file maps to its preceding RED, test type, scoped Gate 3 decision, and GREEN command.
+- Confirm every changed production file maps to its preceding RED, test type, scoped Gate 3 technical result, and GREEN command.

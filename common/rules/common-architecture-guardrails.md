@@ -16,7 +16,7 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 - Classify every change with `common-change-risk-classification.md` before selecting gates; use the highest applicable risk level.
 - Work one small `T-*` microtask at a time, with one outcome, done condition, verification command, and next step; update the active change before beginning another.
 - At 60% consumed context, invoke `common-sdd-context-checkpoint.workflow.md` and leave an explicit resume handoff in the active change before requesting a new context.
-- For behavior or production-structure work, apply Gate 1 before spec writes, Gate 2 before RED/characterization evidence, and scoped Gate 3 before each affected layer GREEN/BLUE, even when risk is low. L0 catalog/documentation-only work follows the L0 matrix and does not invent an SDD spec unless executable behavior emerges.
+- For behavior or production-structure work, apply plan approval before spec writes, the same plan approval before RED/characterization evidence, and scoped Gate 3 before each affected layer GREEN/BLUE, even when risk is low. L0 catalog/documentation-only work follows the L0 matrix and does not invent an SDD spec unless executable behavior emerges.
 - Record BDD Given/When/Then acceptance scenarios for meaningful User Stories.
 - Default to sequential work without `parallel-tracks.md`; create it only for actual concurrent execution, with disjoint ownership, dependencies, and merge order.
 - Keep domain and application logic free of frameworks, transport DTOs, persistence models, cloud SDKs, logging implementations, and environment configuration.
@@ -28,7 +28,7 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 - Interface adapters handle request parsing, response mapping, authentication/session extraction, protocol errors, and transport-specific status codes.
 - Dependencies point inward. Outer layers may depend on inner layers; inner layers do not know transport, persistence, messaging, or deployment details.
 - Each business module owns its DI/composition contract. The executable root aggregates module entry points and host-wide concerns only; it does not register module internals individually.
-- Production work follows `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: domain, application, infrastructure, delivery interface, then composition/IaC. Outer tasks wait for the application/core gate.
+- Production work follows `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: Application RED first, demanded Domain cycles, Application completion, infrastructure, delivery interface, then composition/IaC. Outer tasks wait for the application/core gate.
 - Every backend Application port follows CQRS. Classify its single behavior as a command when it changes state or produces an external side effect, or as a query when it only reads/answers; validation, existence checks, clocks, ID providers, and external lookups are query-shaped when they do not mutate business state.
 - One port interface owns exactly one command or one query behavior and exposes one executable operation. Represent filters, pagination, optional criteria, or other variations of that same behavior with a typed request/options value; do not add unrelated methods or mix reads and writes.
 - Never model a capability as a generic repository, entity service, or renamed repository that groups CRUD operations or multiple queries. A use case composes the focused ports it needs.
@@ -46,9 +46,9 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 ## SDD Testing Defaults
 
 - Use BDD first to specify abstract actor-visible acceptance before production code.
-- Use inside-out TDD after acceptance framing: Domain RED/GREEN/BLUE, then Application RED/GREEN/BLUE.
-- Show actual RED evidence and obtain Gate 3-DOMAIN or Gate 3-APPLICATION before that core scope's production code.
-- After the core gate, create executable public-boundary RED when outer behavior changes and obtain Gate 3-BOUNDARY before outer production.
+- Use Application-first TDD after acceptance framing: Application RED, then required Domain RED/GREEN/BLUE, then Application GREEN/BLUE and the core gate.
+- Show actual RED evidence and pass technical Gate 3-DOMAIN or Gate 3-APPLICATION before that core scope's production code.
+- After the core gate, create executable public-boundary RED when outer behavior changes and pass technical Gate 3-BOUNDARY before outer production.
 - Red: capture the next actor-visible business rule at the smallest owning layer.
 - Do not edit production code until that unit-level test is written, has or maps to a `TEST-*` ID, and fails for the intended reason.
 - Test code should read in ATDD style where practical: Given business context, When actor action/command/query, Then observable outcome.

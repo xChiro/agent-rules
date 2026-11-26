@@ -21,9 +21,9 @@ Invoke `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW` to identify:
 
 Do not use `new-linked-spec`. A verified canonical owner evolves through consolidation of a new active delta.
 
-## Phase 2: Gate 1 And Create Active Change
+## Phase 2: Approve Complete Plan And Create Active Change
 
-After explicit approval, create only:
+After the single human approval of the complete spec, tests, implementation scope and verification plan, create only:
 
 - L1: `change.md`;
 - L2: `change.md`, `delta.md`, `design.md`, `tasks.md`;
@@ -32,6 +32,8 @@ After explicit approval, create only:
 Create `parallel-tracks.md`, `workflow-routing.md`, handoffs, checkpoints, snapshots, contracts, mutation reports, or E2E reports only when their independent triggers apply. Default execution is sequential and routing is inline.
 
 ## Phase 3: Define Test-First Tasks
+
+Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` for every behavior change before defining executable tests. It owns business value, examples, Given/When/Then meaning, and scenario quality; language and boundary workflows may only specialize execution.
 
 For each behavior partition, record:
 
@@ -43,27 +45,34 @@ For each behavior partition, record:
 
 Traceability is direct in L1, compact in L2 `tasks.md`, and exhaustive in L3 `traceability.yaml`.
 
-## Phase 4: Gate 2, RED, Scoped Gate 3, GREEN, BLUE
+Record one executable `primary_workflow` for implementation and every applicable `supporting_workflow` by canonical ID. Select `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW`, or `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW` from the actual project/runtime. Add REST, Lambda, SNS, SQS, API-client, pipeline, or refactor workflows only when that boundary or work type is affected.
 
-After Gate 2 approval, execute one partition at a time:
+## Phase 4: RED, Technical Gate 3, GREEN, BLUE
 
-1. Domain RED -> Gate 3-DOMAIN -> minimum GREEN -> mandatory BLUE -> `LAYER-GATE-DOMAIN` when affected.
-2. Application RED -> Gate 3-APPLICATION -> minimum GREEN -> mandatory BLUE -> `LAYER-GATE-APPLICATION` when affected.
-3. Boundary RED -> Gate 3-BOUNDARY before outer production when a public/resource/component boundary changes.
+The approved plan authorizes these steps. Execute one partition at a time without another human approval:
+
+1. Application RED first with hand-written outgoing-port doubles -> invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW` as automated Gate 3-APPLICATION. Keep the Application task open while its required Domain policy is missing.
+2. Derive required Domain RED from the use case -> pass automated Gate 3-DOMAIN -> minimum Domain GREEN -> mandatory BLUE -> `LAYER-GATE-DOMAIN`; then resume Application GREEN/BLUE -> `LAYER-GATE-APPLICATION`. For Domain-only scope, record `application: not_affected` and start Domain RED directly.
+3. Boundary RED -> pass automated Gate 3-BOUNDARY before outer production when a public/resource/component boundary changes.
 4. Infrastructure -> Interface -> Composition GREEN in that order, using only files mapped to the approved test; complete BLUE for each opened outer layer before its layer gate.
 
 If another production responsibility appears, stop and open a new RED cycle. Manual QA, build, lint, typecheck, or coverage never substitutes for RED.
 
 ## Phase 5: BLUE And Verify
 
-Invoke the critical-E2E gate for every L3 change; only its explicitly approved HBK Web App frontend-only evidence route may substitute unit/component results for an unavailable browser journey.
+Invoke the critical-E2E gate for every L3 change; only its existing owner-approved HBK Web App frontend-only evidence route may substitute unit/component results for an unavailable browser journey.
 
 Complete behavior-preserving BLUE for mapped production and test code while relevant tests remain green. BLUE must record the production/test refactor, `< 150` physical-line inventory, Value Object decision, Clean Architecture/SOLID/CQRS review, and post-refactor commands. Run:
 
 - focused unit/component and applicable integration scopes;
 - build/typecheck/lint/format and architecture checks;
-- documentation workflow;
-- clean-up, security, coverage, mutation, critical E2E, performance, and rollout checks selected by risk.
+- `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` through `RULE-COMMON_SDD_DOCUMENTATION_GATE` for every L1-L3 change, recording updated surfaces or an explicit no-change reason;
+- `WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW` for every L1-L3 change and complete any routed category refactor before continuing;
+- `WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW` for every L1-L3 final scope review, with deep trust-boundary evidence when applicable;
+- `WORKFLOW-COMMON_SDD_COVERAGE_GATE_WORKFLOW` when selected by the risk matrix, including every L2/L3 production change;
+- `WORKFLOW-COMMON_SDD_MUTATION_GATE_WORKFLOW` for L2 non-trivial logic and every L3 change;
+- `WORKFLOW-COMMON_SDD_CRITICAL_E2E_WORKFLOW` for every L3 change;
+- performance and rollout checks when selected by risk or acceptance criteria.
 
 Store evidence in the profile's existing artifacts. Do not create `not_affected` files; record concise results inline.
 
@@ -77,7 +86,7 @@ Converge code, tests, contracts, documentation, delta, design, tasks, and applic
 - stable canonical and dated archive paths;
 - `context_scope: existing | initialize | none`.
 
-Obtain explicit approval before canonical mutation.
+Obtain the single final human approval of the completed task and exact canonical merge before canonical mutation.
 
 ## Phase 7: Consolidate And Archive
 

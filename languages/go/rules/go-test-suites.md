@@ -13,9 +13,9 @@ All tests also follow `common-test-layer-isolation.md`: Domain, Application, HTT
 
 Apply `common-test-data-and-double-patterns.md`: use fresh Object Mother functions or small Test Data Builders, focused SUT factories, scoped fixtures, and outgoing-port doubles only.
 
-Go uses the standard `testing` runner together with the popular `github.com/stretchr/testify/assert` and `github.com/stretchr/testify/require` helpers for assertions. Do not use `require.NoError(t, err)`; prefer an explicit, context-rich `if err != nil` check with `t.Fatalf` when the test cannot continue, or `assert.NoError` only when continuation is safe. Tests may import production APIs under test. Generated mocks and mocking frameworks are prohibited for new or changed tests; use small hand-written doubles, or WireMock/a small hand-written HTTP stub for third-party APIs.
+Apply `RULE-GO_TEST_ASSERTIONS` to both suites: use the standard `testing` runner with `github.com/stretchr/testify/assert` and `github.com/stretchr/testify/require` assertions. Use `require.NoError(t, err)` when later checks require success; use `assert.NoError` only when continuation is safe. Replace manual assertion branches with direct assert/require calls. Tests may import production APIs under test. Generated mocks and mocking frameworks are prohibited for new or changed tests; use small hand-written doubles, or WireMock/a small hand-written HTTP stub for third-party APIs.
 
-This prohibition applies to unit-test doubles and assertion tooling. It does not prohibit running an external integration simulator such as WireMock in Docker; the application client and integration wiring remain real.
+The mocking prohibition applies to generated doubles and mocking frameworks; Testify assertions remain required. It does not prohibit running an external integration simulator such as WireMock in Docker; the application client and integration wiring remain real.
 
 ## Two Suites Only
 

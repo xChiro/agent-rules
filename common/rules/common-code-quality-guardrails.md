@@ -122,7 +122,7 @@ Reference: Martin Fowler's `Refactoring` uses small behavior-preserving transfor
 The clean-up gate must identify and complete the required refactoring; a findings-only review does not pass. The actual edit follows `common-sdd-refactor-lifecycle.workflow.md` and the language refactor adapter. Before production refactoring:
 
 1. Protect current behavior with existing characterization tests, the relevant unit suite, or the applicable integration scope; frontend component tests remain in their project scope.
-2. Ask for the refactor workflow approvals required by the repository's SDD gates.
+2. Confirm the refactor is within the approved plan; use the technical SDD checks without another human approval.
 3. Make one structural change at a time.
 4. Run focused tests after each change, then all affected tests and gates.
 5. Update the spec, task, traceability, history, documentation, and review report.

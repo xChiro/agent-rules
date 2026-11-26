@@ -1,19 +1,18 @@
 ---
 workflow_id: WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW
 trigger: manual
-description: "Reusable human review gate for actual RED evidence before each affected layer GREEN."
+description: "Automated scoped RED evidence check before each affected layer GREEN."
 ---
 
 # Common SDD Review Test Evidence Workflow
 
-Invoke this workflow after Gate 2 whenever an affected scope reaches RED and before production changes for that scope. Invoke it as Gate 3-DOMAIN, Gate 3-APPLICATION, or Gate 3-BOUNDARY. Approval for one scope does not authorize a later layer. Final security review is a separate mandatory validation gate handled by `common-sdd-security-gate.workflow.md`.
+Invoke this workflow after the single plan-and-test approval whenever an affected scope reaches RED and before production changes for that scope. Invoke it as Gate 3-DOMAIN, Gate 3-APPLICATION, or Gate 3-BOUNDARY. Gate 3 is an agent-executed evidence check, not a request for human approval. A passed check for one scope does not unlock a later layer. Security evidence joins the final review through `common-sdd-security-gate.workflow.md`.
 
-Load `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_TEST_ASSERTION_STRUCTURE`. Reject a test that uses the wrong level for the production responsibility, relies on manual QA as primary evidence, or places assertion APIs outside the test's `// Assert` section unless a documented repository/framework exception is approved.
+Load `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_TEST_ASSERTION_STRUCTURE`. Reject a test that uses the wrong level for the production responsibility, relies on manual QA as primary evidence, or places assertion APIs outside the test's `// Assert` section unless a documented repository/framework exception is included in the approved plan.
 
 ## Preconditions
 
-- Gate 1 approved the spec writes.
-- Gate 2 approved starting RED.
+- The single human plan approval covers the named spec, tests, production scope and verification plan.
 - `gate_scope: domain | application | boundary` is recorded.
 - The focused test for that scope exists and has a stable `TEST-*` ID.
 - `test_type`, `test_layer`, optional `integration_scope`, level rationale, standalone command, and mapped production files are recorded.
@@ -25,7 +24,7 @@ Load `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_TEST_ASSERTION_STRUCT
 
 ## Review Package
 
-Show the user:
+Inspect and record:
 
 - Spec, User Story, requirement, scenario, task, track, and test IDs.
 - Gate scope and the production layer this decision will authorize.
@@ -48,23 +47,9 @@ Show the user:
   - `GREEN`: the minimal production change and the passing command/result (complete after implementation).
   - `BLUE`: planned behavior-preserving production/test cleanup, value-object decision, `< 150` line inventory, design/architecture checks, and the final green result before final validation.
 
-## Gate 3-<SCOPE>: Approve Test Evidence Before That Scope GREEN
+## Gate 3-<SCOPE>: Verify Test Evidence Before That Scope GREEN
 
-Ask explicitly:
-
-```text
-The <domain|application|boundary> test evidence is written and RED.
-May I modify production code for this scope and continue to Green?
-```
-
-Do not edit, generate, or refactor production code until the user approves.
-
-If the user rejects the tests:
-
-1. Record the feedback in the selected profile's evidence artifact.
-2. Modify only the spec/test artifacts authorized by the feedback.
-3. Rerun the relevant RED tests.
-4. Show the updated evidence and ask again.
+The implementing agent records `passed | failed | blocked` with the command, expected and actual failure, mapped production files, and reason. Proceed to mapped GREEN only when the scoped check passes. No human prompt is made at this checkpoint. If the check fails, repair the test or harness within the approved plan and rerun RED. A material change to acceptance, trust boundary, risk, or production scope requires a revised plan and new plan approval.
 
 If the test passes before production code changes, investigate whether the behavior already exists, the assertion is weak, or the test is exercising the wrong boundary. Do not silently continue to Green.
 
@@ -74,8 +59,8 @@ If the test level is wrong, production already changed, the failure is caused by
 
 Record in L1 `change.md`, L2 `tasks.md`, or L3 `verification.md`:
 
-- Scoped Gate 3 name and request timestamp or history reference.
-- User decision and any requested test changes.
+- Scoped Gate 3 name, timestamp, automated result and reason.
+- Test or harness corrections within the approved plan.
 - Test IDs, commands, expected failure reason, final RED result, and prior layer-gate status.
 - Test type/layer/scope rationale, mapped production files, harness-only files, and manual-QA role.
 - Standalone clean-state result plus combined-suite result; record shuffle/repeat evidence when risk requires it.
@@ -84,4 +69,4 @@ Record in L1 `change.md`, L2 `tasks.md`, or L3 `verification.md`:
 
 ## Exit
 
-After explicit approval, return to the owning SDD workflow at Green. This workflow does not implement production code and does not redefine the User Story or acceptance criteria.
+After a passed technical check, return to the owning SDD workflow at Green. This workflow does not implement production code and does not redefine the User Story or acceptance criteria.

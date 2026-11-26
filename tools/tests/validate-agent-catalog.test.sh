@@ -30,6 +30,28 @@ if AGENT_CATALOG_ROOT="$cleanup_fixture_root" bash "$repo_root/tools/validate-ag
 fi
 rg -q "clean-up gate does not route $missing_route" "$tmp_dir/cleanup-stderr"
 
+lifecycle_fixture_root="$tmp_dir/lifecycle-catalog"
+mkdir -p "$lifecycle_fixture_root"
+cp -R "$repo_root/." "$lifecycle_fixture_root"
+missing_lifecycle_route='WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW'
+sed -i.bak "/$missing_lifecycle_route/d" "$lifecycle_fixture_root/common/workflows/common-sdd-change-lifecycle.workflow.md"
+if AGENT_CATALOG_ROOT="$lifecycle_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/lifecycle-stdout" 2>"$tmp_dir/lifecycle-stderr"; then
+  echo "FAIL: SDD lifecycle without specialized Gate 3 routing was accepted" >&2
+  exit 1
+fi
+rg -q "SDD change lifecycle does not route $missing_lifecycle_route" "$tmp_dir/lifecycle-stderr"
+
+roles_fixture_root="$tmp_dir/roles-catalog"
+mkdir -p "$roles_fixture_root"
+cp -R "$repo_root/." "$roles_fixture_root"
+missing_role_route='WORKFLOW-COMMON_SDD_VALIDATE_CHANGE_WORKFLOW'
+sed -i.bak "/$missing_role_route/d" "$roles_fixture_root/common/rules/common-agent-roles-and-handoffs.md"
+if AGENT_CATALOG_ROOT="$roles_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/roles-stdout" 2>"$tmp_dir/roles-stderr"; then
+  echo "FAIL: agent roles without final validation routing were accepted" >&2
+  exit 1
+fi
+rg -q "agent role contract does not route $missing_role_route" "$tmp_dir/roles-stderr"
+
 cqrs_fixture_root="$tmp_dir/cqrs-catalog"
 mkdir -p "$cqrs_fixture_root"
 cp -R "$repo_root/." "$cqrs_fixture_root"
@@ -90,4 +112,24 @@ if AGENT_CATALOG_ROOT="$context_gate_fixture_root" bash "$repo_root/tools/valida
 fi
 rg -q 'does not route the final context-snapshot gate' "$tmp_dir/context-gate-stderr"
 
-echo "PASS: catalog validator rejects legacy lifecycle wording, incomplete clean-up/CQRS routing, missing React ESLint discipline, TDD production-lock/BLUE regressions, and missing conditional context routing"
+application_first_fixture_root="$tmp_dir/application-first-catalog"
+mkdir -p "$application_first_fixture_root"
+cp -R "$repo_root/." "$application_first_fixture_root"
+printf '\n- Application RED after the domain gate.\n' >> "$application_first_fixture_root/common/rules/common-agent-roles-and-handoffs.md"
+if AGENT_CATALOG_ROOT="$application_first_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/application-first-stdout" 2>"$tmp_dir/application-first-stderr"; then
+  echo "FAIL: obsolete Domain-first implementation order was accepted" >&2
+  exit 1
+fi
+rg -q 'catalog contains obsolete Domain-first implementation order' "$tmp_dir/application-first-stderr"
+
+go_assertions_fixture_root="$tmp_dir/go-assertions-catalog"
+mkdir -p "$go_assertions_fixture_root"
+cp -R "$repo_root/." "$go_assertions_fixture_root"
+printf '\n- Do not use `require.NoError(t, err)`; prefer manual error checks.\n' >> "$go_assertions_fixture_root/languages/go/rules/go-clean-code.md"
+if AGENT_CATALOG_ROOT="$go_assertions_fixture_root" bash "$repo_root/tools/validate-agent-catalog.sh" >"$tmp_dir/go-assertions-stdout" 2>"$tmp_dir/go-assertions-stderr"; then
+  echo "FAIL: obsolete Go error-assertion policy was accepted" >&2
+  exit 1
+fi
+rg -q 'catalog contains obsolete Go error-assertion policy' "$tmp_dir/go-assertions-stderr"
+
+echo "PASS: catalog validator rejects legacy lifecycle, routing, quality, TDD/BLUE, context, Application-first, and Go assertion regressions"

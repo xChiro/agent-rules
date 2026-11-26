@@ -34,7 +34,7 @@ Required for a production or executable behavior change:
 - typecheck/lint/build and relevant accessibility checks;
 - RED → GREEN → BLUE evidence when production behavior changes; a standalone `red-green-blue.md` is optional when the risk-profile artifact already contains it.
 
-E2E, mutation, security, and full HTTP integration are conditional on the touched boundary. The common SDD approval sequence still applies to behavior changes; risk selects additional evidence, not permission to edit production code before the corresponding inside-out RED and scoped Gate 3.
+E2E, mutation, security, and full HTTP integration are conditional on the touched boundary. The two human SDD approvals and technical checks still apply to behavior changes; risk selects additional evidence, not permission to edit production code before the corresponding inside-out RED and scoped Gate 3.
 
 ### L2 — Business, API, Persistence, Orchestration, Or Integration Behavior
 
@@ -73,7 +73,7 @@ Required:
 | Gate | L0 | L1 | L2 | L3 |
 | --- | --- | --- | --- | --- |
 | SDD artifact profile | none | one compact `change.md` | four standard files | L2 plus governed evidence |
-| Gate 1–3 | no for catalog-only work; required if behavior emerges | required for production behavior | required | required |
+| plan approval and technical RED checks | no for catalog-only work; required if behavior emerges | required for production behavior | required | required |
 | Final validation review | no | required for active changes | required | required |
 | BDD acceptance | no | when behavior changes | required | required |
 | Unit/component RED | no | required for behavior changes | required | required |

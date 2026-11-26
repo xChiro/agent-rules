@@ -41,7 +41,7 @@ Create the unit test file in `tests/unit/{domain}/application/{use_case}/` using
 
 ### Mandatory Requirements
 - **Test toolchain**: MUST use Go's standard `testing` package for the runner, `testify/assert` or `testify/require` for assertions, and hand-written doubles; production APIs under test may be imported, but no generated mocks or mocking frameworks
-- **Error assertions**: MUST NOT use `require.NoError(t, err)`; use an explicit context-rich `if err != nil` check with `t.Fatalf` when continuation is unsafe, or `assert.NoError` when continuation is safe
+- **Error assertions**: Apply `RULE-GO_TEST_ASSERTIONS`; use `require.NoError(t, err)` before dependent checks, or `assert.NoError` when continuation is safe. Replace manual assertion branches with direct assert/require calls
 - **Test doubles**: Hand-write only the outgoing-port stubs, fakes, spies, or mocks required by the scenario
 - **File size limit**: <150 physical lines per test file
 - **Function size limit**: ≤20 lines per test function

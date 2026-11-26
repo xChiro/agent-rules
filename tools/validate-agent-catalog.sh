@@ -153,6 +153,66 @@ for required_cleanup_route in "${required_cleanup_routes[@]}"; do
   rg -q "$required_cleanup_route" "$cleanup_gate" || fail "clean-up gate does not route $required_cleanup_route"
 done
 
+lifecycle_workflow="$repo_root/common/workflows/common-sdd-change-lifecycle.workflow.md"
+required_lifecycle_routes=(
+  WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW
+  WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW
+  WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW
+  WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_COVERAGE_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_MUTATION_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_CRITICAL_E2E_WORKFLOW
+  WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW
+  WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW
+  WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW
+  WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW
+  WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW
+  WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW
+)
+for required_lifecycle_route in "${required_lifecycle_routes[@]}"; do
+  rg -Fq "$required_lifecycle_route" "$lifecycle_workflow" \
+    || fail "SDD change lifecycle does not route $required_lifecycle_route"
+done
+
+spec_workflow="$repo_root/common/workflows/common-sdd-spec.workflow.md"
+required_spec_routes=(
+  WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW
+  WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW
+  WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW
+  WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW
+  WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW
+  WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW
+)
+for required_spec_route in "${required_spec_routes[@]}"; do
+  rg -Fq "$required_spec_route" "$spec_workflow" \
+    || fail "SDD spec workflow does not route $required_spec_route"
+done
+
+role_contract="$repo_root/common/rules/common-agent-roles-and-handoffs.md"
+required_role_routes=(
+  WORKFLOW-COMMON_SDD_SPEC_WORKFLOW
+  WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW
+  WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW
+  WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW
+  WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW
+  WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_COVERAGE_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_MUTATION_GATE_WORKFLOW
+  WORKFLOW-COMMON_SDD_CRITICAL_E2E_WORKFLOW
+  WORKFLOW-COMMON_SDD_VALIDATE_CHANGE_WORKFLOW
+  WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW
+  WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW
+  WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW
+  WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW
+  WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW
+)
+for required_role_route in "${required_role_routes[@]}"; do
+  rg -Fq "$required_role_route" "$role_contract" \
+    || fail "agent role contract does not route $required_role_route"
+done
+
 cqrs_granularity_surfaces=(
   common/rules/common-architecture-guardrails.md
   languages/go/rules/go-clean-architecture.md
@@ -296,6 +356,47 @@ rg -Fq 'L1 production change has no compact specs/changes/active/<change>/change
   || fail "SDD validator does not enforce the compact L1 profile"
 rg -Fq 'L3 change has no exhaustive traceability.yaml' "$change_validator" \
   || fail "SDD validator does not reserve exhaustive traceability for L3"
+
+for application_first_surface in \
+  common/rules/common-inside-out-development.md \
+  common/rules/common-sdd-agentic-discipline.md \
+  common/workflows/common-sdd-change-lifecycle.workflow.md \
+  languages/go/workflows/go-sdd-implement-change.workflow.md \
+  languages/csharp/workflows/csharp-sdd-implement-change.workflow.md \
+  tools/windsurf/global-rules.md; do
+  rg -q 'Application RED first' "$repo_root/$application_first_surface" \
+    || fail "$application_first_surface does not require Application RED first"
+done
+if rg -n 'Domain RED first|Application RED after the domain gate|order backend work Domain -> Application|Domain RED/GREEN/BLUE.*(then Application RED|→ Application RED)|Open layers in order: domain, application' \
+  "$repo_root/common" "$repo_root/languages" "$repo_root/tools/windsurf/global-rules.md"; then
+  fail "catalog contains obsolete Domain-first implementation order"
+fi
+
+go_assertion_surfaces=(
+  languages/go/rules/go-business-logic-unit-tests.md
+  languages/go/rules/go-clean-code.md
+  languages/go/rules/go-use-cases.md
+  languages/go/rules/go-test-suites.md
+  languages/go/rules/go-http-integration-tests.md
+  languages/go/skills/go-backend-senior-skill.md
+  languages/go/skills/go-business-logic-testing-skill.md
+  languages/go/workflows/go-sdd-implement-change.workflow.md
+  common/rules/common-test-assertion-structure.md
+  common/workflows/common-sdd-refactor-unit-tests.workflow.md
+  common/workflows/common-sdd-migrate-legacy-tests.workflow.md
+  tools/windsurf/global-rules.md
+)
+for go_assertion_surface in "${go_assertion_surfaces[@]}"; do
+  rg -Fq 'RULE-GO_TEST_ASSERTIONS' "$repo_root/$go_assertion_surface" \
+    || fail "$go_assertion_surface does not apply the canonical Go assertion policy"
+done
+if rg -n 'Do not use `require\.NoError|MUST NOT use `require\.NoError|never `require\.NoError|idiomatic assertion form' \
+  "$repo_root/common" "$repo_root/languages/go"; then
+  fail "catalog contains obsolete Go error-assertion policy"
+fi
+if rg -n '^[[:space:]]+t\.(Errorf?|Fatalf?)\(' "$repo_root/languages/go"; then
+  fail "Go test examples contain manual failure assertions instead of Testify"
+fi
 
 if [[ "$catalog_failed" -ne 0 ]]; then
   exit 1

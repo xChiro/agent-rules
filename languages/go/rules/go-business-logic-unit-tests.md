@@ -27,7 +27,7 @@ See `go-test-suites.md` for test suite tags. Unit tests should run by default wi
 
 ## acceptance behavior Coverage Objective
 
-Use BDD plus TDD to drive implementation from actor-visible behavior into focused domain/application unit tests. Specify acceptance first, implement domain and application from unit RED/GREEN cycles, then prove the complete behavior at the executable boundary.
+Use BDD plus TDD to drive implementation from actor-visible behavior into focused domain/application unit tests. Specify acceptance first, start Application unit RED, derive demanded Domain cycles, and complete Application GREEN/BLUE, then prove the complete behavior at the executable boundary.
 
 Coverage target:
 
@@ -47,9 +47,9 @@ Coverage target:
 ## Approved Go Test Toolchain (MANDATORY)
 
 - Use Go's `testing` package for the unit-test runner, `github.com/stretchr/testify/assert`/`require` for assertions, and hand-written doubles for outgoing ports. Importing a production API under test remains allowed.
-- Do not use `require.NoError(t, err)`. Prefer `if err != nil { t.Fatalf("context: %v", err) }` when later assertions require a valid result; use `assert.NoError` only when the test can continue safely after the error.
+- Apply `RULE-GO_TEST_ASSERTIONS`: use `require.NoError(t, err)` when later assertions require a valid result; use `assert.NoError` only when continuation is safe. Replace manual assertion branches with direct assert/require calls.
 - Do not add GoMock, Mockery, generated mocks, or third-party mocking frameworks. `testify/assert` and `testify/require` are the approved assertion libraries.
-- In `// Assert`, compare expected and actual values explicitly and call `t.Error`, `t.Errorf`, `t.Fatal`, or `t.Fatalf` on mismatch.
+- In `// Assert`, use focused Testify assertions for expected values, error identity, state, and observable interactions; use require for prerequisites and assert for independent checks.
 - Domain tests use real entities/value objects and normally no doubles.
 - Application tests use small hand-written stubs, fakes, spies, or mocks only for outgoing application-owned ports.
 - Object Mothers and builders return fresh deterministic values; they do not assert, call production behavior, or share mutable state.
@@ -172,15 +172,9 @@ func Test_given_valid_data_when_enrolling_member_then_success(t *testing.T) {
     response, err := useCase.Execute(context.Background(), request)
 
     // Assert
-    if err != nil {
-        t.Fatalf("Execute() error = %v, want nil", err)
-    }
-    if response.MemberID == "" {
-        t.Error("Execute() MemberID is empty, want a generated ID")
-    }
-    if got := len(doubles.CreateCmd.Calls); got != 1 {
-        t.Errorf("CreateCmd calls = %d, want 1", got)
-    }
+    require.NoError(t, err, "enroll member")
+    assert.NotEmpty(t, response.MemberID)
+    assert.Len(t, doubles.CreateCmd.Calls, 1)
 }
 
 // Test Data Builder (fixtures/builders.go)

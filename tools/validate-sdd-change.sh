@@ -357,7 +357,7 @@ layer_status() {
   sed -nE "s/^[[:space:]-]*${layer}:[[:space:]]*(affected|not_affected)[[:space:]]*$/\\1/p" "$plan_file" | head -1
 }
 
-validate_domain_first_plan() {
+validate_business_model_plan() {
   local plan_file="$1"
   local domain_status
   local status
@@ -393,6 +393,9 @@ validate_inside_out_tasks() {
   local layers=()
   local outer_affected=0
   local boundary_status
+  local core_started=0
+  local domain_started=0
+  local application_status
 
   [[ -f "$task_file" ]] || { fail "inside-out task file does not exist: $task_file"; return; }
   if [[ -f "$routing_file" ]]; then
@@ -405,11 +408,27 @@ validate_inside_out_tasks() {
   done < <(rg -o 'development_layer:[[:space:]`]*(domain|application|boundary|infrastructure|interface|composition|verification|documentation)' "$task_file" | sed -E 's/.*(domain|application|boundary|infrastructure|interface|composition|verification|documentation)$/\1/')
 
   [[ "${#layers[@]}" -gt 0 ]] || { fail "$task_file has no development_layer declarations"; return; }
+  application_status="$(layer_status application "$plan_file")"
+  if [[ "$application_status" == "affected" ]]; then
+    printf '%s\n' "${layers[@]}" | rg -q '^application$' \
+      || fail "$task_file has affected Application without an Application RED task"
+  fi
 
   for layer in "${layers[@]}"; do
     case "$layer" in
-      domain) rank=1 ;;
-      application) rank=2 ;;
+      domain)
+        if [[ "$core_started" -eq 0 && "$application_status" == "affected" ]]; then
+          fail "$task_file must start with Application RED before Domain when application is affected"
+        fi
+        core_started=1
+        domain_started=1
+        rank=2
+        ;;
+      application)
+        core_started=1
+        rank=1
+        [[ "$domain_started" -eq 1 ]] && rank=2
+        ;;
       boundary) rank=3 ;;
       infrastructure) rank=4 ;;
       interface) rank=5 ;;
@@ -417,7 +436,7 @@ validate_inside_out_tasks() {
       verification|documentation) continue ;;
     esac
     if (( rank < last_rank )); then
-      fail "$task_file violates domain -> application -> boundary -> infrastructure -> interface -> composition order at $layer"
+      fail "$task_file violates Application RED -> demanded Domain -> Application completion -> boundary -> infrastructure -> interface -> composition order at $layer"
       break
     fi
     last_rank="$rank"
@@ -466,14 +485,14 @@ validate_backend_sdd_content() {
     [[ -n "$plan_file" ]] && plan_files+=("$plan_file")
   done < <(changed_paths_matching 'specs/changes/active/*/design.md')
 
-  [[ "${#plan_files[@]}" -gt 0 ]] || { fail "backend production change has no changed design.md with domain-first evidence"; return; }
+  [[ "${#plan_files[@]}" -gt 0 ]] || { fail "backend production change has no changed design.md with business-model evidence"; return; }
 
   for plan_file in "${plan_files[@]}"; do
     feature_dir="${plan_file%/design.md}"
     task_file="$feature_dir/tasks.md"
     routing_file="$feature_dir/workflow-routing.md"
     printf '%s\n' "${changed_files[@]}" | rg -Fxq "$task_file" || { fail "$feature_dir has no changed tasks.md"; continue; }
-    validate_domain_first_plan "$plan_file"
+    validate_business_model_plan "$plan_file"
     if [[ "$(layer_status domain "$plan_file")" == "affected" ]]; then
       rg -qi 'invariant' "$plan_file" || fail "$feature_dir has domain: affected without invariants in design.md"
     fi

@@ -23,7 +23,7 @@ For `lambda-rest-endpoint`, also load `WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW`
 ## Execution Order
 
 1. Record this workflow as primary and the common REST/Lambda workflows as supporting on the exact task; create `workflow-routing.md` only when routing is ambiguous.
-2. Write the abstract BDD scenario and obtain Gate 1 before spec writes; obtain Gate 2 before RED.
+2. Write the abstract BDD scenario and obtain the single plan-and-test approval before spec writes; use the existing plan approval before RED.
 3. Model the resource, method, DTOs, errors, auth context, pagination/idempotency, compatibility, and OpenAPI/schema through the common REST workflow.
 4. Complete affected Domain and Application RED/GREEN/BLUE cycles first; pass `LAYER-GATE-APPLICATION`. Application tests use the standard `testing` toolchain and hand-written outgoing-port doubles only.
 5. Create the smallest public HTTP RED from the approved scenario, or the use-case-driven Infrastructure RED when an adapter/resource is the affected boundary. Record the test type/scope, expected failure, and mapped production files; invoke Gate 3-BOUNDARY.

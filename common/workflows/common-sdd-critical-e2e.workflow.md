@@ -38,7 +38,7 @@ For the named frontend-only route, map changed executable unit/component tests t
 
 - Apply `RULE-COMMON_TEST_ASSERTION_STRUCTURE`; keep all assertion APIs in the test's `// Assert` section.
 - Apply `RULE-COMMON_TEST_LAYER_ISOLATION`; the critical boundary owns its environment and state and cannot require a unit or component test to prepare it.
-- Add or update the critical Gherkin scenario after Gate 2.
+- Add or update the critical Gherkin scenario after the single plan approval.
 - Implement the smallest executable E2E test for the scenario.
 - Run it and capture a meaningful RED result before production behavior changes whenever the harness supports it.
 - If the test cannot be RED first because the existing journey is already green, record a characterization baseline and explain the exception.

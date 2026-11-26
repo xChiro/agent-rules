@@ -17,6 +17,7 @@ Every handoff identifies:
 - owned files/modules/contracts and explicit must-not-touch boundaries;
 - decisions, assumptions, blockers, commands, test evidence, and next action;
 - spec/traceability links and the receiving agent's acceptance status.
+- governing lifecycle, one task-level `primary_workflow`, and applicable `supporting_workflows`, always recorded by canonical workflow ID.
 
 Handoffs are conditional and append-only under `specs/changes/active/<change-id>/handoffs/`. Create them only for an actual ownership transfer or L3 independent review; compact single-agent work records evidence in its risk-profile artifact.
 
@@ -24,13 +25,20 @@ When context usage reaches 60%, create a context continuation handoff under `han
 
 ## Architect
 
+Workflow routing:
+
+- invoke `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW` for ownership, risk, active-delta planning, and plan approval;
+- invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` for business value, examples, and acceptance meaning;
+- govern the plan with `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and select exactly one implementation primary for each executable task: `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW`, or `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW`;
+- record boundary/provider workflows as supporting IDs only when their trigger applies.
+
 Owns:
 
 - read-only diagnosis and change classification;
 - User Story, requirements, scenarios, architecture boundaries, risk, tasks, tracks, and workflow routing;
 - explicit Clean Architecture/CQRS/SOLID impact and non-goals;
 - discovery impact analysis and any approved `spec-adjustment-request`;
-- Gate 1 proposal and handoff to Tester.
+- plan approval proposal and handoff to Tester.
 
 Must not:
 
@@ -43,14 +51,20 @@ Handoff output: approved plan, risk level, owned boundaries, test strategy, and 
 
 ## Tester
 
+Workflow routing:
+
+- consume the scenarios produced by `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` before executable RED;
+- follow the selected implementation primary and its supporting boundary workflow when choosing the lowest correct test layer;
+- invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW` after every affected RED as Gate 3-DOMAIN, Gate 3-APPLICATION, or Gate 3-BOUNDARY before handoff to Coder.
+
 Owns:
 
 - abstract BDD/acceptance scenario evidence before executable tests;
-- Domain RED first when domain policy is affected;
-- Application RED after the domain gate, using only hand-written doubles for outgoing ports;
+- Application RED first whenever use-case behavior is affected;
+- Domain RED driven by that Application need, using real Domain values; Application uses only hand-written outgoing-port doubles and stays open until required Domain cycles pass;
 - executable HTTP/message/component RED only after `LAYER-GATE-APPLICATION` when the boundary applies;
 - deterministic fixtures, hand-written fakes/spies, isolation, and `TEST-*` traceability;
-- Gate 2 preparation and scoped Gate 3-DOMAIN, Gate 3-APPLICATION, or Gate 3-BOUNDARY evidence.
+- technical review preparation and scoped Gate 3-DOMAIN, Gate 3-APPLICATION, or Gate 3-BOUNDARY evidence.
 
 Must not:
 
@@ -60,14 +74,20 @@ Must not:
 - mock away the boundary the test is supposed to prove;
 - claim GREEN from a compile-only or shallow test.
 
-Handoff output: failing tests, commands, intended failure explanation, fixtures, and `TESTER -> CODER` approval request.
+Handoff output: failing tests, commands, intended failure explanation, fixtures, and `TESTER -> CODER` technical check result.
 
 ## Coder
+
+Workflow routing:
+
+- execute only the task's recorded implementation primary and applicable supporting REST, Lambda, SNS, SQS, API-client, pipeline, migration, or refactor workflow;
+- after GREEN/BLUE convergence, invoke `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` through the documentation gate and `WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW`;
+- invoke `WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW` for the final L1-L3 scope review, `WORKFLOW-COMMON_SDD_COVERAGE_GATE_WORKFLOW` when selected by the risk matrix, `WORKFLOW-COMMON_SDD_MUTATION_GATE_WORKFLOW` for L2 non-trivial logic/L3, and `WORKFLOW-COMMON_SDD_CRITICAL_E2E_WORKFLOW` for L3; resolve their findings before handoff.
 
 Owns:
 
 - the smallest production change after the corresponding scoped Gate 3;
-- Domain GREEN before Application GREEN, followed by infrastructure, delivery interface, and composition/IaC only after the core gate;
+- demand-driven Domain GREEN/BLUE after Application RED, then Application GREEN/BLUE; infrastructure, delivery interface, and composition/IaC follow only after the core gate;
 - preserving the approved architecture and public contract;
 - GREEN implementation, DTO/adapter boundaries, and test-driven refactoring;
 - mandatory production/test BLUE refactoring and updated RED → GREEN → BLUE evidence.
@@ -83,6 +103,12 @@ Must not:
 Handoff output: production diff, GREEN results, BLUE production/test refactor summary, value-object and architecture decisions, `< 150` line inventory, post-BLUE results, residual risk, and `CODER -> REVIEWER` request.
 
 ## Reviewer
+
+Workflow routing:
+
+- independently review the completed documentation, clean-up, security, coverage, mutation, and critical-E2E workflow evidence required by risk; reject missing or stale gate evidence;
+- invoke `WORKFLOW-COMMON_SDD_VALIDATE_CHANGE_WORKFLOW` for deterministic policy validation;
+- invoke `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` only after findings and specialized gates converge; that workflow owns the final human approval request before consolidation.
 
 Owns:
 
@@ -104,9 +130,9 @@ Handoff output: review findings, evidence links, required actions, and `REVIEWER
 
 ## Role Transition Rules
 
-- Architect → Tester requires Gate 1 approval.
-- Tester → Coder is repeated per affected scope and requires the corresponding Gate 3 approval with actual RED evidence.
+- Architect → Tester requires the single plan-and-test approval from `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW`.
+- Tester → Coder is repeated per affected scope and requires a passed technical check from `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW` with actual RED evidence.
 - A handoff for infrastructure, delivery interface, or composition additionally requires `LAYER-GATE-APPLICATION` and Gate 3-BOUNDARY when outer behavior changes.
 - Coder → Reviewer requires GREEN, refactor, security, mutation/E2E, and coverage evidence appropriate to the risk level.
-- Reviewer → final validation requires all findings resolved or explicitly accepted by the authorized owner; human review remains required.
+- Reviewer → final validation requires all findings resolved or explicitly accepted by the authorized owner, followed by `WORKFLOW-COMMON_SDD_VALIDATE_CHANGE_WORKFLOW` and `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW`; human review remains required.
 - A rejected handoff returns only to the role that owns the missing evidence; it does not skip backward gates.

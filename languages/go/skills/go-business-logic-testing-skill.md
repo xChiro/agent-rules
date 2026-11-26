@@ -15,7 +15,7 @@ Load this skill only for Go Domain/Application test work after `RULE-COMMON_SDD_
 
 Use ATDD plus TDD for backend business behavior. Capture expected business behavior with focused tests before changing production logic. Start from the actor-visible outcome, then implement the smallest useful behavior and refactor with tests passing.
 
-Use Go's standard `testing` package for the runner and `github.com/stretchr/testify/assert`/`require` for assertions. Do not use `require.NoError(t, err)`; prefer an explicit context-rich `if err != nil` check with `t.Fatalf` when continuation is unsafe, or `assert.NoError` when continuation is safe. Keep all assertion calls, including `assert.*`, other `require.*`, and `t.Error`/`t.Fatalf`, in the final `// Assert` section. Setup, fixtures, doubles, and action helpers return values/errors; they never assert. Production APIs under test may be imported; do not use generated mocks or mocking frameworks in unit tests. Integration tests may run external simulators such as WireMock in Docker.
+Apply `RULE-GO_TEST_ASSERTIONS`: use Go's standard `testing` runner and `github.com/stretchr/testify/assert`/`require` for assertions. Use `require.NoError(t, err)` when subsequent assertions need a successful result; use `assert.NoError` only when continuation is safe. Use direct library assertions instead of manual failure branches, and keep all assertions in the final `// Assert` section. Setup, fixtures, doubles, and action helpers return values/errors; they never assert. Production APIs under test may be imported; do not use generated mocks or mocking frameworks in unit tests. Integration tests may run external simulators such as WireMock in Docker.
 
 Apply `RULE-COMMON_TEST_LAYER_ISOLATION`: run focused Domain, Application, and Boundary commands independently with `-count=1`; no command consumes another layer's fixtures, process, cache, output, or mutable state. The full suite is combined regression evidence only.
 Apply `RULE-COMMON_TEST_DATA_AND_DOUBLE_PATTERNS`: use fresh Object Mothers/Test Data Builders, focused SUT factories, scoped fixtures, and outgoing-port doubles only.
@@ -23,8 +23,8 @@ Apply `RULE-COMMON_TEST_DATA_AND_DOUBLE_PATTERNS`: use fresh Object Mothers/Test
 ## TDD Cycle
 
 1. ATDD frame: state the actor, acceptance outcome, and observable behavior.
-2. Domain RED/GREEN/BLUE when an invariant changes; pass `LAYER-GATE-DOMAIN` only after production and test refactoring remains green.
-3. Application RED/GREEN/BLUE with hand-written outgoing-port doubles; pass `LAYER-GATE-APPLICATION` only after production and test refactoring remains green.
+2. Application RED first with hand-written outgoing-port doubles; review Gate 3-APPLICATION and keep the use-case task open while required Domain behavior is missing.
+3. Derive required Domain RED/GREEN/BLUE from that use case, review Gate 3-DOMAIN, and pass `LAYER-GATE-DOMAIN`; then resume Application GREEN/BLUE and pass `LAYER-GATE-APPLICATION`. Domain-only changes record `application: not_affected`.
 4. When outer production is affected, create executable Boundary RED, then implement infrastructure, delivery, and module-owned composition in order; otherwise keep Boundary GREEN and `not_affected`.
 5. Complete BLUE for each layer: refactor production and tests, introduce/reuse Value Objects only for real domain invariants, preserve Clean Architecture/CQRS, and keep changed maintained source/test files `< 150` physical lines.
 

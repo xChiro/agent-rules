@@ -17,9 +17,9 @@ Before editing a production file for a behavior partition, the agent must have:
 3. the exact standalone test command and expected failure reason;
 4. executable test code that was run and is RED for the intended missing behavior;
 5. evidence that mapped production files are unchanged for the current cycle; and
-6. the scoped Gate 3 approval required by the owning lifecycle.
+6. the scoped Gate 3 technical result required by the owning lifecycle.
 
-The approved RED unlocks only the production files and behavior mapped to that cycle. If GREEN requires an unplanned production responsibility, stop, keep production unchanged, add a new test-first cycle, and obtain the applicable evidence approval. Do not pre-create production types, interfaces, DTOs, schemas, services, handlers, adapters, components, hooks, configuration, or wiring “for the next test.”
+A passed technical RED check unlocks only the production files and behavior mapped to that cycle. If GREEN requires an unplanned production responsibility, stop, keep production unchanged, add a new test-first cycle, and pass the applicable technical RED check. Do not pre-create production types, interfaces, DTOs, schemas, services, handlers, adapters, components, hooks, configuration, or wiring “for the next test.”
 
 A test may initially fail to compile only when the missing production symbol is the intended behavior boundary, the failure is narrow and recorded, and the rest of the test is valid. Toolchain, syntax, fixture, environment, or unrelated compilation failures are invalid RED.
 
@@ -47,11 +47,11 @@ Do not choose a unit test for framework wiring, persistence, serialization, rout
 
 ## RED → GREEN → BLUE (Refactor) Micro-Cycle
 
-Execute one behavior partition at a time:
+Execute one behavior partition at a time. For backend slices, apply `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: Application RED starts first; a required Domain responsibility opens its own nested RED/GREEN/BLUE before Application completion. Record the pending Application task and resume it after the Domain gate, with each scope retaining its own Gate 3 and evidence:
 
 1. **Classify** — record `test_type`, layer/scope, test path, standalone command, expected failure, mapped production files, and why this is the lowest correct level.
 2. **RED** — write only the test and minimum behavior-free harness, run it independently from clean state, and confirm the actual failure matches the expected missing behavior.
-3. **Review** — invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW`; production remains locked until its scoped approval.
+3. **Review** — invoke `WORKFLOW-COMMON_SDD_REVIEW_TEST_EVIDENCE_WORKFLOW`; production remains locked until its scoped technical check passes.
 4. **GREEN** — write the smallest mapped production change that makes the current test pass. Do not add behavior for later scenarios.
 5. **Verify GREEN** — run the focused test, then the affected standalone layer/scope command. Both must pass.
 6. **BLUE (Refactor)** — refactor the mapped production code and its tests while behavior remains green. Remove duplication, dead code, primitive obsession, mixed responsibilities, and boundary leaks; improve business names and cohesion; keep every in-scope maintained source, test, configuration, CI, and script file below 150 physical lines.
@@ -81,7 +81,7 @@ For every production file changed, the selected risk profile must identify:
 - `test_id`, `test_type`, `test_layer`, and optional `integration_scope`;
 - test file and standalone command;
 - expected and actual RED reason;
-- scoped Gate 3 decision;
+- scoped Gate 3 technical result;
 - mapped production files;
 - focused and layer/scope GREEN commands;
 - BLUE production/test refactor summary;

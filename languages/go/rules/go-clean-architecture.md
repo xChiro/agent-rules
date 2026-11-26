@@ -26,7 +26,7 @@ See `go-advanced-practices.md` for advanced Go techniques and the evidence requi
 **Interface**: HTTP/gRPC/Lambda/message delivery adapters
 **Composition**: DI, router/consumer registration, configuration, and IaC; implemented last
 
-**Development Rule**: Production opens inside-out. Domain and application gates must pass before conditional executable boundary RED and before affected infrastructure/interface/composition production code.
+**Development Rule**: Start with Application RED, derive required Domain RED/GREEN/BLUE, then complete Application GREEN/BLUE. Domain and application gates must pass before conditional executable boundary RED and before affected infrastructure/interface/composition production code.
 
 **Module DI Rule**: Each business module owns a `di` package outside its inner layers and exposes one module initializer/output. The executable root aggregates modules only; Domain, Application, Infrastructure, and Interface packages never import the module DI package.
 

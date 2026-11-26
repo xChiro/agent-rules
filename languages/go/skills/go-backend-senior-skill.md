@@ -29,7 +29,7 @@ Use the existing backend style in the current repository.
 - Constructors are `NewType(...) (*Type, error)` or `NewType(...) Type` depending on validation.
 - Use cases expose `Execute(ctx context.Context, request Request) (Response, error)` or `Execute(ctx, request) error`.
 - Name use case types with agent nouns such as `PartyCreator`, `MemberEnroller`, or `OrderCanceller`; avoid `*UseCase`, `*Service`, and `*Handler` for the Application orchestrator.
-- Tests use Go's standard `testing` runner with `testify/assert` or `testify/require` assertions, `Test_given_condition_when_action_then_result`, exact `// Arrange`, `// Act`, and `// Assert` comments, a one-line single-statement Act, `t.Parallel()`, setup helpers, builders, and focused hand-written outgoing-port doubles; production APIs under test may be imported. Do not use `require.NoError(t, err)`; use an explicit context-rich error check and `t.Fatalf` when continuation is unsafe, or `assert.NoError` when continuation is safe.
+- Tests use Go's standard `testing` runner with `testify/assert` or `testify/require` assertions, `Test_given_condition_when_action_then_result`, exact `// Arrange`, `// Act`, and `// Assert` comments, a one-line single-statement Act, `t.Parallel()`, setup helpers, builders, and focused hand-written outgoing-port doubles; production APIs under test may be imported. Apply `RULE-GO_TEST_ASSERTIONS`: use `require.NoError(t, err)` when continuation requires success and `assert.NoError` only when safe; replace manual failure branches with direct assert/require calls.
 - Prefer fresh Object Mothers/Test Data Builders and focused SUT factories; fixtures own lifecycle, and test helpers never assert or contain business policy.
 - Prefer sentinel domain/application errors for business cases; wrap technical failures with `fmt.Errorf("failed to ...: %w", err)`.
 - Keep DTOs without infrastructure tags in application. Put transport or persistence tags in interface/infrastructure DTOs only.
@@ -65,7 +65,7 @@ Before adding strategy, worker pool, functional options, generic helpers, event 
 1. Use BDD to frame actor-visible behavior and acceptance outcome without creating outer test code yet.
 2. Drive changed domain invariants with the standard `testing` runner and pass `LAYER-GATE-DOMAIN`.
 3. Drive use-case orchestration with the standard `testing` runner and hand-written outgoing-port doubles; pass `LAYER-GATE-APPLICATION`.
-4. When outer production is affected, create executable HTTP/message RED and obtain Gate 3-BOUNDARY; otherwise run existing boundary evidence GREEN.
+4. When outer production is affected, create executable HTTP/message RED and pass technical Gate 3-BOUNDARY; otherwise run existing boundary evidence GREEN.
 5. Add infrastructure adapters, delivery interfaces, and composition/DI/IaC in that order.
 6. Make boundary evidence GREEN through real local resources, then complete mandatory BLUE for production and tests while green.
 7. Maintain 90%+ aggregate project-wide production coverage; domain/application unit coverage must also remain at least 90%, and integration tests do not replace core coverage.

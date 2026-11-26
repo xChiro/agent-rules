@@ -52,7 +52,7 @@ Keep one double per outgoing port when useful. Do not mock domain objects, the S
 
 ## Language Adaptation
 
-- Go uses fresh `Mother...`/`New...` functions or small builder structs, the standard `testing` runner, approved `testify` assertions, and hand-written outgoing-port doubles. Test helpers return data/errors and never call `t.Error`, `t.Fatal`, `assert`, or `require`.
+- Go uses fresh `Mother...`/`New...` functions or small builder structs, the standard `testing` runner, Testify assert/require per `RULE-GO_TEST_ASSERTIONS` (including `require.NoError` before dependent checks), and hand-written outgoing-port doubles. Test helpers return data/errors and never call `t.Error`, `t.Fatal`, `assert`, or `require`.
 - C# uses fresh `Mother...` methods, immutable records/value objects where appropriate, small Test Data Builder classes or methods, explicit SUT factories, and manual fakes/stubs/spies for application ports. `WebApplicationFactory`, Testcontainers, and the real composition root belong to integration tests; infrastructure integration invokes the use case with real adapters and local resources.
 - TypeScript/React/Web uses typed factory functions or Object Mothers returning fresh objects, small builders for variants, Testing Library/user-event or the repository's equivalent for observable interaction, and a controlled HTTP simulator for client boundaries. Do not assert component internals, hook call counts, or implementation order.
 

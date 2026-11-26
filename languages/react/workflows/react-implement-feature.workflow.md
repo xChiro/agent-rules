@@ -8,7 +8,7 @@ description: "Standard workflow for implementing React features using feature-ba
 
 ## SDD Baseline
 
-This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns Gates 1–3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After Gate 2, classify the lowest correct frontend test, create the smallest BDD-linked RED, apply the common test assertion/data rules, obtain Gate 3, implement only the mapped minimum GREEN, and complete mandatory BLUE for production and tests while tests stay green. Do not duplicate or reorder the parent lifecycle here.
+This workflow specializes `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and applies `RULE-COMMON_TEST_FIRST_DEVELOPMENT`; the parent owns the single plan approval and technical Gate 3, the final evidence review, spec artifacts, routing, documentation, clean-up, security, coverage, and convergence. After the single plan approval, classify the lowest correct frontend test, create the smallest BDD-linked RED, apply the common test assertion/data rules, pass technical Gate 3, implement only the mapped minimum GREEN, and complete mandatory BLUE for production and tests while tests stay green. Do not duplicate or reorder the parent lifecycle here.
 
 
 This workflow defines how an AI coding agent should implement or modify React frontend features.
@@ -81,7 +81,7 @@ Choose the lowest level that owns the next behavior:
 - `component` for a component, hook, page, route, accessibility state, or user interaction; or
 - `integration` for an owned real browser/network boundary when the repository defines that scope.
 
-Record the stable `TEST-*`, behavior partition, standalone command, expected failure, and exact production files it may unlock. Write and run only that test plus behavior-free harness changes. Confirm RED for the intended missing behavior, prove the mapped production files are unchanged, and obtain Gate 3. Manual QA, snapshots without behavioral assertions, typecheck, lint, or build output do not satisfy RED.
+Record the stable `TEST-*`, behavior partition, standalone command, expected failure, and exact production files it may unlock. Write and run only that test plus behavior-free harness changes. Confirm RED for the intended missing behavior, prove the mapped production files are unchanged, and pass technical Gate 3. Manual QA, snapshots without behavioral assertions, typecheck, lint, or build output do not satisfy RED.
 
 ## Step 4 — Implement The Smallest GREEN
 
@@ -212,7 +212,7 @@ Before completing the task:
 - Verify feature organization remains understandable.
 - Search the changed handwritten frontend scope for `eslint-disable`, `eslint-disable-next-line`, and `eslint-disable-line`; remove every directive and resolve the underlying lint finding.
 - Run TypeScript, lint, build, focused tests, accessibility checks, and the repository's coverage command when available.
-- Confirm every changed production file maps to the `TEST-*` that was RED before that file changed, with the test type/layer, Gate 3 decision, and GREEN command recorded.
+- Confirm every changed production file maps to the `TEST-*` that was RED before that file changed, with the test type/layer, Gate 3 technical result, and GREEN command recorded.
 - Confirm the spec records pattern choices, architecture boundaries, verification evidence, and remaining risks.
 
 ## Anti-Patterns

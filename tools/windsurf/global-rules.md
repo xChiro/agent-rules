@@ -6,15 +6,15 @@ Canonical: `~/.codeium/windsurf/common`. Specs: `specs/`.
 
 - Start from a traceable User Story and abstract BDD scenario with business examples and observable outcomes.
 - Route defects through `common-sdd-fix-bug.workflow.md`: reproduce, classify, preserve the contract, and record `BUG-*`/`REG-*`; never weaken acceptance to make a bug pass.
-- Identify the canonical capability and create the L1–L3 active change before code. If discovery changes intent, design, risk, or tests, pause and seek approval through `common-sdd-spec.workflow.md`.
+- Identify the canonical capability and create the L1–L3 active change before code. Renew plan approval only for material changes to behavior, scope, risk, trust boundary, or test strategy.
 - Record routing inline; create `workflow-routing.md` only for ambiguous workflows or ownership.
 - Give every SDD ID one concise title. Display `<ID> — <title>`; store `*_id`/`*_title` separately. Task/change titles start with an action verb.
-- Before `specs/**`, show the plan and ask approval; afterward show traceability, tasks, waves, ownership, and tests before RED.
-- Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: Gate 1 before specs, Gate 2 before tests, and Gate 3 after the correctly classified RED before mapped production. Manual QA/build/lint/typecheck never unlock production.
+- Before `specs/**` or RED, get one human approval for the complete plan and tests. After all technical checks pass, request one final review.
+- Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: pass technical Gate 3 after classified RED and before mapped production. Manual QA/build/lint/typecheck never unlock production.
 - Work one `T-* — <action and outcome>` microtask at a time; record outcome, verification, and next step.
 - At 60% context, run `common-sdd-context-checkpoint.workflow.md`, update the active change, and request a new context.
-- Follow `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: Domain RED/GREEN/BLUE/gate → Application RED/GREEN/BLUE/core gate → conditional Boundary RED/GREEN/BLUE. Use real Domain values and hand-written Application port doubles.
-- Tests: fresh Mothers/builders in Arrange; one-line Act; assertions only in Assert.
+- Follow `RULE-COMMON_INSIDE_OUT_DEVELOPMENT`: Application RED first → demanded Domain RED/GREEN/BLUE/gate → Application GREEN/BLUE/core gate → conditional Boundary RED/GREEN/BLUE. Use real Domain values and hand-written Application port doubles.
+- Tests: fresh Mothers/builders in Arrange; one-line Act; assertions only in Assert. Go follows `RULE-GO_TEST_ASSERTIONS`: testing + Testify assert/require; require.NoError before dependent checks, no manual assertion branches.
 - Invoke `common-sdd-review-test-evidence.workflow.md` after RED; record its decision before GREEN.
 - After minimum GREEN, mandatory BLUE refactors production/tests while green: Clean Code/SOLID/Clean Architecture/CQRS, meaningful Value Objects, isolated tests, and `< 150` physical lines per maintained file (150 fails). New behavior returns to RED.
 - Run `tools/validate-sdd-change.sh` in every PR and before final validation; record risk and result.
@@ -35,7 +35,7 @@ Canonical: `~/.codeium/windsurf/common`. Specs: `specs/`.
 - Keep Domain/Application provider-neutral; technology names belong only in outer adapters/configuration.
 - Backend ports/adapters: one CQRS command/query operation each; no repository-shaped grouping.
 - Keep delivery, adapters, and composition thin; behavior stays in named use cases/domain policy.
-- Open layers in order: domain, application, infrastructure, interface, composition/IaC. Outer tasks wait for `LAYER-GATE-APPLICATION`.
+- Open Application RED before demanded Domain cycles; complete Application before infrastructure, interface, composition/IaC. Outer tasks wait for `LAYER-GATE-APPLICATION`.
 
 ## Backend Tests
 

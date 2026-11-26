@@ -24,7 +24,7 @@ Read `specs/index.md`, the owning canonical capability, relevant current code/te
 
 Non-production classifications may require only test/harness or operational work. Do not invent a product delta when canonical behavior remains correct and production does not change.
 
-## Phase 1: Gate 1 — Approve Defect Change
+## Phase 1: Approve Complete Defect Plan And Regression Tests
 
 For a production or contract defect, propose:
 
@@ -34,7 +34,7 @@ For a production or contract defect, propose:
 - expected/actual behavior, regression requirement/scenario, likely root cause, non-goals, tests, risks, and rollback;
 - conditional routing, parallel, handoff, and context triggers.
 
-Ask approval to create the active change and later consolidate only the named canonical targets. Do not modify the canonical spec during diagnosis.
+Ask once for approval of the active change, regression test plan, mapped fix scope and verification. The approved plan authorizes RED, the technical test-evidence check, GREEN/BLUE and final checks without further intermediate prompts. Do not modify the canonical spec during diagnosis; final consolidation is reviewed at the end.
 
 ## Phase 2: Anchor The Regression
 
@@ -46,17 +46,17 @@ After approval:
 
 Use stable `BUG-*`, `REG-*`, `REQ-*`, and `TEST-*` identifiers when independent reference adds value. Do not create `bug-report.md` merely to duplicate `change.md`.
 
-## Phase 3: Regression RED And Gate 3
+## Phase 3: Regression RED And Technical Gate 3
 
 Define one regression partition at the lowest owning level:
 
 1. prove current production fails for the expected behavioral reason;
 2. confirm production remains unchanged;
-3. obtain the matching scoped Gate 3;
+3. pass the matching scoped technical Gate 3 check;
 4. implement the smallest root-cause fix only in mapped files;
 5. make the regression GREEN, then complete mandatory BLUE for mapped production and test code while green.
 
-For backend slices, proceed Domain -> Application -> Boundary -> Infrastructure -> Interface -> Composition. Add a public-boundary regression before affected outer production. Never weaken an existing test or canonical requirement to make the bug disappear.
+For backend slices with affected Application behavior, proceed Application RED -> demanded Domain RED/GREEN/BLUE -> Application GREEN/BLUE/core gate -> Boundary -> Infrastructure -> Interface -> Composition. For Domain-only defects, record `application: not_affected` and reproduce at Domain directly. Add a public-boundary regression before affected outer production. Never weaken an existing test or canonical requirement to make the bug disappear.
 
 ## Phase 4: Verify Root Cause And Risk
 

@@ -25,7 +25,7 @@ Run repository-native formatter, compiler/typecheck, linter, unused/dependency c
 Manually verify:
 
 - actor-based SRP plus OCP, LSP, ISP, and DIP;
-- Domain -> Application -> outer ownership and inward compile-time dependencies;
+- Application-first RED -> demanded Domain cycles -> Application completion -> outer development, with inward compile-time dependencies Application -> Domain;
 - provider-neutral Domain/Application names;
 - one focused command/query port and adapter per behavior;
 - thin handlers/controllers/composition;
@@ -42,7 +42,7 @@ No blocker/high or unapproved medium finding may remain. For behavior-preserving
 
 1. add a small refactor task to the existing profile artifact;
 2. confirm GREEN protection or add a characterization test;
-3. obtain the refactor Gate 1/2 and scoped Gate 3 evidence;
+3. confirm the refactor is covered by the existing plan approval and pass the scoped technical Gate 3 check;
 4. invoke `WORKFLOW-COMMON_SDD_REFACTOR_LIFECYCLE_WORKFLOW` and the category workflow actually needed;
 5. make one named Fowler transformation or ownership correction at a time;
 6. rerun the narrowest tests, then the complete review.
@@ -55,7 +55,7 @@ If the proposed cleanup changes observable behavior, contract, security, data se
 
 ## Human Review
 
-Show final scope, commands/results, refactors, protected behavior, remaining approved exceptions, and confirmation that no behavior changed. Ask approval to record the cleanup result and continue.
+Record final scope, commands/results, refactors, protected behavior, remaining approved exceptions, and confirmation that no behavior changed. Include this evidence in the single final human review; no separate cleanup approval is needed.
 
 ## Done
 

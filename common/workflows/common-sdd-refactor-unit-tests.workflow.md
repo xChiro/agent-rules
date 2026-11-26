@@ -22,12 +22,12 @@ Backend unit tests cover only Domain and Application behavior. Frontend tests ex
 - Keep Domain/Application test names, fixtures, doubles, SUT factories, and file/package names provider-neutral. Tests describe business capabilities; provider-specific names belong to the outer adapter/infrastructure test scope.
 - Use real Domain values. Application doubles are small hand-written doubles only for outgoing Application-owned ports. Do not add mocking libraries, generated mocks, or mock frameworks.
 - Frontend tests assert user-observable rendering, accessibility, state, navigation, or service results; they do not assert private component state or implementation calls. Use only project-approved boundary substitutes for browser or network dependencies.
-- In Go, use `testing` plus `testify/assert` or `testify/require` for assertions, never `require.NoError(t, err)`, and keep the replacement error handling in `// Assert`.
+- In Go, apply `RULE-GO_TEST_ASSERTIONS`: use `testing` plus Testify assert/require, use `require.NoError(t, err)` before dependent checks, and replace manual assertion branches with direct library assertions in `// Assert`.
 
 ## Execution
 
-1. Show the unit-level test refactor plan, affected behavior/actor/use case, test files, non-goals, and verification commands; obtain the parent lifecycle Gate 1, or reuse it for an exact approved cleanup scope.
-2. Update the selected profile's tasks and `TEST-*` mapping; add routing only when conditional. Obtain Gate 2 before editing tests.
+1. Show the unit-level test refactor plan, affected behavior/actor/use case, test files, non-goals, and verification commands; obtain the parent lifecycle plan approval, or reuse it for an exact approved cleanup scope.
+2. Update the selected profile's tasks and `TEST-*` mapping; add routing only when conditional. Edit tests under the existing plan approval without another human prompt.
 3. Run the applicable standalone Domain, Application, or frontend test command and record current behavior and isolation evidence.
 4. Refactor one test concern at a time: names, AAA sections, duplicated data setup, Mother/Builder ownership, SUT factory wiring, double scope, assertion clarity, or test-layer isolation.
 5. Run the focused test after every change, then the applicable standalone backend or frontend scopes, race/repeat/shuffle checks when supported, and the full project regression.

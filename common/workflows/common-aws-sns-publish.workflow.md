@@ -12,9 +12,9 @@ Use for `domain-event` or application publication through Amazon SNS. Use SNS fo
 
 1. Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` and describe the business outcome enabled by the event, not the broker operation.
 2. Define the event contract, producer/consumer ownership, delivery guarantee, ordering need, retry/DLQ path, and compatibility policy in the spec.
-3. Obtain Gate 1 and Gate 2; create Application RED for the publication policy/port and focused publisher `TEST-*` using a hand-written outgoing-port double when the language requires it. Record its test type/layer, expected failure, and mapped application production files.
-4. Obtain Gate 3-APPLICATION, implement the application publisher port/policy, and pass `LAYER-GATE-APPLICATION`.
-5. Create executable message-boundary RED, record its integration scope and mapped outer production files, and obtain Gate 3-BOUNDARY.
+3. Obtain the single plan approval; create Application RED for the publication policy/port and focused publisher `TEST-*` using a hand-written outgoing-port double when the language requires it. Record its test type/layer, expected failure, and mapped application production files.
+4. Pass technical Gate 3-APPLICATION, implement the application publisher port/policy, and pass `LAYER-GATE-APPLICATION`.
+5. Create executable message-boundary RED, record its integration scope and mapped outer production files, and pass technical Gate 3-BOUNDARY.
 6. Add only the mapped infrastructure SNS adapter and composition/IaC; make boundary evidence GREEN. Start a new RED cycle before editing an unmapped production responsibility.
 7. Create or update the SNS topic, subscriptions, filter policies, encryption, and least-privilege IAM only through checked-in IaC; validate it with the existing integration/quality suite and refactor only while green.
 

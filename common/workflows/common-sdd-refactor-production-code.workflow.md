@@ -13,7 +13,7 @@ This workflow may improve structure, ownership, duplication, complexity, naming,
 ## Mandatory Design Contract
 
 - Identify the affected actor and apply SRP exactly as Robert C. Martin defines it in *Clean Architecture*: **a module should be responsible to one, and only one, actor**. SRP is not one method or one statement per class.
-- Preserve both Clean Architecture views: ownership/development progresses Domain policy → Application use case/ports → outer adapters → Composition, while compile-time dependencies point inward as Composition/Interface/Infrastructure → Application → Domain.
+- Preserve both Clean Architecture views: behavior-changing development starts Application RED → demanded Domain policy cycles → Application completion → outer adapters → Composition; behavior-preserving refactors use existing GREEN protection, while compile-time dependencies point inward as Composition/Interface/Infrastructure → Application → Domain.
 - Keep every actor-visible backend behavior behind its named Application use case. Do not move business policy into controllers, handlers, adapters, repositories, DTOs, or composition.
 - Keep Domain/Application names abstract and provider-neutral. Refactors must not create or retain names such as `DynamoDB`, `Cosmos`, `Kafka`, `SQS`, `SNS`, or `AWS` in inner-layer files, packages, ports, types, DTOs, events, methods, or errors; provider-specific names belong in outer adapters and composition only.
 - Review all five SOLID principles before and after every structural wave: SRP, OCP, LSP, ISP, and DIP. Record actor, variation boundary, substitutability contract, interface consumer, and dependency direction.
@@ -23,10 +23,10 @@ This workflow may improve structure, ownership, duplication, complexity, naming,
 
 ## Execution
 
-1. Show the refactor plan, scope, non-goals, affected actor/use case, files, tracks, and verification commands; obtain the parent lifecycle Gate 1, or reuse it when this exact cleanup scope is already approved.
-2. Update the selected risk-profile artifact and `TEST-*` protection evidence; add routing/traceability files only when their triggers apply. Obtain Gate 2 before test or production edits.
+1. Show the refactor plan, scope, non-goals, affected actor/use case, files, tracks, and verification commands; obtain the parent lifecycle plan approval, or reuse it when this exact cleanup scope is already approved.
+2. Update the selected risk-profile artifact and `TEST-*` protection evidence; add routing/traceability files only when their triggers apply. Proceed with test or mapped production edits within the existing plan approval; pass any required scoped technical check first.
 3. Protect unchanged behavior with the smallest relevant unit or integration test. Apply exact `// Arrange`, `// Act`, and `// Assert`; `// Act` contains one physical-line call to the layer-appropriate SUT.
-4. Obtain Gate 3 for the protection evidence before production edits. Use `unit` for Domain/Application behavior and the applicable integration scope for outer behavior.
+4. Pass technical Gate 3 for the protection evidence before production edits. Use `unit` for Domain/Application behavior and the applicable integration scope for outer behavior.
 5. Make one behavior-preserving structural change at a time: rename, move responsibility, remove semantic duplication, extract a named concept, correct dependency direction, or apply one justified Fowler transformation.
 6. Run the smallest affected test after each wave, then formatter, compiler/typecheck, linter, architecture, dependency, coverage, and quality gates required by the repository.
 7. Re-run the complete clean-up analysis, including spaghetti/code smells, actor-based SRP, all SOLID principles, Clean Architecture, CQRS, and duplication.

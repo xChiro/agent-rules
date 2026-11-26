@@ -22,7 +22,7 @@ tests/integration/infrastructure/
 
 - Create or update the owning refactor spec with `change_type: refactor`, the migration reason, non-goals, risk classification, and a documentation task.
 - Record `WORKFLOW-COMMON_SDD_MIGRATE_LEGACY_TESTS_WORKFLOW` inline; create routing only when ownership is ambiguous. Map every legacy test group to one target scope.
-- Show the proposed inventory and migration plan before writing spec artifacts; obtain Gate 1 approval.
+- Show the proposed inventory, migration plan, test groups and commands, verification, and rollback before writing spec artifacts; obtain the single plan-and-test approval.
 - Do not change production behavior, public contracts, business scenarios, or test expectations as part of this migration.
 - Keep one migration microtask active at a time. Each task has one source group, one target scope, one `TEST-*`/`SCN-*` mapping, a verification command, and a rollback point.
 
@@ -46,7 +46,7 @@ Do not classify a test as unit merely because it calls a handler directly. Do no
 - Add or identify characterization tests for uncovered observable behavior before moving or simplifying tests.
 - Preserve existing assertions, status codes, response contracts, persistence effects, queue messages, and error identity.
 - Move assertions into the final `// Assert` section; use exact `// Arrange`, `// Act`, and `// Assert` comments with one physical-line Act statement that invokes the layer-appropriate SUT/use case/public boundary. Setup and action helpers return values or errors and never assert.
-- Ask for Gate 2 approval before modifying test code.
+- Modify test code within the approved plan without another human prompt.
 
 ## Phase 4: Migrate In Small Groups
 
@@ -59,7 +59,7 @@ For each approved group:
 5. For `integration/http`, send a real request through the public boundary and use the real composition root and adapters.
 6. For `integration/infrastructure`, write or preserve the use-case-driven RED first, then start real local infrastructure with Docker, Testcontainers, or a faithful emulator such as LocalStack or DynamoDB Local and make the real adapter implementation GREEN.
 7. Mock or simulate only third-party APIs with WireMock, a small hand-written HTTP stub, or an equivalent controlled simulator; never mock the application's own adapter, persistence, queue, or local resource under test.
-8. In Go, use the standard `testing` runner with `testify/assert` or `testify/require`; use hand-written outgoing-port doubles in unit tests and no generated mocking framework.
+8. In Go, apply `RULE-GO_TEST_ASSERTIONS`: use the standard `testing` runner with Testify assert/require, replace manual assertion branches, and use `require.NoError` before dependent checks; use hand-written outgoing-port doubles in unit tests and no generated mocking framework.
 9. In C#, keep HTTP and infrastructure scopes in the integration project and use the real hosted composition with test-safe endpoints and credentials.
 10. Obtain the affected layer gate before changing production code. This workflow normally changes test structure only; any production change requires the normal inside-out lifecycle.
 

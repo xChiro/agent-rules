@@ -52,7 +52,7 @@ Those details belong in the technical plan, test implementation, architecture ru
 ## Test-First Boundary
 
 - The scenario is the business specification; acceptance evidence proves it at the closest stable boundary.
-- For backend work, the business model is made explicit before technical layers; TDD then opens domain and application one failing behavior partition at a time. Executable boundary RED follows the core gate only when outer production changes.
+- For backend work, the business model is made explicit before technical layers; TDD then opens Application RED first, derives only demanded Domain RED/GREEN/BLUE, and resumes Application GREEN/BLUE one behavior partition at a time. Executable boundary RED follows the core gate only when outer production changes.
 - Tests describe behavior and remain independent of internal structure; production code is written only to pass the current failing test.
 - Test layers remain execution-independent: Domain, Application, and Boundary each run from clean state with no state or ordering dependency on another test layer.
 
@@ -69,8 +69,8 @@ Before approval, confirm:
 
 ## SDD Integration
 
-- Gate 1 approves the value, stories, examples, scenarios, risks, and scope before spec writes.
-- Gate 2 approves the acceptance scenarios and inside-out RED plan.
+- The single plan approval covers value, stories, examples, scenarios, risks, and scope before spec writes.
+- The same plan approval covers acceptance scenarios and the inside-out RED plan.
 - Gate 3-DOMAIN and Gate 3-APPLICATION review focused core RED before each core Green.
 - Gate 3-BOUNDARY reviews executable acceptance RED before affected outer production. When outer production is `not_affected`, existing boundary evidence remains GREEN verification and the gate is recorded `not_affected` without manufacturing RED.
 - GREEN and REFACTOR update the scenario traceability and living documentation.

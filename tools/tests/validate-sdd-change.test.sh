@@ -81,15 +81,42 @@ write_file "$change_dir/design.md" \
   '  interface: not_affected' '  composition: not_affected'
 write_file "$change_dir/tasks.md" \
   '# Tasks And Evidence' \
-  '- T-0002-001 development_layer: domain' \
-  '  test_layer: domain' '  depends_on_test_layer: none' \
-  '  test_id: TEST-0002-001' '  expected_red_reason: retry policy missing' \
+  '- T-0002-001 development_layer: application' \
+  '  test_layer: application' '  depends_on_test_layer: none' \
+  '  test_id: TEST-0002-001' '  expected_red_reason: retry use case missing' \
   '  mapped_production_files: src/notification.go' \
-  '- T-0002-002 development_layer: application' \
-  '  unlocked_by_test_id: TEST-0002-001' '  Gate 3-APPLICATION: approved'
+  '  Gate 3-APPLICATION: passed' \
+  '- T-0002-002 development_layer: domain' \
+  '  depends_on: T-0002-001 RED' '  Gate 3-DOMAIN: passed' \
+  '  LAYER-GATE-DOMAIN: passed' \
+  '- T-0002-003 development_layer: application' \
+  '  depends_on: LAYER-GATE-DOMAIN' '  LAYER-GATE-APPLICATION: passed'
 l2_list="$(write_list l2 src/notification.go src/notification_test.go \
   "$change_dir/change.md" "$change_dir/delta.md" "$change_dir/design.md" "$change_dir/tasks.md")"
 assert_status 0 'L2 accepts standard four-file profile without routing or traceability file' "$l2_list" --risk L2
+cp "$project_root/$change_dir/tasks.md" "$tmp_dir/application-first-tasks.md"
+write_file "$change_dir/tasks.md" \
+  '- T-0002-001 development_layer: domain' \
+  '- T-0002-002 development_layer: application'
+assert_status 1 'rejects Domain before affected Application RED' "$l2_list" --risk L2
+write_file "$change_dir/tasks.md" '- T-0002-001 development_layer: verification'
+assert_status 1 'rejects affected Application without its RED task' "$l2_list" --risk L2
+write_file "$change_dir/tasks.md" \
+  '- T-0002-001 development_layer: application' \
+  '- T-0002-002 development_layer: infrastructure' \
+  '- T-0002-003 development_layer: domain'
+assert_status 1 'rejects Domain work after outer production starts' "$l2_list" --risk L2
+cp "$project_root/$change_dir/design.md" "$tmp_dir/both-layers-design.md"
+sed 's/application: affected/application: not_affected/' "$tmp_dir/both-layers-design.md" > "$project_root/$change_dir/design.md"
+write_file "$change_dir/tasks.md" '- T-0002-001 development_layer: domain'
+assert_status 0 'accepts Domain-only work with unaffected Application' "$l2_list" --risk L2
+cp "$tmp_dir/both-layers-design.md" "$project_root/$change_dir/design.md"
+sed 's/domain: affected/domain: not_affected/' "$tmp_dir/both-layers-design.md" > "$project_root/$change_dir/design.md"
+printf '\ndomain_not_affected_reason: existing retry policy is sufficient\n' >> "$project_root/$change_dir/design.md"
+write_file "$change_dir/tasks.md" '- T-0002-001 development_layer: application'
+assert_status 0 'accepts Application-only work without invented Domain tasks' "$l2_list" --risk L2
+cp "$tmp_dir/both-layers-design.md" "$project_root/$change_dir/design.md"
+cp "$tmp_dir/application-first-tasks.md" "$project_root/$change_dir/tasks.md"
 l2_missing_delta="$(write_list l2-missing src/notification.go src/notification_test.go \
   "$change_dir/change.md" "$change_dir/design.md" "$change_dir/tasks.md")"
 assert_status 1 'L2 rejects missing delta' "$l2_missing_delta" --risk L2

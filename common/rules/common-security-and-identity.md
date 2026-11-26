@@ -87,6 +87,6 @@ The final security review must record:
 - OAuth/OIDC provider, issuer/audience/scope assumptions, redirect policy, token validation, and key-rotation evidence when applicable.
 - Cookie attributes, CSRF, CORS, security headers, and browser storage evidence when a web session is involved.
 - Findings, severity, affected files, remediation, accepted residual risk, owner, expiry, and follow-up spec.
-- No unresolved Critical or High findings. Any Medium/Low exception requires explicit security-owner approval, mitigation, expiry, and traceable follow-up; an agent cannot self-approve it.
+- No unresolved Critical or High findings. Any Medium/Low exception requires explicit security-owner acceptance, mitigation, expiry, and traceable follow-up in the single final review; an agent cannot self-approve it.
 
 Never claim a security gate passed because a scanner was unavailable. Record the unavailable control, manual review, residual risk, and required follow-up.

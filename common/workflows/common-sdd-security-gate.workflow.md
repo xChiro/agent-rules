@@ -144,11 +144,11 @@ Validation rules:
 - Critical and High findings block final validation until fixed and verified.
 - Medium and Low findings block final validation when unresolved, unreviewed, unowned, or without mitigation and expiry. An authorized security owner may accept them explicitly; the agent may not.
 - A scanner suppression must be narrow, justified, reviewed, expiry-bound when possible, and recorded. Do not suppress a finding merely because the code is inconvenient to change.
-- If a security fix changes behavior, a public contract, authentication flow, permissions, data exposure, or architecture, return to the SDD spec/Gate 1 and then repeat the inside-out RED/scoped Gate 3 sequence for every affected layer.
+- If a security fix materially changes behavior, a public contract, authentication flow, permissions, data exposure, or architecture beyond the approved plan, return to SDD planning for renewed plan approval, then repeat the affected inside-out RED and technical Gate 3 checks.
 
-## Phase 6: Human Security Verification
+## Phase 6: Prepare Security Evidence For Final Review
 
-Show the user/security owner:
+Record for the final user/security-owner review:
 
 - `security-review.md`, declared role, trust boundaries, threat/abuse cases, and changed surface.
 - OAuth/OIDC decisions, cookie attributes, CSRF/CORS/header evidence, and authorization boundaries when applicable.
@@ -156,19 +156,13 @@ Show the user/security owner:
 - Confirmation that no secrets, tokens, credentials, or private endpoints were exposed.
 - Coverage result and relation to the mandatory coverage gate.
 
-Ask explicitly:
-
-```text
-The final security review is verified. No unresolved Critical/High findings remain and all exceptions are explicitly owned. May I record the security gate as passed and continue to final validation?
-```
-
-If security verification is rejected, update only the authorized spec/security/test artifacts, remediate the finding through the SDD lifecycle, rerun evidence, and request verification again.
+Do not request a separate human security approval. Mark the technical security check `passed` only when all required checks passed and no unresolved Critical/High findings remain. Any risk exception requiring owner acceptance is presented in the single final review; the agent cannot accept it. If the owner rejects the final result, remediate through the approved scope or submit a revised plan for material changes.
 
 ## Phase 7: Record And Route Validation
 
 Record role, scope, commands, findings, exceptions, and decision in the existing profile artifact. L3 updates `security-review.md`, `verification.md`, and exhaustive traceability; L1/L2 use `change.md`/`tasks.md` unless a changed trust boundary justified a separate review. Do not create routing or history files solely for this result.
 
-Only after the applicable security review passes may final review approve canonical consolidation and archival.
+Only after the applicable technical security check passes may the final review approve canonical consolidation and archival.
 
 ## Definition Of Done
 

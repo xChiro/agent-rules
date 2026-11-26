@@ -185,7 +185,7 @@ Do not restate the entire canonical spec. A delta with no behavior change record
 - L2: `tasks.md` maps requirement -> test-first task -> test path/command -> production files. Scenario and workflow IDs are added only when they resolve ambiguity.
 - L3: `traceability.yaml` exhaustively maps requirement -> scenario -> task -> test -> contract/metric, plus owners, gates, and evidence.
 
-All profiles preserve the test-first contract from `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: each production behavior partition identifies the correct test level, expected RED reason, approved Gate 3 scope, mapped production files, minimum GREEN result, and mandatory BLUE evidence for production/tests, value-object decision, architecture, `< 150` physical lines, and post-BLUE commands. Compact storage does not weaken the evidence.
+All profiles preserve the test-first contract from `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: each production behavior partition identifies the correct test level, expected RED reason, passed technical Gate 3 scope, mapped production files, minimum GREEN result, and mandatory BLUE evidence for production/tests, value-object decision, architecture, `< 150` physical lines, and post-BLUE commands. Compact storage does not weaken the evidence.
 
 ## Workflow And Parallel Routing
 

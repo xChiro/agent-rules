@@ -10,7 +10,7 @@ globs: "**/*_test.go,template.yaml"
 Apply `common/rules/common-http-integration-harness.md` for the shared boundary, resource, isolation, cleanup, and evidence contract.
 Apply `common/rules/common-test-layer-isolation.md`: the HTTP command owns its lifecycle and cannot depend on Domain/Application tests having run.
 Apply `common/rules/common-test-data-and-double-patterns.md`: use scoped fixtures and fresh scenario data; keep the public request and real local infrastructure path real.
-Apply `common/rules/common-test-assertion-structure.md`: use Given/When/Then behavior naming, exact `// Arrange`, `// Act`, and `// Assert` comments, keep `// Act` to one executable public request statement on one physical line, and keep all calls to `testing.T` failure methods in `// Assert`.
+Apply `common/rules/common-test-assertion-structure.md`: use Given/When/Then behavior naming, exact `// Arrange`, `// Act`, and `// Assert` comments, keep `// Act` to one executable public request statement on one physical line, and keep all Testify assert/require calls in `// Assert` as required by `RULE-GO_TEST_ASSERTIONS`.
 
 ## SDD Baseline
 
@@ -18,7 +18,7 @@ Apply `common/rules/common-test-assertion-structure.md`: use Given/When/Then beh
 - Trace each test with a `TEST-*` ID linked to its `US-*`, `REQ-*`, and `SCN-*` IDs.
 - Write the abstract BDD acceptance scenario first.
 - Complete affected domain/application RED-GREEN-BLUE cycles and pass `LAYER-GATE-APPLICATION` before creating executable HTTP RED.
-- Confirm HTTP integration RED and obtain Gate 3-BOUNDARY before implementing infrastructure, delivery, or composition changes.
+- Confirm HTTP integration RED and pass technical Gate 3-BOUNDARY before implementing infrastructure, delivery, or composition changes.
 
 ## Only Two Backend Suites
 
@@ -86,7 +86,7 @@ Keep exhaustive business-rule combinations in unit tests.
 - Use Given/When/Then in test names or sections and exact `// Arrange`, `// Act`, `// Assert` comments; preserve a stronger local convention only when it does not weaken the one-line Act rule.
 - Run the focused suite with `go test -v -tags=integration ./tests/integration/http/...`.
 - For every new or changed test, Given/When/Then naming and exact `// Arrange`, `// Act`, and `// Assert` comments are mandatory; local casing conventions must not remove the BDD meaning or weaken the one-line Act rule.
-- Use Go's standard `testing` package for the runner and `testify/assert` or `testify/require` for assertions. Do not use `require.NoError(t, err)`; use an explicit context-rich error check and `t.Fatalf` when continuation is unsafe, or `assert.NoError` when continuation is safe. Put all assertion calls in `// Assert`; production API types may be imported, but do not add generated mocks or mocking frameworks.
+- Apply `RULE-GO_TEST_ASSERTIONS`: use Go's standard `testing` runner with Testify assert/require. Use `require.NoError(t, err)` before dependent checks and `assert.NoError` only when continuation is safe; replace manual assertion branches with direct library assertions. Put all assertion calls in `// Assert`; production API types may be imported, but do not add generated mocks or mocking frameworks.
 - Use `-parallel` only after isolation is explicit in the active change; require `parallel-tracks.md` only when execution/ownership is actually parallel.
 - Unit tests run without tags using the repository's normal `go test` command.
 - Run boundary evidence with `-count=1`; execute it from clean state without a preceding unit command and record the standalone result.

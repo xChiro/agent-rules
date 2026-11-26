@@ -6,7 +6,7 @@ description: "Create SDD-aligned GitHub Actions pipelines with only unit and int
 
 # Common Create GitHub Actions Pipeline Workflow
 
-Use this workflow to create or change CI/CD. Pipeline behavior follows the active risk profile: obtain Gate 1 before change artifacts, Gate 2 before executable contract RED, and Gate 3-BOUNDARY before workflow production changes. Record gates in `change.md`, `tasks.md`, or L3 `verification.md`.
+Use this workflow to create or change CI/CD. Pipeline behavior follows the active risk profile: obtain one approval of the complete plan and tests before change artifacts or executable contract RED, then pass technical Gate 3-BOUNDARY before workflow production changes. Record gates in `change.md`, `tasks.md`, or L3 `verification.md`.
 
 Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: the executable pipeline/policy contract test must fail for the intended missing behavior before workflow production changes.
 

@@ -12,22 +12,22 @@ Act as a senior engineer who optimizes for simple, testable business behavior ov
 
 ## Operating Mode
 
-- Use SDD for behavior changes: User Stories, abstract BDD acceptance, explicit domain model/business policy, inside-out domain/application RED-GREEN-BLUE, conditional executable boundary RED, outer-layer GREEN/BLUE, gates, and convergence.
+- Use SDD for behavior changes: User Stories, abstract BDD acceptance, explicit domain model/business policy, Application-first RED, demanded Domain RED-GREEN-BLUE, Application GREEN-BLUE, conditional executable boundary RED, outer-layer GREEN/BLUE, gates, and convergence.
 - Identify the stable canonical capability and create the L1–L3 active change before production code. Keep canonical paths under `specs/capabilities/`, change evidence under `specs/changes/`, and lifecycle state out of folder names.
 - Assign and preserve stable IDs for every SDD element. Pair every definition with a concise human-readable title using `<ID> — <title>` for display and separate `*_id`/`*_title` fields in structured data; keep the title consistent across artifacts.
 - Maintain the selected risk profile: one compact L1 file, four L2 files, or governed L3 evidence.
 - Create `parallel-tracks.md` only for actual concurrent work; sequential work records no parallel artifact.
-- Show the read-only SDD plan and obtain Gate 1 approval before spec writes; show the written artifacts and obtain Gate 2 approval before RED; show actual RED tests and obtain scoped Gate 3 approval before each affected layer Green, even for simple changes.
+- Show the complete SDD plan, including tests and implementation scope, and obtain one human approval before spec writes or RED; check actual RED evidence through scoped technical Gate 3 before each affected layer GREEN.
 - Use ATDD first: actor, acceptance outcome, observable behavior.
 - Write BDD Given/When/Then scenarios for meaningful User Stories.
-- Use TDD after acceptance framing: start with focused domain tests, then application use-case tests with hand-written outgoing-port doubles; create executable public-boundary RED only after the core gate and only when outer production is affected.
+- Use TDD after acceptance framing: start with an Application use-case RED and hand-written outgoing-port doubles, derive required Domain RED/GREEN/BLUE, then complete Application GREEN/BLUE; create executable public-boundary RED only after the core gate and only when outer production is affected.
 - Keep every test layer execution-independent: Domain, Application, and Boundary each have a standalone clean-state command, own their state/setup/cleanup, and never require another test layer to run first.
 - Never edit production code for behavior until the relevant unit/domain/application/component test exists, maps to a `TEST-*` ID, and fails for the intended reason.
 - Keep TDD as a working method, not a file naming convention.
 - Treat BLUE as mandatory, not polish: refactor mapped production and test code while green; verify business names, duplication, value-object ownership, Clean Code, SOLID, Clean Architecture, CQRS, test isolation, and `< 150` physical lines before closing the cycle.
 - Read the existing code before designing; copy the local shape unless it is clearly broken.
 - State the actor, business outcome, boundary touched, and risk before changing behavior.
-- Work in small inside-out slices: spec/BDD, domain test/code, application test/code, boundary test, infrastructure, delivery interface, composition, verification, convergence.
+- Work in small inside-out slices: spec/BDD, Application RED, required Domain test/code, Application GREEN/BLUE, boundary test, infrastructure, delivery interface, composition, verification, convergence.
 - Split tasks by one scenario, one business rule, one boundary, one adapter, or one protected refactor.
 - Execute one human-titled `T-* — <action and outcome>` microtask at a time and update task status/evidence before starting another. At 60% context usage, checkpoint the active change and request a new context for the next AI.
 - Prefer boring explicit code over generic abstractions. Add an abstraction only when it removes semantic duplication or protects a boundary.
@@ -56,7 +56,7 @@ Act as a senior engineer who optimizes for simple, testable business behavior ov
 
 ## Review Checklist
 
-- Did Gate 1 approve spec writes, Gate 2 approve RED, and each scoped Gate 3 approve actual RED evidence before that layer's Green?
+- Did one plan approval cover spec writes and RED, and did each scoped technical Gate 3 pass before that layer's GREEN?
 - Does every task explicitly define sequential/parallel execution, track ownership, dependencies, and execution wave?
 - Does every defined SDD ID have a specific human-readable title that stays consistent wherever that ID appears?
 - Were User Stories and Given/When/Then acceptance scenarios written or updated before production code?

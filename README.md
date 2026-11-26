@@ -27,7 +27,7 @@ Este repositorio combina cuatro prácticas complementarias:
 - **TDD** conduce el diseño interno mediante ciclos RED, GREEN y BLUE; BLUE es el refactor obligatorio, con tests verdes, para production code y test code.
 - **ATDD** demuestra el resultado observable desde el límite ejecutable del sistema.
 
-## Principio domain-first
+## Negocio primero e implementación desde Application
 
 El diseño comienza en el negocio, no en controladores, tablas, SDKs, colas ni frameworks. Antes de elegir detalles técnicos, la spec identifica:
 
@@ -37,7 +37,7 @@ El diseño comienza en el negocio, no en controladores, tablas, SDKs, colas ni f
 - invariantes, transiciones válidas e inválidas y eventos de dominio;
 - ejemplos exitosos, contraejemplos y casos límite.
 
-De ese modelo se derivan las capas y puertos técnicos. Si el dominio no cambia, la spec debe declarar `domain: not_affected` y justificarlo con evidencia; no se inventan objetos de dominio para cambios que sólo afectan orquestación o entrega.
+El primer RED ejecutable parte del caso de uso de Application y sus puertos necesarios; desde ese comportamiento se desarrollan las invariantes de Domain que falten. Descubrir el modelo en la spec no autoriza implementarlo antes de Application RED. Si el dominio no cambia, la spec debe declarar `domain: not_affected` y justificarlo con evidencia; no se inventan objetos de dominio para cambios que sólo afectan orquestación o entrega.
 
 ## Reglas, workflows y skills
 
@@ -144,31 +144,27 @@ Todo cambio de comportamiento sigue este orden:
 
 ```text
 descubrimiento read-only: capacidad canónica + riesgo + perfil
-  -> Gate 1: autorizar el cambio activo y sus targets canónicos
-  -> descubrir valor, ejemplos, BDD y modelo de dominio
+  -> presentar plan completo: delta, ejemplos BDD, pruebas, archivos y checks
+  -> aprobación humana A: plan y pruebas
   -> crear sólo el perfil L1, L2 o L3 requerido
-  -> Gate 2: autorizar el inicio de RED
-  -> Domain RED -> Gate 3-DOMAIN -> GREEN mínimo -> BLUE -> layer gate
-  -> Application RED -> Gate 3-APPLICATION -> GREEN mínimo -> BLUE -> core gate
-  -> si cambia producción externa: Boundary RED -> Gate 3-BOUNDARY
+  -> Application RED primero -> check técnico Gate 3-APPLICATION
+  -> Domain requerido: RED -> check técnico Gate 3-DOMAIN -> GREEN -> BLUE -> layer gate
+  -> retomar Application: GREEN mínimo -> BLUE -> LAYER-GATE-APPLICATION
+  -> si cambia producción externa: Boundary RED -> check técnico Gate 3-BOUNDARY
   -> Infrastructure -> Interface -> Composition/IaC
   -> Boundary GREEN a través del composition root real -> BLUE de capas externas
   -> gates de limpieza, seguridad, cobertura y documentación según el riesgo
   -> convergencia entre delta, código, tests y documentación
-  -> revisión final del delta y evidencia
+  -> aprobación humana B: revisión final del delta y evidencia
   -> consolidar en la spec canónica y archivar el cambio
   -> si aplica: actualizar AI context + snapshot + índice
 ```
 
-Los gates humanos de implementación son:
-
-1. **Gate 1** autoriza escribir los artefactos de la spec.
-2. **Gate 2** autoriza crear y ejecutar el primer RED.
-3. **Gate 3** revisa evidencia RED real antes del GREEN de cada capa afectada. La aprobación de Domain no autoriza Application ni Boundary.
+Hay dos aprobaciones humanas: una del plan completo y sus pruebas antes de escribir la spec activa o empezar RED; otra del resultado final cuando los checks terminaron. Gate 3 sigue existiendo como revisión técnica automatizada de RED por capa, sin una pregunta adicional al usuario. Un check de Domain no desbloquea Application ni Boundary.
 
 La revisión final aprueba el delta y su evidencia. Después, el workflow de consolidación actualiza la spec canónica en una ruta estable y mueve el expediente activo al archivo fechado; el estado nunca forma parte del nombre de la carpeta.
 
-La producción de una capa no se modifica hasta que exista un test de esa capa fallando por la razón esperada, se apruebe su Gate 3 y haya pasado el gate de la capa interior. Boundary RED sólo se crea cuando cambia producción externa; si no cambia, se conserva evidencia GREEN y se registra `not_affected`.
+Cada capa requiere su propio RED y Gate 3 antes de modificar producción. Application RED inicia la primera ola; Domain requerido se completa en la siguiente y después se retoma Application hasta el core gate. La dependencia de inicio de Domain apunta a Application RED; la de cierre de Application apunta al gate de Domain. No se simulan entidades ni se duplican invariantes para adelantar GREEN. Un cambio exclusivo de Domain declara `application: not_affected` y empieza en su capa. Boundary RED sólo se crea cuando cambia producción externa; si no cambia, se conserva evidencia GREEN y se registra `not_affected`.
 
 ### Contrato test-first
 
@@ -177,7 +173,7 @@ Antes de editar código productivo, cada partición de comportamiento declara su
 ```text
 clasificar el test correcto
   -> escribir y ejecutar RED con producción intacta
-  -> aprobar Gate 3 del scope
+  -> pasar el check técnico Gate 3 del scope
   -> implementar el GREEN mínimo sólo en archivos mapeados
   -> verificar GREEN
   -> ejecutar BLUE: refactorizar producción y tests manteniendo GREEN
@@ -251,6 +247,8 @@ Domain, Application, HTTP integration e Infrastructure integration deben poder e
 
 Los gates obligatorios incluyen limpieza, seguridad, documentación y cobertura de producción del proyecto de al menos 90%. Mutation testing y E2E crítico se activan según el riesgo.
 
+En Go, [`RULE-GO_TEST_ASSERTIONS`](./languages/go/rules/go-test-assertions.md) fija `testing` como runner y Testify (`assert`/`require`) como biblioteca de assertions del proyecto. Testify es una dependencia externa. Los tests nuevos o modificados usan `require.NoError` antes de comprobaciones que necesitan un resultado válido y `assert.NoError` cuando pueden continuar; las expectativas se expresan con assertions directas en `// Assert`, sin ramas manuales `if err != nil` con `t.Fatalf`.
+
 ## Dependency Injection por módulo
 
 Cada módulo de negocio es dueño de su composición. El ejecutable conoce la entrada pública del módulo, pero no registra manualmente sus repositorios, handlers o servicios internos.
@@ -292,6 +290,23 @@ tools/
 ```
 
 `common/` contiene el comportamiento canónico compartido. Los directorios de lenguaje sólo agregan detalles de ejecución y no pueden relajar los gates comunes.
+
+## Instalación global en Devin Local y Devin CLI
+
+La versión de Devin vive en [`devin/`](./devin/README.md). Publica los workflows
+como skills nativas y mantiene los procedimientos, reglas e IDs del catálogo
+canónico compartido con Cascade:
+
+```bash
+python3 tools/devin/generate-skills.py
+python3 tools/devin/install-global.py
+python3 tools/devin/install-global.py --check
+```
+
+En una nueva conversación de Devin Local puedes usar `/common-sdd-spec`,
+`/common-sdd-fix-bug` o `/go-sdd-implement-change`. La instalación global usa
+`~/.config/devin/skills/`; no necesita archivos administrados en los proyectos
+consumidores. Consulta el [mapa de IDs y skills](./devin/catalog.tsv).
 
 ## Instalación global en Windsurf y JetBrains
 

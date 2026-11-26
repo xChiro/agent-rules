@@ -45,7 +45,7 @@ Development order does not create runtime coupling between test layers. Domain, 
 ### Existing Outer-Layer Focused Scopes
 
 - When a repository keeps focused Infrastructure, Interface, or Composition test packages inside the canonical integration suite, each focused scope also has its own standalone command and isolated state.
-- These commands may test pure mapping or wiring but do not replace executable Boundary evidence and do not create another runtime suite or human Gate 3 scope.
+- These commands may test pure mapping or wiring but do not replace executable Boundary evidence and do not create another runtime suite or technical Gate 3 scope.
 - An outer focused test cannot reuse a host, adapter instance, resource, environment mutation, or fixture created by a core or Boundary test.
 
 ## Isolation Invariants
