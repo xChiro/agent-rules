@@ -100,6 +100,7 @@ Select exactly one implementation primary by canonical ID from the actual projec
 - C# backend: `WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW`;
 - React frontend: `WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW`;
 - non-React web frontend: `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW`.
+- another runtime without a matching primary: `WORKFLOW-COMMON_SDD_IMPLEMENT_CHANGE_WORKFLOW` with the repository's actual test and architecture conventions.
 
 Record applicable REST, Lambda, SNS, SQS, React API-client, CI pipeline, migration, or refactor workflows as `supporting_workflows`; never replace the common lifecycle with a boundary workflow. After writing the active change, continue under `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and execute the selected implementation primary for each mapped task.
 

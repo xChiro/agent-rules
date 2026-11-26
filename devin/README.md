@@ -2,7 +2,7 @@
 
 Los perfiles compartidos de planificación, implementación, seguridad, revisión de PR y documentación, con el diagrama y las decisiones de enrutamiento, están en [portfolio-agents.md](portfolio-agents.md). Se instalan junto con las skills mediante `tools/devin/install-global.py`; no ejecutan tareas por sí solos.
 
-Esta versión adapta los **39 workflows y 9 skills** del catálogo canónico a
+Esta versión adapta los **40 workflows y 9 skills** del catálogo canónico a
 skills nativas de Devin. Cada `skills/<nombre>/SKILL.md` conserva la descripción,
 el ID y un enlace al procedimiento original. Las reglas, gates y plantillas se
 leen del mismo checkout; no se mantienen copias de sus cuerpos.
@@ -31,19 +31,20 @@ Abre una nueva conversación de Devin Local y prueba:
 /go-sdd-implement-change
 /csharp-sdd-implement-change
 /react-implement-feature
+/common-sdd-implement-change
 ```
 
-Para una tarea que puede tocar varios repositorios de **un mismo proyecto**, inicia
-Devin desde `/Users/chiro/Projects/HBK`, `/Users/chiro/Projects/org-radio` o
-`/Users/chiro/Projects/Biaani` y escribe `/common-sdd-portfolio-change` seguido
-del resultado que necesitas. El agente principal descubre los repositorios
-afectados, propone un único plan con pruebas y trabajo paralelo, pide una
+Para una tarea que puede tocar varios repositorios o módulos de **un mismo proyecto**,
+inicia Devin desde la raíz de ese proyecto y escribe
+`/common-sdd-portfolio-change` seguido del resultado que necesitas. El agente
+principal descubre los repositorios o módulos afectados, propone un único plan
+con pruebas y trabajo paralelo, pide una
 aprobación inicial, coordina los perfiles y solicita una revisión final cuando
 todos los checks aplicables pasan. Este workflow corre en el agente principal;
 los perfiles `portfolio-*` son subagentes para tareas acotadas.
 
 ```bash
-cd /Users/chiro/Projects/HBK
+cd /ruta/al/proyecto
 devin
 ```
 

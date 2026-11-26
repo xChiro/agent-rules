@@ -1,8 +1,8 @@
-# Devin agents for HBK, OrgRadio and Biaani
+# Reusable Devin agents for software projects
 
 For a single-repository task, run Devin from the owning Git repository. The five profiles in `devin/agents/` are shared; `AGENTS.md` in each repository supplies product and boundary constraints. The existing native skills supply the full procedures only when selected. A profile is a role, not a permanent process or an automatic job.
 
-For a change spanning repositories **within one project**, start from that project's parent directory and invoke `/common-sdd-portfolio-change` in the main Devin session. The main agent discovers the affected repositories and remains the human-facing coordinator; the five profiles are bounded subagents. Use the single-repository flow below when only one repository is affected.
+For a change spanning repositories or modules **within one project**, start from that project's root directory and invoke `/common-sdd-portfolio-change` in the main Devin session. The main agent discovers the affected scopes and remains the human-facing coordinator; the five profiles are bounded subagents. Use the single-repository flow below when only one repository is affected.
 
 ```mermaid
 flowchart LR
@@ -44,10 +44,11 @@ flowchart TD
 
 | Situation | Profile | Primary skill | Evidence |
 | --- | --- | --- | --- |
-| Several repositories in one project | main Devin session coordinating bounded profiles | `/common-sdd-portfolio-change` | one approved repository map, dependency waves, per-repo evidence and one final review |
+| Several repositories or modules in one project | main Devin session coordinating bounded profiles | `/common-sdd-portfolio-change` | one approved scope map, dependency waves, per-scope evidence and one final review |
 | Unclear scope, owner or business rule | `portfolio-planner` | `/common-sdd-spec` if a spec is required | owner, risk, contract, test plan |
 | Go or C# behavior | `portfolio-implementer` | `/common-sdd-change-lifecycle` parent plus `/go-sdd-implement-change` or `/csharp-sdd-implement-change` primary | plan approval, technical RED checks, GREEN, BLUE, affected unit/integration tests |
 | React or lightweight web | `portfolio-implementer` | `/common-sdd-change-lifecycle` parent plus `/react-implement-feature` or `/web-implement-frontend-change` primary | plan approval, technical RED checks, visible behavior and affected component/boundary tests |
+| Other runtime without a specialized primary | `portfolio-implementer` | `/common-sdd-change-lifecycle` parent plus `/common-sdd-implement-change` primary | repository-native executable RED, technical gates, GREEN/BLUE and affected checks |
 | Bug | planner then implementer | `/common-sdd-fix-bug` first, then the risk-scaled SDD lifecycle and implementation primary | reproduction, regression RED, scoped gates, fix |
 | Security-sensitive change | `portfolio-security` | `/common-sdd-security-gate` when selected by risk | findings, trust boundaries, actual checks |
 | PR or branch diff | `portfolio-pr-reviewer` | `/common-review-pull-request` | line-specific findings and tests reviewed |
@@ -55,17 +56,15 @@ flowchart TD
 
 Use the local `AGENTS.md` and canonical source workflow when a skill points to one. For every L1-L3 change, the common lifecycle is the parent and exactly one language implementation workflow is primary; supporting workflows add only affected boundaries. The lead agent should delegate only a bounded task with a baseline, relevant files, expected output and no overlapping write ownership. The active change records the initial plan approval, technical RED checks, and final approval; changing profiles or handing off work grants no new authority. Review agents are read-only and cannot grant security exceptions or merge. Do not spawn all five profiles for every task: a small L0 docs change needs one agent; a security-sensitive behavior change warrants independent security and PR review.
 
-Parallel implementation is limited to independent repositories with disjoint files and resources. Producer/consumer work runs in dependency waves, followed by a cross-repository contract check. The default cap is two implementation tracks at once to limit token cost. The project approval is referenced in each affected active change; no subagent asks for another SDD approval. Devin's tool permissions may still prompt according to the CLI mode.
+Parallel implementation is limited to independent scopes with disjoint files and resources. Producer/consumer work runs in dependency waves, followed by a cross-scope contract check. The default cap is two implementation tracks at once to limit token cost. The project approval is referenced in each affected active change; no subagent asks for another SDD approval. Devin's tool permissions may still prompt according to the CLI mode.
 
-## Project-specific boundaries
+## Repository-specific boundaries
 
-- **HBK:** one service repository at a time; cross-service changes name the producer, consumer, API contract and local gateway route. Go services use the existing unit/integration taxonomy; web changes use relevant component and boundary checks.
-- **OrgRadio:** client is OAuth client, Identity is issuer, Radio is resource server, Organizations owns membership. Proposed product documents are not proof of working code. Security review is required for tenant, token, media-grant or PTT trust changes.
-- **Biaani:** documentation and H0 contract first. No implementer or fake build evidence until executable code and an approved implementation task exist. Live payments and deployment require explicit product authorization.
+Product, architecture, security and deployment constraints belong in the selected repository's `AGENTS.md`, specs and source documentation. The shared profiles discover and load those rules for the affected scope. They do not assume a particular service layout, identity provider, cloud platform, business domain or implementation status. A proposal is not proof of implemented behavior; do not invent executable tests for documentation-only work.
 
 ## Cost policy
 
-The profiles use Devin's `swe` alias, which resolves to the latest SWE model. Check the model picker before sessions because free promotions and model eligibility change; the current offer is not a permanent price guarantee. Use the lead on SWE for routine work. Switch the lead to Codex only for complex architecture, cross-service reasoning or a failed SWE attempt, after confirming that the session charges the linked ChatGPT plan as expected. Avoid `subagent_general` while a premium lead is selected: it inherits that model. Keep a subagent's scope narrow and inspect `/stats` after representative tasks. Never claim that the `codex` model in Devin consumes the ChatGPT subscription merely because the separate Codex CLI is logged in.
+The profiles use Devin's `swe` alias. Check model eligibility and billing in the active account because free access and model routing can change. Keep the lead on an eligible low-cost model for routine work; use a stronger model only when complexity or failed evidence warrants it. A linked ChatGPT plan covers eligible GPT model requests only when account sharing is enabled; it does not make non-GPT models, cloud machine time or every child session free. Avoid `subagent_general` while a premium lead is selected: it inherits that model. Keep subagent scopes narrow and inspect actual usage after representative tasks.
 
 ## Engineering rationale
 
@@ -77,4 +76,4 @@ The profiles use Devin's `swe` alias, which resolves to the latest SWE model. Ch
 
 ## Operational notes
 
-`python3 tools/devin/install-global.py` links profiles and skills into `~/.config/devin/`. `--check` verifies the installation. Start a new Devin session after changing profiles. Project `AGENTS.md` is read automatically from the active repository. To use a profile, ask the lead to delegate a specific bounded review or investigation to `portfolio-security` or `portfolio-pr-reviewer`. On this machine, Devin CLI 3000.15.14 discovered all five profiles in a live session. The personal Devin config sets `agent.model` and `agent.subagent_model` to `swe` and disables automatic Windsurf imports; local `.windsurf/rules/` remain available for selective reading when the task needs them. Profiles are experimental in Devin, so recheck discovery after future upgrades.
+`python3 tools/devin/install-global.py` links profiles and skills into `~/.config/devin/`. `--check` verifies the installation. Start a new Devin session after changing profiles. The lead reads the selected repository's `AGENTS.md`; ask it to delegate a bounded review or investigation to `portfolio-security` or `portfolio-pr-reviewer` when applicable. Local `.windsurf/rules/` can be read selectively when the repository needs them. Custom profiles are experimental in Devin, so recheck discovery after future upgrades.

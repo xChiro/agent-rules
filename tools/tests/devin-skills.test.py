@@ -49,6 +49,15 @@ class DevinSkillsTest(unittest.TestCase):
                 self.assertTrue((skill.parent / link).is_file(), link)
             self.assertEqual(set(generator.metadata(skill)), {"name", "description"})
 
+    def test_shared_profiles_and_coordinator_have_no_project_names(self):
+        shared = list(self.root.glob("devin/agents/*.md"))
+        shared.append(self.root / "common/workflows/common-sdd-portfolio-change.workflow.md")
+        shared.append(self.root / "common/workflows/common-sdd-implement-change.workflow.md")
+        for path in shared:
+            content = path.read_text().lower()
+            for project in ("hbk", "orgradio", "org-radio", "biaani"):
+                self.assertNotIn(project, content, str(path))
+
     def test_install_is_idempotent_and_resolves_canonical_sources(self):
         self.run_tool("install-global.py", "--skills-dir", str(self.destination))
         unrelated = self.destination / "personal-skill"

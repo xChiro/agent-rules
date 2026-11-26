@@ -45,7 +45,7 @@ For each behavior partition, record:
 
 Traceability is direct in L1, compact in L2 `tasks.md`, and exhaustive in L3 `traceability.yaml`.
 
-Record one executable `primary_workflow` for implementation and every applicable `supporting_workflow` by canonical ID. Select `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW`, or `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW` from the actual project/runtime. Add REST, Lambda, SNS, SQS, API-client, pipeline, or refactor workflows only when that boundary or work type is affected.
+Record one executable `primary_workflow` for implementation and every applicable `supporting_workflow` by canonical ID. Select `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW`, or `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW` when it matches the actual runtime. Otherwise select `WORKFLOW-COMMON_SDD_IMPLEMENT_CHANGE_WORKFLOW` and the repository's real test/build conventions. Add REST, Lambda, SNS, SQS, API-client, pipeline, or refactor workflows only when that boundary or work type is affected.
 
 ## Phase 4: RED, Technical Gate 3, GREEN, BLUE
 

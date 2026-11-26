@@ -29,7 +29,7 @@ Workflow routing:
 
 - invoke `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW` for ownership, risk, active-delta planning, and plan approval;
 - invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` for business value, examples, and acceptance meaning;
-- govern the plan with `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and select exactly one implementation primary for each executable task: `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW`, or `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW`;
+- govern the plan with `WORKFLOW-COMMON_SDD_CHANGE_LIFECYCLE_WORKFLOW` and select exactly one implementation primary for each executable task: `WORKFLOW-GO_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-CSHARP_SDD_IMPLEMENT_CHANGE_WORKFLOW`, `WORKFLOW-REACT_IMPLEMENT_FEATURE_WORKFLOW`, or `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW` when the runtime matches, otherwise `WORKFLOW-COMMON_SDD_IMPLEMENT_CHANGE_WORKFLOW`;
 - record boundary/provider workflows as supporting IDs only when their trigger applies.
 
 Owns:

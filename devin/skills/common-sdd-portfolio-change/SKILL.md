@@ -1,6 +1,6 @@
 ---
 name: common-sdd-portfolio-change
-description: "Coordinate one HBK, OrgRadio, or Biaani change across its affected repositories with one plan approval, bounded parallel work, and one final review."
+description: "Coordinate one software-project change across affected repositories or modules with one plan approval, bounded parallel work, and one final review."
 ---
 
 <!-- generated-by: agent-rules/tools/devin/generate-skills.py -->
