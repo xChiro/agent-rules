@@ -45,13 +45,9 @@ def render(root):
                 f"---\nname: {name}\ndescription: {json.dumps(meta['description'])}\n---\n\n"
                 f"{MARKER}\n\n# {title}\n\n"
                 f"Canonical identity: `{identity}`.\n\n"
-                "Read [Devin routing](../../routing.md), then read and follow the complete "
-                f"[canonical procedure](../../../{relative}) before acting.\n\n"
-                "Resolve relative links from this skill's real directory in the agent-rules "
-                "checkout (resolve installation symlinks first), never from the consumer project's cwd. "
-                "Preserve the canonical gates, evidence, IDs, and scope. "
-                "Resolve supporting workflow IDs through the catalog as Devin skills; "
-                "execute them inline when skill invocation is unavailable.\n"
+                "Follow [Devin routing](../../routing.md) (reuse if already loaded), then the complete "
+                f"[canonical procedure](../../../{relative}). "
+                "Resolve links from this file's real path after resolving installation symlinks.\n"
             )
         rows.append(f"{identity}\t{name}\t{relative}\n")
     output["catalog.tsv"] = "canonical_id\tdevin_skill\tsource\n" + "".join(rows)

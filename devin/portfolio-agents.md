@@ -2,6 +2,8 @@
 
 For a single-repository task, run Devin from the owning Git repository. The five profiles in `devin/agents/` are shared; `AGENTS.md` in each repository supplies product and boundary constraints. The existing native skills supply the full procedures only when selected. A profile is a role, not a permanent process or an automatic job.
 
+Use [change branches and PR delivery](change-branch-delivery.md) for every approved L1–L3 change. The main session records each repository's `staging` base and dirty files before approval, creates one isolated feature branch per change immediately afterward, and keeps all approved work on that branch. After the final review and successful archive, it commits, pushes, opens a PR to `staging`, and reports the verified PR URL. The PR remains open for human review; archive completion alone is not delivery.
+
 For a change spanning repositories or modules **within one project**, start from that project's root directory and invoke `/common-sdd-portfolio-change` in the main Devin session. The main agent discovers the affected scopes and remains the human-facing coordinator; the five profiles are bounded subagents. Use the single-repository flow below when only one repository is affected.
 
 ```mermaid
@@ -9,12 +11,14 @@ flowchart LR
     U[One project request] --> C[Main Devin session: discover repositories]
     C --> P[One project plan: contract, repos, tests, waves]
     P --> A[Human approval A]
-    A --> W1[Independent repository tracks, max two by default]
+    A --> B[Per-repo feature branches from staging]
+    B --> W1[Independent repository tracks, max two by default]
     W1 --> W2[Dependent producer and consumer waves]
     W2 --> G[Per-repo SDD checks plus cross-repo integration]
     G --> R[Security and PR findings resolved]
     R --> F[Human approval B: whole project result]
     F --> X[Per-repo canonical consolidation and archive]
+    X --> Y[Per-repo commit, push, PR to staging]
 ```
 
 ```mermaid
@@ -23,7 +27,8 @@ flowchart TD
     P --> L{L0 or L1-L3?}
     L -- L0 --> D0[Native documentation/config checks]
     L -- L1-L3 --> P1[Human approval A: complete plan and tests]
-    P1 --> B[Create active SDD change and BDD examples]
+    P1 --> BR[Create isolated feature branch from staging]
+    BR --> B[Create active SDD change and BDD examples]
     B --> R[portfolio-implementer: scoped RED]
     R --> G3[Technical Gate 3: verify RED evidence]
     G3 --> I[Mapped GREEN → BLUE]
@@ -37,6 +42,7 @@ flowchart TD
     F -- No --> D[portfolio-documenter: affected docs]
     D --> V[Human approval B: final task review]
     V --> C[Consolidate canonical spec + archive]
+    C --> SH[Commit, push, PR to staging; report URL]
     D0 --> H[Human review of result]
 ```
 

@@ -2,6 +2,8 @@
 
 Los perfiles compartidos de planificación, implementación, seguridad, revisión de PR y documentación, con el diagrama y las decisiones de enrutamiento, están en [portfolio-agents.md](portfolio-agents.md). Se instalan junto con las skills mediante `tools/devin/install-global.py`; no ejecutan tareas por sí solos.
 
+Para cambios SDD aprobados, la [política de ramas y entrega](change-branch-delivery.md) crea una rama `feature/` aislada desde `staging` por repositorio. Tras la revisión final y el archivo, el agente principal hace commit, push y PR hacia `staging`, y comunica el enlace verificado.
+
 Esta versión adapta los **40 workflows y 9 skills** del catálogo canónico a
 skills nativas de Devin. Cada `skills/<nombre>/SKILL.md` conserva la descripción,
 el ID y un enlace al procedimiento original. Las reglas, gates y plantillas se
@@ -60,6 +62,20 @@ El mapa completo está en [catalog.tsv](catalog.tsv) y las instrucciones de
 resolución están en [routing.md](routing.md).
 
 ## Mantener la versión de Devin
+
+### Consumo de contexto
+
+Los entrypoints comparten las instrucciones de resolución en [routing.md](routing.md).
+El agente reutiliza lecturas aún disponibles y vigentes, carga reglas por fase y
+referencia evidencia existente sin copiarla. Tras compactación o cambios en las
+fuentes, vuelve a leer lo aplicable. Los procedimientos completos, gates y
+estándares canónicos siguen siendo obligatorios.
+
+La compactación de los 49 entrypoints redujo su texto agregado de 4588 a 2726
+palabras (40,6%). Es una medida de tamaño de archivos, no una medición de tokens
+facturados ni del ahorro total por tarea. Las descripciones de selección se
+conservaron. Los `AGENTS.md` locales mantienen sus restricciones de producto;
+no deben eliminarse por parecer similares a una regla general.
 
 Edita las fuentes en `common/` y `languages/`, vuelve a ejecutar el generador y
 versiona los cambios de `devin/` junto con las fuentes. Los procedimientos se

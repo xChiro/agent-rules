@@ -31,6 +31,8 @@ After the single human approval of the complete spec, tests, implementation scop
 
 Create `parallel-tracks.md`, `workflow-routing.md`, handoffs, checkpoints, snapshots, contracts, mutation reports, or E2E reports only when their independent triggers apply. Default execution is sequential and routing is inline.
 
+In Devin, first apply [change branch and PR delivery](../../devin/change-branch-delivery.md): create the change's isolated feature branch from the recorded `staging` tip before creating these artifacts or writing tests or code.
+
 ## Phase 3: Define Test-First Tasks
 
 Invoke `WORKFLOW-COMMON_BDD_SPECIFICATION_WORKFLOW` for every behavior change before defining executable tests. It owns business value, examples, Given/When/Then meaning, and scenario quality; language and boundary workflows may only specialize execution.
@@ -97,6 +99,8 @@ Invoke `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`:
 - move the active folder to `specs/changes/archive/<YYYY>/`;
 - prove no active duplicate remains;
 - invoke the context-snapshot workflow only for `existing` or justified `initialize`.
+
+In Devin, after archive validation succeeds, complete the same change's commit, push, and PR to `staging` under [change branch and PR delivery](../../devin/change-branch-delivery.md). Report the verified PR URL with the archived path. A failed Git or PR step leaves delivery pending and must be reported explicitly.
 
 ## Done
 

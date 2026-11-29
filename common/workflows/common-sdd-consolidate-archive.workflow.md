@@ -85,3 +85,5 @@ If any check fails, keep or restore the change as active and do not report archi
 - The index resolves current capability truth and the latest archived evidence.
 - Lifecycle state is metadata, not a path suffix.
 - The next change can target the same canonical capability without creating another permanent feature spec.
+
+For Devin delivery, continue with [change branch and PR delivery](../../devin/change-branch-delivery.md) after these checks pass. Report archival success and PR delivery as separate verified outcomes.

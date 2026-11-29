@@ -2,6 +2,7 @@
 
 These skills adapt the canonical agent-rules catalog to Devin Local and Devin CLI.
 Read the linked source procedure in full; its lifecycle and gates still apply.
+For approved L1–L3 changes, also follow [change branches and PR delivery](change-branch-delivery.md): create an isolated feature branch from `staging` immediately after plan approval, and commit, push, and open a PR after successful final approval and archive. The main session owns delivery unless explicitly delegated for one repository.
 
 ## Locate the catalog
 
@@ -34,6 +35,14 @@ is then `skill_file.parents[3]`. Treat paths below as relative to that checkout.
 4. Use the consumer project's `specs/` and code paths for task artifacts. Catalog
    files, templates, and tools belong to this checkout. If a required file cannot
    be read, report its exact path before proceeding with dependent work.
+
+## Reuse context without skipping requirements
+
+- Read this router once per retained context. Reuse a previously read procedure or rule only while its full requirements remain available and its source has not changed. After compaction or an uncertain handoff, reload the applicable sources; a summary is not a substitute for required procedures.
+- Resolve IDs by exact matching rows in `catalog.tsv`, rather than loading the full catalog. Load only the current phase's required rules, actual runtime baseline, and triggered boundaries. Follow every required reference before its dependent action; defer future-phase detail until that phase.
+- Supporting workflows inherit the approved plan, parent lifecycle, and evidence already recorded. Reference that evidence by path/ID; do not duplicate the plan or gate transcript in new files. Rerun checks when a gate requires it or affected inputs changed.
+- Preserve canonical gates, evidence, IDs, and scope. Resolve supporting workflows as Devin skills, or execute their complete source inline when invocation is unavailable.
+- Give subagents the approved task, baseline, owned paths, relevant evidence links, and expected output. They must read their applicable rules; do not send the entire conversation or unrelated catalog. Return findings and evidence, avoiding copies of unchanged source or successful raw logs. Keep failure details sufficient to reproduce.
 
 Skills support user invocation and model selection. The canonical `trigger`
 describes the original routing intent; an `automatic` procedure requires its

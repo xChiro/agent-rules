@@ -9,6 +9,4 @@ description: "Implement a static or lightweight web frontend change without Reac
 
 Canonical identity: `WORKFLOW-WEB_IMPLEMENT_FRONTEND_CHANGE_WORKFLOW`.
 
-Read [Devin routing](../../routing.md), then read and follow the complete [canonical procedure](../../../languages/web/workflows/web-implement-frontend-change.workflow.md) before acting.
-
-Resolve relative links from this skill's real directory in the agent-rules checkout (resolve installation symlinks first), never from the consumer project's cwd. Preserve the canonical gates, evidence, IDs, and scope. Resolve supporting workflow IDs through the catalog as Devin skills; execute them inline when skill invocation is unavailable.
+Follow [Devin routing](../../routing.md) (reuse if already loaded), then the complete [canonical procedure](../../../languages/web/workflows/web-implement-frontend-change.workflow.md). Resolve links from this file's real path after resolving installation symlinks.
