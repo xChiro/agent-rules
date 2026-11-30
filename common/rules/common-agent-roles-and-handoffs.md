@@ -23,6 +23,8 @@ Handoffs are conditional and append-only under `specs/changes/active/<change-id>
 
 When context usage reaches 60%, create a context continuation handoff under `handoffs/context-checkpoints/` using `common/templates/context-handoff.md`. It must name the current and next `T-*` task, exact first action, completed evidence, blockers, gates, owned/must-not-touch files, and the user decision needed to resume. The next AI reads the latest checkpoint before opening unrelated files.
 
+Use `RULE-COMMON_CONTEXT_CONTINUITY` for repository/branch and approval preservation across sessions. In Devin Desktop, provide the checkpoint and continuation prompt for a user-opened new session; spawning a subagent does not transfer the main IDE session.
+
 ## Architect
 
 Workflow routing:

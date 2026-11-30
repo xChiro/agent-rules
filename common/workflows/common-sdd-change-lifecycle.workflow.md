@@ -8,6 +8,8 @@ description: "End-to-end risk-scaled SDD lifecycle from canonical ownership and 
 
 Use this workflow as the parent lifecycle for L1–L3 product/executable changes. L0 documentation and agent-configuration changes use repository-native validation without an SDD folder. Apply `RULE-COMMON_TEST_FIRST_DEVELOPMENT` to every production behavior change and `RULE-COMMON_INSIDE_OUT_DEVELOPMENT` to backend slices.
 
+At any phase, follow `RULE-COMMON_CONTEXT_CONTINUITY` and `WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW` when the context trigger applies. In Devin Desktop, prepare the checkpoint and continuation prompt for the user to open a fresh session; resume the same change, branch/worktree, and recorded approvals after verifying repository state.
+
 ## Phase 1: Discover And Classify Read-Only
 
 Invoke `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW` to identify:

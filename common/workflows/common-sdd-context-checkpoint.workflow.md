@@ -52,25 +52,36 @@ tools/create-sdd-context-checkpoint.sh \
   --state-file /path/to/context-state.md
 ```
 
-The state file must be concise and factual. It must contain completed work, evidence, decisions, blockers, residual risk, and the exact next action. The automation validates required artifacts and appends continuity records; it must not invent semantic task status or test results.
+The state file must be concise and factual. It must contain completed work, evidence, decisions, blockers, residual risk, and the exact next action. Include the absolute repository/worktree and active-change paths, branch, HEAD SHA, integration base, dirty/staged/untracked paths with owners, canonical targets, real approval references and approved scope, and an existing PR URL if applicable. Fill the template's continuation fields from these facts before presenting the checkpoint. The automation validates required artifacts and appends continuity records; it must not invent semantic task status or test results. If the helper cannot operate on the consumer repository, write the append-only checkpoint and latest pointer there manually using the same template and validate links and `git diff --check`.
 
 ## Phase 3 — User Pause
 
 Tell the user:
 
 ```text
-El contexto consumido alcanzó aproximadamente el 60%. Detengo nuevas tareas y dejé la continuidad en:
-<active-change>/handoffs/context-checkpoints/<checkpoint>.md
+Preparé un checkpoint para continuar en una sesión nueva.
+Motivo: <observed context percentage, host warning, or loss of reliable context; do not invent a measurement>.
+Checkpoint: <absolute checkpoint path>
 
-Por favor cambia a un contexto nuevo y continúa leyendo primero ese archivo, luego el spec activo.
+Abre una sesión/pestaña nueva de Devin Desktop en <absolute repository/worktree path> y pega:
+
+"Lee primero <absolute checkpoint path> y después el change activo <absolute change path>.
+Verifica la rama <branch>, HEAD <sha> y los cambios pendientes contra el checkpoint.
+Continúa con <exact next action> en la misma rama/worktree y el mismo change.
+Conserva las aprobaciones registradas dentro de su scope; no repitas tareas verificadas ni crees otra rama o change por cambiar de sesión."
+
 Estado: <current task> | Siguiente acción: <next task/action> | Bloqueos: <none/list>
 ```
 
 Do not continue implementation in the same context after this request unless the user explicitly chooses to continue and the context budget still permits a safe atomic action.
 
+In Devin Desktop, opening the new tab is the user's step. Do not claim automatic IDE session creation or control transfer without a supported tool and verified result. Do not substitute a subagent chain for the new session. Keep pending edits in place; this pause does not trigger commit, push, archive, or PR delivery.
+
 ## Phase 4 — Resume
 
 The next AI reads the latest checkpoint, verifies `git status`, reruns the narrow check, and continues only the stated next task. It updates the selected profile evidence afterward. If the threshold recurs, create a new checkpoint rather than editing the old one.
+
+Verify repository/worktree, branch, HEAD, pending-file ownership, and recorded approvals before writing. Investigate any mismatch without resetting user work. Reuse existing plan/final approvals within their recorded scope; session renewal adds no approval gate. Missing approval evidence or a material scope change follows the normal approval policy.
 
 ## Done
 

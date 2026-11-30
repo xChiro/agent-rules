@@ -71,6 +71,14 @@ referencia evidencia existente sin copiarla. Tras compactación o cambios en las
 fuentes, vuelve a leer lo aplicable. Los procedimientos completos, gates y
 estándares canónicos siguen siendo obligatorios.
 
+Al llegar al umbral de checkpoint (60% observado, aviso de compactación o pérdida
+de contexto fiable), el agente guarda el estado y entrega un prompt listo para
+pegar. El usuario abre una sesión/pestaña nueva de Devin Desktop en el mismo
+repositorio/worktree. La nueva sesión verifica rama, HEAD, cambios pendientes y
+aprobaciones y continúa el mismo change; no se promete apertura automática de
+pestañas ni se renueva el contexto mediante cadenas de subagentes. El cambio de
+sesión por sí solo no requiere commit, push, archivo ni otro PR.
+
 La compactación de los 49 entrypoints redujo su texto agregado de 4588 a 2726
 palabras (40,6%). Es una medida de tamaño de archivos, no una medición de tokens
 facturados ni del ahorro total por tarea. Las descripciones de selección se

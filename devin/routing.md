@@ -38,6 +38,7 @@ is then `skill_file.parents[3]`. Treat paths below as relative to that checkout.
 
 ## Reuse context without skipping requirements
 
+- At the context checkpoint trigger, follow `WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW`. Save factual continuity and a ready-to-paste prompt, then ask the user to open a new Devin Desktop session in the same branch/worktree. Session renewal preserves the active change and recorded approvals; do not promise automatic tab creation or use subagent chains to replace it.
 - Read this router once per retained context. Reuse a previously read procedure or rule only while its full requirements remain available and its source has not changed. After compaction or an uncertain handoff, reload the applicable sources; a summary is not a substitute for required procedures.
 - Resolve IDs by exact matching rows in `catalog.tsv`, rather than loading the full catalog. Load only the current phase's required rules, actual runtime baseline, and triggered boundaries. Follow every required reference before its dependent action; defer future-phase detail until that phase.
 - Supporting workflows inherit the approved plan, parent lifecycle, and evidence already recorded. Reference that evidence by path/ID; do not duplicate the plan or gate transcript in new files. Rerun checks when a gate requires it or affected inputs changed.

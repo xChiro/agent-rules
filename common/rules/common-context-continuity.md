@@ -31,6 +31,8 @@ Use the host's context/token meter when one is available. Treat the percentage a
 
 The 60% request is an explicit user-facing pause, not a hidden internal state. The agent must say that the context should change and identify the exact handoff file the next agent must read first.
 
+In Devin Desktop, the agent prepares the checkpoint automatically and asks the user to open a new session/tab in the same repository or worktree. Provide a ready-to-paste continuation prompt with absolute paths. Do not claim to have opened or transferred control to a new IDE session without a supported tool and verified result. A subagent is not the session replacement; do not create chains of subagents solely to refresh context.
+
 ## Automatic Checkpoint
 
 When the host exposes context usage, invoke:
@@ -60,6 +62,8 @@ Before asking the user to change context, the active change must contain current
 
 The context handoff must include the exact first action for the next agent, files not to touch, decisions that must not be reopened, tests already run, tests still required, gates reached, blockers, residual risk, and the requested user decision. Never put secrets, tokens, credentials, private endpoints, or raw unbounded logs in the handoff.
 
+Also record the absolute repository/worktree path, current branch and HEAD SHA, integration base, dirty/staged/untracked paths and their owners, active-change and canonical paths, actual approval references and their scope, and PR URL when one already exists. Preserve pending work in place; a context change does not require a commit, push, archive, new branch, or PR. Never duplicate an existing change or its delivery.
+
 ## Resume Contract
 
 The next agent must:
@@ -69,5 +73,7 @@ The next agent must:
 3. Verify the repository status and rerun the smallest recorded check before changing code.
 4. Continue only the stated next task unless a new decision is recorded through the appropriate gate.
 5. Update the same active change and append a new checkpoint if the 60% threshold is reached again.
+
+Resume the same branch/worktree and change after verifying the recorded HEAD and pending edits against disk. Investigate differences before dependent writes; never reset work to match the checkpoint. Existing recorded approvals remain valid within their approved scope: do not ask for them again merely because the session changed. Missing or ambiguous approval evidence must be resolved before dependent work, and material scope changes still require the normal revised-plan approval.
 
 AI context summaries are optional. Context checkpoints are interim operational handoffs and never replace the active change, canonical spec, or executable evidence.

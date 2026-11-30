@@ -21,6 +21,16 @@ status: ready_for_next_context
 
 This is an interim append-only continuation record. Read it before resuming the active change.
 
+## Repository And Approval State
+
+- Absolute repository/worktree path:
+- Branch and HEAD SHA:
+- Integration branch and base SHA:
+- Dirty/staged/untracked paths and ownership:
+- Absolute active-change and canonical paths:
+- Recorded plan/final approval references and approved scope:
+- Existing PR URL, if any:
+
 ## Current Task
 
 - Objective:
@@ -50,6 +60,7 @@ This is an interim append-only continuation record. Read it before resuming the 
 - Files/modules owned:
 - Files/modules that must not be touched:
 - User decision requested:
+- Ready-to-paste prompt for a new Devin Desktop session (absolute checkpoint/change paths, same branch/worktree, exact next action, preserve recorded approvals):
 
 ## Risks And Blockers
 
@@ -60,7 +71,8 @@ This is an interim append-only continuation record. Read it before resuming the 
 ## Resume Checklist
 
 - [ ] Read this checkpoint, the active change, and its canonical capability.
-- [ ] Confirm `git status` and the current task.
+- [ ] Confirm repository/worktree, branch, HEAD, `git status`, pending-file ownership, and the current task; investigate mismatches without resetting work.
+- [ ] Reuse recorded approvals within scope; resolve missing evidence or material scope changes through the normal gate.
 - [ ] Rerun the smallest recorded verification command.
 - [ ] Continue only the stated next task.
 - [ ] Update the selected risk-profile evidence after the next microtask.
