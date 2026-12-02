@@ -2,7 +2,7 @@
 
 These skills adapt the canonical agent-rules catalog to Devin Local and Devin CLI.
 Read the linked source procedure in full; its lifecycle and gates still apply.
-For approved L1–L3 changes, also follow [change branches and PR delivery](change-branch-delivery.md): create an isolated feature branch from `staging` immediately after plan approval, and commit, push, and open a PR after successful final approval and archive. The main session owns delivery unless explicitly delegated for one repository.
+For approved L1–L3 changes, also follow [change branches and PR delivery](change-branch-delivery.md): create an isolated feature branch from `staging` immediately after plan approval; commit, push, and open a PR after successful final approval and archive; then clean up only the change's owned local processes, worktree, and branch after merge or explicit completion, preserving unrelated work. The main session owns delivery unless explicitly delegated for one repository.
 
 Before any writes, follow [concurrent feature work](../common/rules/common-concurrent-feature-work.md): check other sessions/worktrees and atomically register scope, even for an initially solo session. Concurrent features use separate branches/worktrees and isolated or reserved local resources; shared integration/STG operations have one owner and run by turns.
 

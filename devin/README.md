@@ -2,7 +2,7 @@
 
 Los perfiles compartidos de planificación, implementación, seguridad, revisión de PR y documentación, con el diagrama y las decisiones de enrutamiento, están en [portfolio-agents.md](portfolio-agents.md). Se instalan junto con las skills mediante `tools/devin/install-global.py`; no ejecutan tareas por sí solos.
 
-Para cambios SDD aprobados, la [política de ramas y entrega](change-branch-delivery.md) crea una rama `feature/` aislada desde `staging` por repositorio. Tras la revisión final y el archivo, el agente principal hace commit, push y PR hacia `staging`, y comunica el enlace verificado.
+Para cambios SDD aprobados, la [política de ramas y entrega](change-branch-delivery.md) crea una rama `feature/` aislada desde `staging` por repositorio. Tras la revisión final y el archivo, el agente principal hace commit, push y PR hacia `staging`, y comunica el enlace verificado. Como paso final tras el merge o cierre explícito, limpia solo los procesos, worktree y rama locales pertenecientes al cambio, con autorización exacta y preservando trabajo ajeno.
 
 Esta versión adapta los **40 workflows y 9 skills** del catálogo canónico a
 skills nativas de Devin. Cada `skills/<nombre>/SKILL.md` conserva la descripción,

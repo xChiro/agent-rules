@@ -36,3 +36,13 @@ The final human SDD approval authorizes canonical consolidation, archive, and th
 An archive is not reported as delivered until the commit, push, and PR are verified. If authentication, network, branch protection, or PR creation blocks delivery, preserve the committed branch and archive, report the exact failed step and branch/SHA, and give the precise remaining action. Do not claim a PR exists without its verified URL.
 
 L0 documentation or agent-configuration work has no SDD archive. If the user asks for a PR, use the same isolation and delivery checks after its repository-native review; do not invent an SDD approval gate.
+
+## Final step after merge or explicit completion: clean up owned local artifacts
+
+Cleanup is the final delivery step, not part of implementation, and never includes unrelated work. Perform it only after the PR merge is verified, or after the user explicitly closes the change without merging. Before deleting anything, show or already have explicit user authorization for the exact owned paths, processes, and branch names.
+
+1. Stop only runtime processes owned by the change after verifying their command, working directory, port, or reservation. Do not stop another feature's service or a shared gateway, database, emulator, or integration environment.
+2. Inspect the owned worktree with `git status --porcelain=v1` and include untracked or ignored files in the decision. Preserve anything not owned by the change; do not discard uncommitted or untracked files unless the user explicitly authorizes those exact paths.
+3. Remove only the change's owned worktree with `git worktree remove <path>`. Do not use `rm -rf`; use Git's force option only after explicit confirmation that the remaining files are disposable. When several worktrees share one repository, remove the owning worktree before deleting the shared branch reference once.
+4. Delete the local feature branch with `git branch -d <branch>` only after verifying its commit is merged or safely preserved on the remote. Do not use `-D` unless the user explicitly authorizes discarding that branch. Do not delete remote branches, other features' branches, stale worktrees, or shared local resources without separate exact authorization.
+5. Verify and report the removed worktree path and branch, the verification command results, and the unrelated local work intentionally preserved. If any owned file or process cannot be removed safely, report the exact blocker rather than broadening the cleanup.
