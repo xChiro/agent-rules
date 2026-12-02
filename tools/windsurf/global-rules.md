@@ -18,6 +18,7 @@ Canonical: `~/.codeium/windsurf/common`. Specs: `specs/`.
 - Invoke `common-sdd-review-test-evidence.workflow.md` after RED; record its decision before GREEN.
 - After minimum GREEN, mandatory BLUE refactors production/tests while green: Clean Code/SOLID/Clean Architecture/CQRS, meaningful Value Objects, isolated tests, and `< 150` physical lines per maintained file (150 fails). New behavior returns to RED.
 - Run `tools/validate-sdd-change.sh` in every PR and before final validation; record risk and result.
+- Before STG/PR: apply the common local deployment gate.
 - Run mutation for L2 non-trivial logic and all L3; all L3 run the critical-E2E gate. Only `hbk-web-app` without an E2E suite, backend change or new identity/auth/secret/API boundary may use approved frontend unit/component tests. Keep mutation, security, coverage and independent review; do not claim E2E execution or server authorization.
 - Run documentation before final review. Snapshot after consolidation only for `context_scope: existing | initialize`.
 - Run clean-up before final validation; apply Fowler refactorings and keep in-scope maintained source, tests, configuration, CI, and scripts below 150 physical lines.

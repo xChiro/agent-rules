@@ -23,7 +23,7 @@ Every behavior-changing task follows this order, `RULE-COMMON_TEST_FIRST_DEVELOP
 7. **Conditional Boundary RED**: only after the core gate and only when outer production is affected, create the executable acceptance/HTTP/message/component test, confirm the intended missing outer behavior, invoke Gate 3-BOUNDARY, and pass `LAYER-GATE-BOUNDARY-RED`. Otherwise run existing boundary evidence as GREEN verification and record the scope `not_affected`.
 8. **Outer layers**: when affected, implement and pass gates for infrastructure, delivery interfaces, and module-owned composition/IaC, in that order. Make the boundary test green through the real composition root and required local resources.
 9. **Refactor**: improve each opened layer only while its tests are green; preserve inward dependencies and record the evidence.
-10. **Verify**: run targeted unit tests, backend integration scopes, required critical E2E/mutation checks, architecture checks, and quality gates.
+10. **Verify**: run targeted unit tests, backend integration scopes, required critical E2E/mutation checks, architecture checks, and quality gates. Complete the local deployment and testing gate below before final review, any STG deployment, or PR creation.
 11. **Documentation Gate**: invoke `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` for every SDD change through `RULE-COMMON_SDD_DOCUMENTATION_GATE`; record the updated surfaces or the explicit no-change outcome before final gates.
 12. **Clean Up Gate**: invoke `WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW`, review every created/modified file, and perform all required behavior-preserving refactors through the refactor lifecycle.
 13. **Security Gate**: invoke `WORKFLOW-COMMON_SDD_SECURITY_GATE_WORKFLOW`, review the changed trust boundaries and identity role, and prove no unresolved security findings remain.
@@ -37,6 +37,16 @@ For a reported defect, invoke `WORKFLOW-COMMON_SDD_FIX_BUG_WORKFLOW` before this
 If a repository has no acceptance harness yet, create only the minimum behavior-free test harness needed for the selected RED and record those harness files. Then use the closest executable owning boundary: backend `integration/http`, `integration/infrastructure`, or frontend component/page interaction test. Manual QA may supplement executable evidence but cannot unlock production code.
 
 When a project keeps AI context or snapshots, load the index and only the latest relevant snapshot, then confirm it against the canonical spec, active change, and repository state. Never load every historical snapshot by default.
+
+## Local Deployment Before STG And PR Creation
+
+For executable changes, deploy or start the changed application locally using the project's established commands and required local dependencies. Exercise the affected behavior through the running application's real entry point before deploying to STG (staging) or creating a PR, including a draft PR. Build, lint, unit tests, and CI results alone do not satisfy this gate. An existing integration harness may satisfy it when it starts the changed application and exercises that behavior locally; do not repeat equivalent successful execution unnecessarily.
+
+Discover the local procedure in the repository's `AGENTS.md`, README, scripts, Makefile, Compose, or runtime configuration, and include it in the verification plan. Record the tested code revision or working-tree state, startup/deployment commands, local URL or equivalent entry point, scenarios, results, and how the user can test locally in the existing verification artifact. Refresh affected evidence after subsequent executable changes. Keep the application available for user testing when practical and report its status.
+
+If no local deployment method exists, the available method cannot run, or required local dependencies/configuration are missing, stop STG deployment and PR creation and ask the user how to proceed. Explain the concrete blocker and available options; do not silently skip local testing, invent a successful result, or substitute STG. Continue independent work while awaiting the answer. Proceed past the blocked gate only after resolving it or receiving the user's explicit decision for this change.
+
+Documentation-only and agent-configuration changes that do not affect executable behavior use repository-native checks; record why local deployment is not applicable. Passing this gate grants no additional authority to deploy to STG or merge.
 
 ## Dynamic Spec Contract
 

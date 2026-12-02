@@ -69,6 +69,7 @@ Invoke the critical-E2E gate for every L3 change; only its existing owner-approv
 Complete behavior-preserving BLUE for mapped production and test code while relevant tests remain green. BLUE must record the production/test refactor, `< 150` physical-line inventory, Value Object decision, Clean Architecture/SOLID/CQRS review, and post-refactor commands. Run:
 
 - focused unit/component and applicable integration scopes;
+- local deployment/startup and affected-behavior checks through the running application, following the local deployment gate in [common SDD agentic discipline](../rules/common-sdd-agentic-discipline.md#local-deployment-before-stg-and-pr-creation); record commands, entry point, results, and user testing instructions before final review, STG deployment, or PR creation; if local execution is unavailable, ask the user how to proceed and keep STG/PR blocked pending resolution or an explicit user decision;
 - build/typecheck/lint/format and architecture checks;
 - `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` through `RULE-COMMON_SDD_DOCUMENTATION_GATE` for every L1-L3 change, recording updated surfaces or an explicit no-change reason;
 - `WORKFLOW-COMMON_SDD_CLEAN_UP_GATE_WORKFLOW` for every L1-L3 change and complete any routed category refactor before continuing;

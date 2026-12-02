@@ -16,6 +16,10 @@ If the approved change already has local edits, identify and transfer only its r
 
 All implementation, review fixes, canonical consolidation, and archive movement for that change stay on this branch. Before delivery, confirm the recorded base is an ancestor of `HEAD` and inspect the complete `<remote>/staging...HEAD` diff for unrelated commits or files. If `staging` advances, fetch and reconcile the branch using the repository's normal policy, then rerun affected checks. Do not force-push shared branches.
 
+## Before STG deployment or PR creation: deploy and test locally
+
+Apply the [local deployment gate](../common/rules/common-sdd-agentic-discipline.md#local-deployment-before-stg-and-pr-creation) before any STG deployment or PR creation, including draft PRs. Deploy/start the changed application locally, test affected behavior through its real entry point, and include the commands, local entry point, tested revision/state, results, and user testing instructions in the final review and PR verification evidence. If the project has no working local deployment method, explain the blocker and ask the user how to proceed; keep STG deployment and PR creation blocked until it is resolved or the user explicitly decides otherwise for this change. Documentation-only and agent-configuration work uses native checks with an explicit not-applicable reason.
+
 ## After final approval and successful archive: deliver
 
 The final human SDD approval authorizes canonical consolidation, archive, and this change's commit, push, and PR. After archive validation succeeds:
@@ -23,7 +27,7 @@ The final human SDD approval authorizes canonical consolidation, archive, and th
 1. Confirm there is no active duplicate and the canonical spec, index, archive metadata, and source agree. Run required repository-native checks and `git diff --check`.
 2. Review `git status --short` and the full branch diff against `<remote>/staging`. Stage only paths owned by the approved change, inspect `git diff --cached --stat` and `git diff --cached`, and exclude secrets, generated noise, and unrelated edits. Commit the complete implementation, evidence, canonical update, and archive together with a message such as `feat(<scope>): <outcome> (CHG-0001)`; use `fix` or `docs` when appropriate.
 3. Push the feature branch to the repository's remote with upstream tracking. Open one PR targeting `staging` (or the documented integration branch) with the change ID, outcome, scope, verification results, risks, and links to the archived change. For GitHub, check for an existing PR for this head and base before using `gh pr create`; update the existing PR when appropriate instead of creating a duplicate.
-4. Verify the PR URL, head, base, and included commits. Report the repository, branch, commit SHA, PR URL, checks run, and any pending CI or review. Do not merge or deploy without separate authorization.
+4. Verify the PR URL, head, base, and included commits. Report the repository, branch, commit SHA, PR URL, checks run, and any pending CI or review. Do not merge or deploy to shared/remote environments without separate authorization.
 
 An archive is not reported as delivered until the commit, push, and PR are verified. If authentication, network, branch protection, or PR creation blocks delivery, preserve the committed branch and archive, report the exact failed step and branch/SHA, and give the precise remaining action. Do not claim a PR exists without its verified URL.
 

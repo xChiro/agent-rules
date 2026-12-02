@@ -154,6 +154,7 @@ descubrimiento read-only: capacidad canónica + riesgo + perfil
   -> Infrastructure -> Interface -> Composition/IaC
   -> Boundary GREEN a través del composition root real -> BLUE de capas externas
   -> gates de limpieza, seguridad, cobertura y documentación según el riesgo
+  -> desplegar/levantar en local y probar el comportamiento afectado antes de STG o de crear el PR
   -> convergencia entre delta, código, tests y documentación
   -> aprobación humana B: revisión final del delta y evidencia
   -> consolidar en la spec canónica y archivar el cambio
@@ -163,6 +164,8 @@ descubrimiento read-only: capacidad canónica + riesgo + perfil
 Hay dos aprobaciones humanas: una del plan completo y sus pruebas antes de escribir la spec activa o empezar RED; otra del resultado final cuando los checks terminaron. Gate 3 sigue existiendo como revisión técnica automatizada de RED por capa, sin una pregunta adicional al usuario. Un check de Domain no desbloquea Application ni Boundary.
 
 La revisión final aprueba el delta y su evidencia. Después, el workflow de consolidación actualiza la spec canónica en una ruta estable y mueve el expediente activo al archivo fechado; el estado nunca forma parte del nombre de la carpeta.
+
+Para cambios ejecutables, el agente debe levantar la aplicación en local y probar el comportamiento afectado antes de la revisión final, de desplegar a STG o de crear un PR, incluso draft. Registra comandos, URL o punto de entrada, revisión probada, resultados e instrucciones para probar localmente. Si no existe una forma de desplegar en local o no funciona, debe explicar el bloqueo y preguntar al usuario cómo continuar; STG y la creación del PR esperan a que se resuelva o a una decisión explícita del usuario para ese cambio. Los cambios sólo de documentación o configuración de agentes usan checks nativos y justifican que el despliegue local no aplica. El contrato completo está en [la disciplina común](./common/rules/common-sdd-agentic-discipline.md#local-deployment-before-stg-and-pr-creation).
 
 Cada capa requiere su propio RED y Gate 3 antes de modificar producción. Application RED inicia la primera ola; Domain requerido se completa en la siguiente y después se retoma Application hasta el core gate. La dependencia de inicio de Domain apunta a Application RED; la de cierre de Application apunta al gate de Domain. No se simulan entidades ni se duplican invariantes para adelantar GREEN. Un cambio exclusivo de Domain declara `application: not_affected` y empieza en su capa. Boundary RED sólo se crea cuando cambia producción externa; si no cambia, se conserva evidencia GREEN y se registra `not_affected`.
 
