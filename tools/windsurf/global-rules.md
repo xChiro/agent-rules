@@ -25,7 +25,7 @@ Canonical: `~/.codeium/windsurf/common`. Specs: `specs/`.
 - When selected by risk, run the security gate; record role, trust-boundary evidence, and no Critical/High findings.
 - Run the coverage gate when selected by risk; applicable production scope requires `>= 90%` and no affected-scope regression.
 - After gates converge, verify, consolidate the approved delta into `specs/capabilities/`, and archive it.
-- Each task declares ownership, dependencies, wave, outcome, verification, and next step; default to one agent.
+- Before writes, follow `common-concurrent-feature-work.md`; register scope/worktree/resources. Default to one agent.
 
 ## Architecture
 

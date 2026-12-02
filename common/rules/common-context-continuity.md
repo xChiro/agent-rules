@@ -76,4 +76,6 @@ The next agent must:
 
 Resume the same branch/worktree and change after verifying the recorded HEAD and pending edits against disk. Investigate differences before dependent writes; never reset work to match the checkpoint. Existing recorded approvals remain valid within their approved scope: do not ask for them again merely because the session changed. Missing or ambiguous approval evidence must be resolved before dependent work, and material scope changes still require the normal revised-plan approval.
 
+Before resumed writes, apply [concurrent feature work](common-concurrent-feature-work.md): inspect the shared registry and worktrees, verify the previous session's scope/resource reservations, and record an explicit takeover. Include registry location and session/resource IDs in the checkpoint; context renewal does not free reservations or authorize taking another feature's environment.
+
 AI context summaries are optional. Context checkpoints are interim operational handoffs and never replace the active change, canonical spec, or executable evidence.

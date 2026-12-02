@@ -3,6 +3,7 @@ RULE-COMMON_AGENT_ROLES_AND_HANDOFFS	-	common/rules/common-agent-roles-and-hando
 RULE-COMMON_ARCHITECTURE_GUARDRAILS	-	common/rules/common-architecture-guardrails.md
 RULE-COMMON_CHANGE_RISK_CLASSIFICATION	-	common/rules/common-change-risk-classification.md
 RULE-COMMON_CODE_QUALITY_GUARDRAILS	-	common/rules/common-code-quality-guardrails.md
+RULE-COMMON_CONCURRENT_FEATURE_WORK	-	common/rules/common-concurrent-feature-work.md
 RULE-COMMON_CONTEXT_CONTINUITY	-	common/rules/common-context-continuity.md
 RULE-COMMON_HTTP_INTEGRATION_HARNESS	-	common/rules/common-http-integration-harness.md
 RULE-COMMON_INSIDE_OUT_DEVELOPMENT	-	common/rules/common-inside-out-development.md

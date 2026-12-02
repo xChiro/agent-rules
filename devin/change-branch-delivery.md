@@ -4,6 +4,8 @@ Apply this policy to each approved L1–L3 SDD change in a Git repository. The m
 
 ## Before approval: inspect, do not move work
 
+Consult [concurrent feature work](../common/rules/common-concurrent-feature-work.md) and the repository's shared registry during discovery. Before the first write, atomically register this session's branch/worktree, scope and dependencies. Independent concurrent features require separate branches and worktrees, resource reservations for local testing, and a recorded integration owner; a clean checkout alone does not prove no other feature is active.
+
 For every affected repository, record the repository root, `git status --short`, current branch, remotes, and the current `staging` tip. Identify existing uncommitted, staged, and untracked files. Record which change owns each in-scope path. Never assume changes already present on the current branch belong to the newly approved change. Do not reset, stash, cherry-pick, or clean unrelated work to make the tree appear ready.
 
 The reviewable plan names one feature branch per repository, its `staging` base, the change ID, the remote (normally `origin`), and the files it will own. For a multi-repository outcome, each repository gets its own branch and PR; the project plan links them. If `staging` is absent or the remote is unclear, resolve the repository's actual integration branch before implementation and record the exception. Do not silently branch from the current branch or from `main`.
@@ -17,6 +19,8 @@ If the approved change already has local edits, identify and transfer only its r
 All implementation, review fixes, canonical consolidation, and archive movement for that change stay on this branch. Before delivery, confirm the recorded base is an ancestor of `HEAD` and inspect the complete `<remote>/staging...HEAD` diff for unrelated commits or files. If `staging` advances, fetch and reconcile the branch using the repository's normal policy, then rerun affected checks. Do not force-push shared branches.
 
 ## Before STG deployment or PR creation: deploy and test locally
+
+Reserve isolated ports, runtime names and data namespaces before local startup. If a dependency must be shared, reserve exclusive use for the test window. Coordinate any authorized shared integration or STG deployment through the same registry and its integration/deployment reservations; preserve other features' testing windows and revalidate affected behavior after the target base changes.
 
 Apply the [local deployment gate](../common/rules/common-sdd-agentic-discipline.md#local-deployment-before-stg-and-pr-creation) before any STG deployment or PR creation, including draft PRs. Deploy/start the changed application locally, test affected behavior through its real entry point, and include the commands, local entry point, tested revision/state, results, and user testing instructions in the final review and PR verification evidence. If the project has no working local deployment method, explain the blocker and ask the user how to proceed; keep STG deployment and PR creation blocked until it is resolved or the user explicitly decides otherwise for this change. Documentation-only and agent-configuration work uses native checks with an explicit not-applicable reason.
 

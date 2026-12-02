@@ -108,6 +108,8 @@ Operational files are conditional: parallel tracks only for actual concurrency, 
 
 ## Parallel Agent Discipline
 
+Before writes, check for independent sessions and apply [concurrent feature work](common-concurrent-feature-work.md), including registration even when this session is currently alone. Its shared registry coordinates features across sessions; the active change's tracks coordinate only that change. Concurrent feature writers require separate branches/worktrees, isolated or reserved runtime resources, and one integration owner.
+
 Parallel work is allowed only when the active change defines it.
 
 - Default to one agent and `execution_mode: sequential`; do not create `parallel-tracks.md`.

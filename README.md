@@ -351,6 +351,14 @@ La resolución de un workflow sigue este orden:
 
 Los detalles de resolución y mantenimiento están en [tools/windsurf/README.md](./tools/windsurf/README.md).
 
+## Features concurrentes y sesiones independientes
+
+Cada feature concurrente usa su propia rama y worktree. Antes de escribir, el agente consulta los worktrees y reserva su alcance en un registro compartido fuera del código versionado: `<git-common-dir>/agent-coordination/registry.json`. El registro identifica sesiones, ramas, rutas, archivos/contratos, dependencias, responsable de integración y recursos reservados; sus actualizaciones se serializan con un lock atómico breve. También se registra la primera sesión para que las siguientes puedan descubrirla.
+
+Los entornos locales separan puertos, proyectos Compose y datos por feature. Los recursos que no puedan aislarse se usan por turnos. Un responsable coordina la integración de una feature a la vez; las siguientes actualizan su base y repiten las pruebas afectadas. STG se reserva durante el despliegue y la ventana de verificación. Los clones o máquinas independientes necesitan un coordinador compartido explícito: el registro local sólo cubre sus worktrees vinculados.
+
+El contrato completo, incluidas recuperación de reservas y continuidad de sesiones, está en [concurrent feature work](./common/rules/common-concurrent-feature-work.md). Estas reglas requieren agentes participantes; no instalan un servicio de bloqueo automático.
+
 ## Validación
 
 El propio catálogo valida metadata, IDs, triggers, referencias, links, presupuesto `always_on` y thresholds compartidos mediante:
