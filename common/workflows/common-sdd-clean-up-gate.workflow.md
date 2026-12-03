@@ -64,3 +64,4 @@ Record final scope, commands/results, refactors, protected behavior, remaining a
 - File size, naming, Clean Code, SOLID, Clean Architecture, CQRS, complexity, duplication, dead code, and tests pass or have authorized exceptions.
 - Required cleanup followed behavior-preserving test evidence and gates.
 - The result is stored at the selected risk depth without universal artifacts.
+- This gate reviews code quality only; it does not stop processes, remove worktrees, or delete branches. Post-merge workspace housekeeping follows the delivery policy separately.

@@ -105,6 +105,8 @@ Invoke `WORKFLOW-COMMON_SDD_CONSOLIDATE_ARCHIVE_WORKFLOW`:
 
 In Devin, after archive validation succeeds, complete the same change's commit, push, and PR to `staging` under [change branch and PR delivery](../../devin/change-branch-delivery.md). Report the verified PR URL with the archived path. A failed Git or PR step leaves delivery pending and must be reported explicitly.
 
+In Devin, once the PR merge is verified or the user explicitly closes the change, perform that policy's final housekeeping step: stop only the change's owned processes, remove only its owned worktree with `git worktree remove`, and delete its local feature branch after merge verification, preserving unrelated work. Report exactly what was removed and what was intentionally preserved.
+
 ## Done
 
 - Canonical specs contain current durable behavior, not task/gate transcripts.
