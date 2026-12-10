@@ -516,7 +516,10 @@ if [[ "$risk_level" == "L2" || "$risk_level" == "L3" ]]; then
 fi
 
 if [[ "$risk_level" == "L1" && "$has_production" -eq 1 ]]; then
-  [[ "$has_change" -eq 1 ]] || fail "L1 production change has no compact specs/changes/active/<change>/change.md"
+  source "$script_dir/lib/validate-sdd-archive-compact.sh"
+  compact_archive_evidence=0
+  check_compact_archives
+  [[ "$has_change" -eq 1 || "$compact_archive_evidence" -eq 1 ]] || fail "L1 production change has no compact specs/changes/active/<change>/change.md or valid archived package"
 fi
 
 if [[ -n "$context_used" && "$context_used" -ge 60 && "$risk_level" != "L0" ]]; then

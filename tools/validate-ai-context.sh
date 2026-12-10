@@ -35,16 +35,7 @@ fail() {
   failed=1
 }
 
-metadata_value() {
-  local key="$1" file="$2"
-  awk -v key="$key" '
-    NR == 1 { if ($0 != "---") exit; next }
-    $0 == "---" { exit }
-    index($0, key ":") == 1 {
-      value=$0; sub(/^[^:]+:[[:space:]]*/, "", value); print value; exit
-    }
-  ' "$file"
-}
+source "$script_dir/lib/validate-ai-context-scope.sh"
 if [[ ! -d "$context_root" || ! -d "$snapshot_root" ]]; then
   if [[ -n "$target_snapshot" || -f "$context_root/README.md" || -f "$root/docs/AI-CONTEXT.md" ]]; then
     echo "FAIL: existing/requested AI context requires specs/context/ai-snapshots" >&2
@@ -63,7 +54,13 @@ required_keys=(
 )
 legacy_pattern='^(completed_path|completed_spec|completed_spec_path|final validation evidence_id|final validation evidence_title|generated|date|source_commit):'
 
+paths="$(snapshot_paths)"
+if [[ -n "$target_snapshot" ]]; then
+  paths="$(select_snapshot_paths "$paths")" || exit 1
+fi
+
 while IFS= read -r snapshot; do
+  [[ -n "$snapshot" ]] || continue
   [[ "$(sed -n '1p' "$snapshot")" == "---" ]] || fail "$snapshot has no YAML frontmatter"
   lines="$(wc -l < "$snapshot" | tr -d ' ')"
   [[ "$lines" -lt 150 ]] || fail "$snapshot has $lines lines; limit is <150"
@@ -100,12 +97,7 @@ while IFS= read -r snapshot; do
     fi
   fi
 
-  if [[ -n "$target_snapshot" ]] && {
-    [[ "$target_snapshot" == "$snapshot_id" ]] ||
-    [[ "$target_snapshot" == "$(basename "$snapshot")" ]] ||
-    [[ "$target_snapshot" == "$snapshot" ]] ||
-    [[ "$root/$target_snapshot" == "$snapshot" ]];
-  }; then
+  if [[ -n "$target_snapshot" ]] && snapshot_matches "$snapshot" "$snapshot_id"; then
     target_seen=1
     [[ "$status" == "current" ]] \
       || fail "$snapshot cannot pass the final gate with status $status"
@@ -126,7 +118,7 @@ while IFS= read -r snapshot; do
   fi
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
     "$snapshot_id" "$feature_id" "$status" "$snapshot" "$supersedes" "$superseded_by" >> "$records"
-done < <(find "$snapshot_root" -maxdepth 1 -type f -name '*.md' ! -name index.md | sort)
+done <<< "$paths"
 
 while IFS= read -r supersession_error; do
   fail "$supersession_error"
@@ -134,16 +126,7 @@ done < <(awk -f "$script_dir/lib/validate-ai-context-records.awk" "$records")
 [[ -z "$target_snapshot" || "$target_seen" -eq 1 ]] \
   || fail "final-gate snapshot was not found: $target_snapshot"
 
-for markdown in "$context_root/README.md" "$index_file"; do
-  [[ -f "$markdown" ]] || continue
-  lines="$(wc -l < "$markdown" | tr -d ' ')"
-  [[ "$lines" -lt 150 ]] || fail "$markdown has $lines lines; limit is <150"
-  markdown_dir="$(dirname "$markdown")"
-  while IFS= read -r link; do
-    target="${link%%#*}"
-    [[ -e "$markdown_dir/$target" ]] || fail "$markdown has broken relative link $link"
-  done < <(perl -ne 'while (/\]\((\.\.?\/[^)#]+)(?:#[^)]*)?\)/g) { print "$1\n" }' "$markdown")
-done
+check_context_document_links "$paths"
 [[ "$failed" -eq 0 ]] || exit 1
 
 [[ -n "$target_snapshot" ]] \
