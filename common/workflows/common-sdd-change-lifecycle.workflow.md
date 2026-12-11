@@ -81,6 +81,8 @@ Complete behavior-preserving BLUE for mapped production and test code while rele
 
 Store evidence in the profile's existing artifacts. Do not create `not_affected` files; record concise results inline.
 
+Use the evidence ownership and capture policy in [Common SDD Spec Structure](../rules/common-sdd-spec-structure.md#evidence-capture). Final review and archive link to the owning evidence rather than copying commands or transcripts.
+
 ## Phase 6: Converge And Final Review
 
 Converge code, tests, contracts, documentation, delta, design, tasks, and applicable governed evidence. Invoke `WORKFLOW-COMMON_SDD_VERIFY_SPEC_WORKFLOW` and show:

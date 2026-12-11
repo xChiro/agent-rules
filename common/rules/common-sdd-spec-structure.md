@@ -101,6 +101,13 @@ specs/changes/active/<change-id>/
 
 The four files are the complete default. `design.md` records canonical layer scope when backend production is involved. `tasks.md` contains the requirement-to-test mapping and RED/GREEN/BLUE evidence; separate routing, traceability, verification, and RGB report files are not required.
 
+Keep one authoritative location per fact in L2:
+
+- `change.md`: intent, scope, risk, approval references, and final decision. Link to verification evidence instead of repeating commands or results.
+- `delta.md`: observable requirements and BDD scenarios for the change. Reference them by ID from design and tasks.
+- `design.md`: architecture and boundary decisions, test strategy, and rollback. Reference scenario and task IDs instead of copying their content.
+- `tasks.md`: requirement-to-test mapping, commands and results, scoped Gate 3 decisions, and RED/GREEN/BLUE and final check evidence. Define shared test commands and production mappings once and reference them from each applicable task.
+
 ### L3 — Governed Change
 
 L3 requires the L2 files plus:
@@ -186,6 +193,12 @@ Do not restate the entire canonical spec. A delta with no behavior change record
 - L3: `traceability.yaml` exhaustively maps requirement -> scenario -> task -> test -> contract/metric, plus owners, gates, and evidence.
 
 All profiles preserve the test-first contract from `RULE-COMMON_TEST_FIRST_DEVELOPMENT`: each production behavior partition identifies the correct test level, expected RED reason, passed technical Gate 3 scope, mapped production files, minimum GREEN result, and mandatory BLUE evidence for production/tests, value-object decision, architecture, `< 150` physical lines, and post-BLUE commands. Compact storage does not weaken the evidence.
+
+### Evidence Capture
+
+Put a result in its owning artifact once. In L1 use sections of `change.md`; in L3 link from `tasks.md` to recorded executions in `verification.md` and to the required governed artifacts. Preserve all required fields and traceability.
+
+Reuse native test runner or CI evidence when available. Record the exact command, tested revision or working-tree state, observed result (including exit status when available), and a durable, reviewable reference or a concise sanitized excerpt. Do not paste successful raw logs, rely on temporary output as the only evidence, or put secrets or personal data in the change. An exit status is not a test failure classification, gate decision, or human approval.
 
 ## Workflow And Parallel Routing
 

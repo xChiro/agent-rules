@@ -237,6 +237,8 @@ Los artefactos escalan por riesgo:
 
 `parallel-tracks.md`, `workflow-routing.md`, handoffs, checkpoints y snapshots sólo existen cuando se activa su condición. L1 usa trazabilidad directa requisito → test; L2 la mantiene compacta en `tasks.md`; sólo L3 exige trazabilidad exhaustiva.
 
+Registra cada resultado una vez. En L2, `change.md` registra la decisión y enlaza a la evidencia, `delta.md` define el comportamiento, `design.md` conserva las decisiones técnicas y `tasks.md` concentra la trazabilidad y la evidencia. Registra RED y Gate 3 antes de GREEN; completa GREEN/BLUE al cerrar la microtarea. Reutiliza resultados verificables del runner o CI sin copiar logs. La captura no sustituye la clasificación de RED ni las aprobaciones.
+
 Cuando se consume el 60% del contexto, [`WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW`](./common/workflows/common-sdd-context-checkpoint.workflow.md) crea un handoff dentro del cambio activo. El snapshot final es condicional y apunta a la spec canónica estable y al cambio archivado.
 
 ## Modelo de tests backend

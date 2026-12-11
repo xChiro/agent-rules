@@ -24,7 +24,7 @@ Load `RULE-COMMON_TEST_FIRST_DEVELOPMENT` and `RULE-COMMON_TEST_ASSERTION_STRUCT
 
 ## Review Package
 
-Inspect and record:
+Inspect all applicable items below. Keep the existing scenario, test, diff, or plan as the source when it already contains the evidence; reference its ID or path rather than copying it. Record the reviewer's conclusions and any evidence that cannot be recovered from those references.
 
 - Spec, User Story, requirement, scenario, task, track, and test IDs.
 - Gate scope and the production layer this decision will authorize.
@@ -49,7 +49,7 @@ Inspect and record:
 
 ## Gate 3-<SCOPE>: Verify Test Evidence Before That Scope GREEN
 
-The implementing agent records `passed | failed | blocked` with the command, expected and actual failure, mapped production files, and reason. Proceed to mapped GREEN only when the scoped check passes. No human prompt is made at this checkpoint. If the check fails, repair the test or harness within the approved plan and rerun RED. A material change to acceptance, trust boundary, risk, or production scope requires a revised plan and new plan approval.
+Before any mapped GREEN, the implementing agent records `passed | failed | blocked`, the scoped command, the expected failure and observed result, whether and why the observed result proves the intended behavior is missing, and the exact production mapping (or its unambiguous reference). A nonzero exit status alone does not prove RED. Proceed to mapped GREEN only when the scoped check passes. No human prompt is made at this checkpoint. If the check fails, repair the test or harness within the approved plan and rerun RED. A material change to acceptance, trust boundary, risk, or production scope requires a revised plan and new plan approval.
 
 If the test passes before production code changes, investigate whether the behavior already exists, the assertion is weak, or the test is exercising the wrong boundary. Do not silently continue to Green.
 
@@ -57,15 +57,16 @@ If the test level is wrong, production already changed, the failure is caused by
 
 ## Verification Record
 
-Record in L1 `change.md`, L2 `tasks.md`, or L3 `verification.md`:
+Record once in L1 `change.md`, L2 `tasks.md`, or L3 `verification.md`. Use references to the approved plan or tests for already-defined details; add observed results and decisions as they become available:
 
 - Scoped Gate 3 name, timestamp, automated result and reason.
 - Test or harness corrections within the approved plan.
 - Test IDs, commands, expected failure reason, final RED result, and prior layer-gate status.
 - Test type/layer/scope rationale, mapped production files, harness-only files, and manual-QA role.
 - Standalone clean-state result plus combined-suite result; record shuffle/repeat evidence when risk requires it.
-- The profile path and its RED section.
 - Boundary exceptions and residual risk.
+
+Other artifacts link to this record instead of restating it.
 
 ## Exit
 
