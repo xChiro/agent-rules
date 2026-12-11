@@ -52,6 +52,11 @@ bash <agent-rules-root>/tools/validate-ai-context.sh \
   --snapshot specs/context/ai-snapshots/<snapshot>.md
 ```
 
+Using `--snapshot` validates the requested snapshot, its capability and
+supersession chain, links within those snapshots, and their index rows. The
+context README remains a shared entry point and its links must resolve. Run
+without `--snapshot` to audit every snapshot.
+
 ## 4. Record
 
 Record in the archived change outcome or L3 `verification.md`:

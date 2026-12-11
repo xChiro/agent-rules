@@ -140,4 +140,7 @@ l3_list="$(write_list l3 src/notification.go src/notification_test.go \
   "$critical_dir/handoffs/HANDOFF-0003-001.md")"
 assert_status 0 'L3 accepts governed evidence profile' "$l3_list" --risk L3
 
+source "$script_dir/lib/validate-sdd-archive-compact-cases.sh"
+test_archived_compact_change
+
 [[ "$failed" -eq 0 ]]
