@@ -28,7 +28,8 @@ is then `skill_file.parents[3]`. Treat paths below as relative to that checkout.
 1. Read the selected canonical source, then only the common rules, language
    baseline, and boundary rules needed by that phase. Use the shared
    [senior engineering baseline](../common/skills/common-senior-engineering-style-skill.md)
-   for engineering changes. Do not load the entire catalog into context.
+   for engineering changes. Follow the [phase loading map](../common/phase-loading.md)
+   to select supporting sources. Do not load the entire catalog into context.
 2. Resolve every referenced `WORKFLOW-*`, `SKILL-*`, and `RULE-*` by exact ID in
    `catalog.tsv`. Invoke the mapped skill or read its source and execute it inline.
    A supporting skill does not replace the selected primary workflow.
@@ -43,6 +44,7 @@ is then `skill_file.parents[3]`. Treat paths below as relative to that checkout.
 - At the context checkpoint trigger, follow `WORKFLOW-COMMON_SDD_CONTEXT_CHECKPOINT_WORKFLOW`. Save factual continuity and a ready-to-paste prompt, then ask the user to open a new Devin Desktop session in the same branch/worktree. Session renewal preserves the active change and recorded approvals; do not promise automatic tab creation or use subagent chains to replace it.
 - Read this router once per retained context. Reuse a previously read procedure or rule only while its full requirements remain available and its source has not changed. After compaction or an uncertain handoff, reload the applicable sources; a summary is not a substitute for required procedures.
 - Resolve IDs by exact matching rows in `catalog.tsv`, rather than loading the full catalog. Load only the current phase's required rules, actual runtime baseline, and triggered boundaries. Follow every required reference before its dependent action; defer future-phase detail until that phase.
+- Track already-read source paths and revisions in the retained context. Reuse them while their full requirements remain available; load a new phase's required sources before its first dependent action. No extra tracking artifact is required. Read the full applicable procedure with bounded tool output; continue reading when output is truncated.
 - Supporting workflows inherit the approved plan, parent lifecycle, and evidence already recorded. Reference that evidence by path/ID; do not duplicate the plan or gate transcript in new files. Rerun checks when a gate requires it or affected inputs changed.
 - Preserve canonical gates, evidence, IDs, and scope. Resolve supporting workflows as Devin skills, or execute their complete source inline when invocation is unavailable.
 - Give subagents the approved task, baseline, owned paths, relevant evidence links, and expected output. They must read their applicable rules; do not send the entire conversation or unrelated catalog. Return findings and evidence, avoiding copies of unchanged source or successful raw logs. Keep failure details sufficient to reproduce.

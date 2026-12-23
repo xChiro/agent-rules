@@ -46,8 +46,11 @@ cp -R "$repo_root/common/rules/." "$canonical/rules/"
 cp -R "$repo_root/common/workflows/." "$canonical/workflows/"
 cp -R "$repo_root/common/skills/." "$canonical/skills/"
 cp -R "$repo_root/common/templates/." "$canonical/templates/"
+cp "$repo_root/common/phase-loading.md" "$canonical/phase-loading.md"
 cp -R "$repo_root/languages/." "$canonical/languages/"
 cp "$repo_root/README.md" "$canonical/README.md"
+# Preserve repository-relative common/ links inside the flattened installation.
+ln -s . "$canonical/common"
 
 mkdir -p "$windsurf_home/global_workflows"
 while IFS= read -r workflow; do

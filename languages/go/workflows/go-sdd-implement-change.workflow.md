@@ -19,7 +19,7 @@ Every task in `tasks.md` declares one `work_type` and the rules it loads:
 | `application-query` | `go-use-cases.md`, `go-clean-architecture.md` |
 | `rest-endpoint` | `go-rest-api.workflow.md`, `common-rest-api-design.workflow.md`, `go-rest-api.md`, `go-http-integration-tests.md`, `common-http-integration-harness.md` |
 | `lambda-rest-endpoint` | `go-rest-api.workflow.md`, `common-rest-api-design.workflow.md`, `common-aws-lambda-rest.workflow.md`, `go-rest-api.md`, `go-http-integration-tests.md`, `common-http-integration-harness.md` |
-| `persistence-adapter` | `go-clean-architecture.md`, `go-dependency-injection.md`, `go-http-integration-tests.md`, `common-http-integration-harness.md` |
+| `persistence-adapter` | `go-clean-architecture.md`, `go-dependency-injection.md`, `go-test-suites.md`; HTTP rules only when the task also affects HTTP |
 | `message-consumer` | `go-domain-events.md` |
 | `domain-event` | `go-domain-events.md` |
 | `sns-publisher` | `common-aws-sns-publish.workflow.md`, `go-domain-events.md` |
@@ -31,21 +31,29 @@ Every task in `tasks.md` declares one `work_type` and the rules it loads:
 
 Do not switch parent workflows when a vertical slice crosses work types. Split it into small ordered tasks and keep one owning active change.
 
+Use the [phase loading map](../../../common/phase-loading.md) before each
+dependent action. Persistence tests invoke the Application use case with the
+real adapter and owned local resource under `tests/integration/infrastructure/`.
+Load `go-http-integration-tests.md` and `common-http-integration-harness.md`
+only for an affected HTTP boundary; SQLite persistence alone does not select them.
+
 ## Required Test Order
 
-For each behavior slice:
+The [parent lifecycle](../../../common/workflows/common-sdd-change-lifecycle.workflow.md)
+owns the complete plan, two human approvals, risk profile, final verification,
+and consolidation. Read [inside-out development](../../../common/rules/common-inside-out-development.md)
+for the full affected-layer sequence: Application RED first when affected,
+demanded Domain cycles, Application completion, then conditional Boundary RED
+and outer layers. Read [test evidence review](../../../common/workflows/common-sdd-review-test-evidence.workflow.md)
+before each scoped Gate 3; these references are mandatory, not summaries.
 
-1. Before SDD writes, show canonical ownership, risk profile, active-change files, conditional execution artifacts, and the test plan for every behavior partition: test type/layer/scope, path/command, expected RED reason, and mapped Go files. Obtain one approval for that complete plan.
-2. Create the risk-scaled active change with acceptance, domain/layer scope, test-first tasks, and L1/L2/L3 traceability depth.
-3. Record the written artifacts and proceed with the tests covered by the existing plan approval.
-4. Application RED first when affected: write the use-case test with required contracts and hand-written outgoing-port doubles; pass technical Gate 3-APPLICATION. Record narrow missing-symbol RED without prebuilding Domain production.
-5. Derive any required Domain RED from that use case using real values; pass technical Gate 3-DOMAIN, complete Domain GREEN/BLUE for production and tests, and pass `LAYER-GATE-DOMAIN`. Then resume Application GREEN/BLUE and pass `LAYER-GATE-APPLICATION`. Domain-only work records `application: not_affected` and starts Domain RED directly.
-6. Invoke the selected boundary workflow after the core gate: REST design, AWS Lambda REST, SNS publisher, SQS consumer, or React client when the Go service is paired with that client.
-7. When outer production is affected, write/confirm executable RED before production: use the real HTTP/message boundary for `integration/http`, or invoke the Application use case with the real adapter path and local resource for `integration/infrastructure`. Pass technical Gate 3-BOUNDARY with the integration scope recorded; otherwise run existing boundary evidence GREEN and record `not_affected`.
-8. Implement infrastructure adapters, then delivery interfaces, then module-owned composition/DI/IaC. Do not move business logic outward; the use-case-driven infrastructure RED must turn GREEN against the real local resource.
-9. Make HTTP or message-boundary evidence green through the real composition root and local resources, and make infrastructure-scope evidence green through the use case and real adapter implementation.
-10. Complete mandatory BLUE for every opened layer with tests green. Refactor mapped Go production and test code; enforce business-first names, meaningful Value Objects for validation/invariants, Clean Code, SOLID, Clean Architecture/CQRS, hand-written test doubles, deterministic test helpers, and `< 150` physical lines for every changed maintained source/test/configuration/CI/script file. Rerun focused and affected-scope commands and converge BLUE evidence before the layer gate.
-11. Pass `RULE-COMMON_SDD_DOCUMENTATION_GATE` by invoking `WORKFLOW-COMMON_SDD_UPDATE_DOCUMENTATION_WORKFLOW` before final validation; record affected surfaces or the workflow's explicit no-change result.
+Complete mandatory BLUE for every opened layer with tests green.
+For mapped Go production and test code, verify business-first names,
+meaningful Value Objects, Clean Code/SOLID,
+Clean Architecture/CQRS, isolated tests, and `< 150` physical lines per changed
+maintained file. Record post-BLUE focused and affected-scope results before
+closing the layer gate. The common procedures own the remaining lifecycle
+requirements; the following paragraphs add Go-specific implementation constraints.
 
 Every production task declares `unlocked_by_test_id` and the passed scoped technical Gate 3. During GREEN, change only the Go files mapped to the current RED and write only enough code for that test. If another type, interface, DTO, port, handler, adapter, configuration, or wiring responsibility is needed but not mapped, stop and create its owning RED before editing it. Manual verification, build, vet, lint, coverage, or a test added later never unlocks production code.
 

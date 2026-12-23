@@ -62,13 +62,12 @@ Before adding strategy, worker pool, functional options, generic helpers, event 
 
 ## Business Feature Slice
 
-1. Use BDD to frame actor-visible behavior and acceptance outcome without creating outer test code yet.
-2. Start Application RED with the standard `testing` runner and hand-written outgoing-port doubles; pass technical Gate 3-APPLICATION. For Domain-only scope, record `application: not_affected` and start Domain RED directly.
-3. Derive required Domain RED from the use case, pass Gate 3-DOMAIN, complete Domain GREEN/BLUE and `LAYER-GATE-DOMAIN`, then Application GREEN/BLUE and `LAYER-GATE-APPLICATION`.
-4. When outer production is affected, create executable HTTP/message RED and pass technical Gate 3-BOUNDARY; otherwise run existing boundary evidence GREEN.
-5. Add infrastructure adapters, delivery interfaces, and composition/DI/IaC in that order.
-6. Make boundary evidence GREEN through real local resources, then complete mandatory BLUE for production and tests while green.
-7. Maintain 90%+ aggregate project-wide production coverage; domain/application unit coverage must also remain at least 90%, and integration tests do not replace core coverage.
+Follow the selected [Go implementation workflow](../workflows/go-sdd-implement-change.workflow.md)
+and [inside-out sequence](../../../common/rules/common-inside-out-development.md)
+for layer order, RED/GREEN/BLUE, and gates. This skill does not restate them.
+Maintain 90%+ aggregate project-wide production coverage; domain/application
+unit coverage must also remain at least 90%, and integration tests do not
+replace core coverage.
 
 ## Test Tags
 

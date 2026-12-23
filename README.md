@@ -64,6 +64,11 @@ No se permiten otros valores de `trigger`. `always_on` se reserva para constituc
 
 La memoria global es el bootstrap compacto. Para cada tarea, el agente carga un solo workflow principal, las reglas comunes requeridas por esa fase, un solo perfil de lenguaje y únicamente las reglas de boundary afectadas. No carga el catálogo completo ni varias skills que repitan el mismo baseline.
 
+La [guía de carga por fase](./common/phase-loading.md) define qué fuentes leer
+antes de cada acción, cómo reutilizar lecturas vigentes y cómo limitar las
+salidas de herramientas. Es un mapa hacia los procedimientos canónicos, no
+un resumen que sustituya sus requisitos ni un nuevo gate.
+
 Las reglas comunes obligatorias fijan el mínimo de seguridad, gates y dirección de dependencias. Las reglas locales del proyecto prevalecen cuando son más específicas o estrictas y no relajan ese mínimo; las reglas de lenguaje y boundary sólo lo especializan. Si dos instrucciones del mismo nivel son incompatibles, el agente debe señalar los archivos y la contradicción durante la planificación, sin inventar una tercera política.
 
 En Cascade puede pedirse un workflow por su ID exacto. Por ejemplo:
