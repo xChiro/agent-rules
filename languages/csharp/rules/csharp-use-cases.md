@@ -136,4 +136,4 @@ Keep application records framework-free. No JSON attributes, EF attributes, brok
 - Every port and Infrastructure implementation owns one command/query behavior; no generic, entity-wide, multi-query, or renamed repository remains in the changed scope.
 - Domain rules are not hidden in adapters or controllers.
 - Tests cover success and meaningful failure.
-- Domain/application unit coverage remains at 90% or higher with no touched-scope regression.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.

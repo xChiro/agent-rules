@@ -1,6 +1,6 @@
 ---
 name: common-sdd-coverage-gate
-description: "Risk-selected project coverage gate recorded in the existing SDD artifact profile."
+description: "Verify Domain coverage from unit-only counters and the integration/E2E process plan."
 ---
 
 <!-- generated-by: agent-rules/tools/devin/generate-skills.py -->

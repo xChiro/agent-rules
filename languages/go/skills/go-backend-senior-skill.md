@@ -65,9 +65,7 @@ Before adding strategy, worker pool, functional options, generic helpers, event 
 Follow the selected [Go implementation workflow](../workflows/go-sdd-implement-change.workflow.md)
 and [inside-out sequence](../../../common/rules/common-inside-out-development.md)
 for layer order, RED/GREEN/BLUE, and gates. This skill does not restate them.
-Maintain 90%+ aggregate project-wide production coverage; domain/application
-unit coverage must also remain at least 90%, and integration tests do not
-replace core coverage.
+Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 
 ## Test Tags
 

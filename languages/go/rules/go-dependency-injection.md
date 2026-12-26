@@ -301,7 +301,7 @@ func (m *OrderServiceSpy) CreateOrder(ctx context.Context, order Order) error {
 
 ## Summary
 
-**Test Design**: acceptance behavior framing, expected behavior captured in tests, test behavior not implementation, descriptive names, simple tests, manual DI for tests, 90%+ project-wide production coverage and domain/application unit coverage
+**Test Design**: acceptance-led behavior tests, descriptive names, simple fixtures and manual DI. Apply `RULE-COMMON_TESTING_STRATEGY` for coverage/process evidence.
 **CQRS DI**: One interface per file, implement in infrastructure, module-owned pure construction, optional module-local Wire, hand-written doubles for tests
 **YAGNI DI**: Simple providers, delete unused dependencies, avoid over-engineering, focus on current needs
 **Lifetime**: Singletons (shared resources), request-scoped (per-request), avoid globals, Wire handles singleton behavior

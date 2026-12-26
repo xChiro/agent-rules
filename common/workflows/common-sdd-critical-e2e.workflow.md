@@ -24,6 +24,10 @@ If any condition is absent, including a backend-including L3 change or a newly a
 
 ## Phase 1 — Plan
 
+Apply `RULE-COMMON_TESTING_STRATEGY`: critical processes, success cases and
+important edge/failure cases with a clear observable oracle. Integration/E2E
+have no numeric coverage target; Domain's >=90% requirement uses unit tests only.
+
 Record:
 
 - actor, journey, risk level, and trust boundaries;

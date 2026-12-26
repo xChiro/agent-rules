@@ -1,6 +1,6 @@
 ---
 name: csharp-business-logic-testing
-description: "C# business logic testing skill for implementing backend behavior through focused tests, minimal production code, refactoring, and 90%+ project-wide production coverage."
+description: "C# business logic testing skill for focused tests, minimal production code, refactoring, Domain unit coverage and risk-based process evidence."
 ---
 
 <!-- generated-by: agent-rules/tools/devin/generate-skills.py -->

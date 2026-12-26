@@ -2,7 +2,7 @@
 skill_id: SKILL-GO_BUSINESS_LOGIC_TESTING_SKILL
 name: go-business-logic-testing
 trigger: model_decision
-description: "Business logic testing skill for senior-style incremental implementation with 90%+ project-wide production coverage and protected domain/application behavior."
+description: "Business logic testing skill for incremental implementation, protected Domain/Application behavior, Domain unit coverage and risk-based process evidence."
 globs: "**/*_test.go"
 ---
 
@@ -57,7 +57,7 @@ Start with small failure modes before happy path when the rule is risky:
 - Domain/application unit tests must not touch databases, queues, network, filesystem, environment, or clocks directly.
 - After the core gate, integration tests verify real adapters, mapping, DI, migrations/tables, messaging, and transaction/event behavior. HTTP is the `integration/http` scope.
 - Boundary integration tests verify request/message parsing, delivery status or acknowledgment, error mapping, auth/session extraction when applicable, response/event DTOs, DI, persistence, and local-resource wiring.
-- Maintain 90%+ aggregate project-wide production coverage; domain/application unit coverage must also remain at least 90%, and integration tests must not mask weak core coverage.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 
 ## Test Tags
 
@@ -70,7 +70,7 @@ Start with small failure modes before happy path when the rule is risky:
 
 - A failing test existed before production code for changed business behavior.
 - New behavior has happy path and meaningful edge cases.
-- Project-wide production coverage and domain/application unit coverage remain at 90% or higher, with no touched-scope regression.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - No unused ports, request fields, mocks, or test helpers.
 - The final test command for the touched scope passes.
 - Every affected layer's standalone command and the combined command pass; `depends_on_test_layer` is `none`.

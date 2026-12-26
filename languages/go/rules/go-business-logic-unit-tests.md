@@ -31,11 +31,10 @@ Use BDD plus TDD to drive implementation from actor-visible behavior into focuse
 
 Coverage target:
 
-- Maintain 90%+ aggregate project-wide production coverage, with domain/application unit coverage also at least 90%.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - Prioritize behavior and branch coverage for entities, value objects, domain services, use cases, and application ports.
 - Do not inflate coverage with shallow tests for generated code, DTO-only files, wiring, or framework glue.
 - Use HTTP integration tests for adapter and public-boundary wiring, but do not count them as a substitute for domain/application unit coverage.
-- When project-wide coverage drops below 90% or touched domain/application coverage regresses, add meaningful tests before finishing.
 
 ## Test Structure
 
@@ -123,7 +122,7 @@ tests/unit/orders/application/order_transfer/
 
 ## Quality Rules
 
-**Requirements**: <150 physical lines/file, ≤20 lines/function, 90%+ project-wide production coverage and domain/application unit coverage, standard `testing` runner, approved assertions, hand-written doubles, and one assertion concept
+**Requirements**: <150 physical lines/file; target functions of 20 lines when practical; standard `testing` runner, approved assertions, hand-written doubles, and one assertion concept. Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 
 **Isolation**: Domain and Application focused commands each pass from a clean process with `depends_on_test_layer: none`; no mutable fixture, global, environment value, cache, or output crosses the layer boundary.
 **YAGNI**: Test current functionality only, delete unused tests, focus on critical paths, simple setup
@@ -245,7 +244,8 @@ func setupEnrollMember() (*MemberEnroller, *EnrollMemberTestDoubles) {
 
 ## Quality Gates
 
-All tests pass, 90%+ project-wide production coverage and domain/application unit coverage, no race conditions, static analysis passes
+All applicable tests and static analysis pass; no race conditions. Verify the
+Domain unit and process evidence required by the testing strategy above.
 
 ## Best Practices
 

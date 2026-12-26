@@ -1,6 +1,6 @@
 ---
 name: go-business-logic-testing
-description: "Business logic testing skill for senior-style incremental implementation with 90%+ project-wide production coverage and protected domain/application behavior."
+description: "Business logic testing skill for incremental implementation, protected Domain/Application behavior, Domain unit coverage and risk-based process evidence."
 ---
 
 <!-- generated-by: agent-rules/tools/devin/generate-skills.py -->

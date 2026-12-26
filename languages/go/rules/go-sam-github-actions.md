@@ -15,7 +15,7 @@ Keep the common backend jobs:
 
 - `unit-tests`: `go test` without integration tags and without local infrastructure.
 - `integration-tests`: `go test -tags=integration` for `tests/integration/http/...` and `tests/integration/infrastructure/...` against local resources.
-- Coverage gate: run the native Go coverage command for the complete project production scope and fail below `90%`; also fail if the affected scope regresses.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 
 Build, package, deploy, and smoke jobs are controls around those suites, not additional runtime test suites.
 

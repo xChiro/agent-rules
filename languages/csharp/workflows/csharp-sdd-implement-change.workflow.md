@@ -79,7 +79,7 @@ Each business module exposes `Add<Module>Domain`, `Add<Module>Application`, `Add
 
 - Run focused unit test projects.
 - Run the focused boundary integration test project through HTTP or the real local message entry mechanism.
-- Invoke `common-sdd-coverage-gate.workflow.md` and record `>= 90%` aggregate coverage for the complete project production scope with no affected-scope regression.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - Invoke `common-sdd-update-documentation.workflow.md` through the common documentation gate after implementation is complete and required test evidence is green, and before final validation.
 - Run architecture, coverage, mutation, format, build, SAM/template, or security gates when touched or required by the spec.
 - Record commands and evidence in `change.md`, `tasks.md`, or L3 `verification.md` according to risk.

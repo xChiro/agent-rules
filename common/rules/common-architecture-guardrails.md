@@ -55,7 +55,7 @@ Use this rule after `common-sdd-agentic-discipline.md`, `common-sdd-spec-structu
 - Green: implement only enough production code to pass that test.
 - BLUE (Refactor): improve production and test naming, duplication, boundaries, value-object ownership, and size while tests stay green; the layer gate requires every changed maintained source/test file to be `< 150` physical lines.
 - Backend repositories use two test folders/suites: `unit` and `integration`. Integration contains `http` and `infrastructure` scopes; these are not extra runtime suites.
-- Run `common-sdd-coverage-gate.workflow.md` when selected by the risk profile; production scopes requiring the gate target `>= 90%` aggregate coverage with no affected-scope regression.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - L2 non-trivial logic and every L3 change run `common-sdd-mutation-gate.workflow.md`; every L3 change also runs `common-sdd-critical-e2e.workflow.md`.
 - Run security and clean-up gates at their risk-selected depth. Only L3 requires separate governed review files; L1/L2 record compact results in existing profile artifacts.
 - Unit tests cover domain/application rules and run without external infrastructure.

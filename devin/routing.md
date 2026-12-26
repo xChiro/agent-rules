@@ -30,8 +30,11 @@ is then `skill_file.parents[3]`. Treat paths below as relative to that checkout.
    [senior engineering baseline](../common/skills/common-senior-engineering-style-skill.md)
    for engineering changes. Follow the [phase loading map](../common/phase-loading.md)
    to select supporting sources. Do not load the entire catalog into context.
-2. Resolve every referenced `WORKFLOW-*`, `SKILL-*`, and `RULE-*` by exact ID in
-   `catalog.tsv`. Invoke the mapped skill or read its source and execute it inline.
+2. Use the [phase-pack utility](../tools/context/README.md) from this real checkout
+   for complete deduplicated current-phase sources. Resolve applicable referenced
+   `WORKFLOW-*`, `SKILL-*`, and `RULE-*` by exact ID in `catalog.tsv` before their
+   dependent action; defer future-phase references. Invoke the mapped skill or
+   read its complete source and execute it inline.
    A supporting skill does not replace the selected primary workflow.
 3. Keep canonical IDs in specs and evidence; `/common-sdd-spec`, for example,
    executes `WORKFLOW-COMMON_SDD_SPEC_WORKFLOW`.

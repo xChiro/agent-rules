@@ -3,6 +3,13 @@
 This map selects sources, not new gates or exceptions. Read applicable sources
 in full before dependent actions; defer future-phase procedures until needed.
 
+From the real catalog checkout, use `python3 -B tools/context/build-phase-pack.py
+--phase plan --language go --risk L2` (replace phase/language/risk). The
+pack utility (`tools/context/README.md` in that checkout) emits complete sources,
+stable hashes and no model calls. Add triggered boundaries and exact extra IDs;
+the selection does not waive a missing applicable rule or replace project AGENTS.
+This utility is shared by Devin Desktop and OpenHands without changing their runner.
+
 ## Start With The Current Work
 
 Read applicable `AGENTS.md`, spec index/current change, and the latest relevant
@@ -26,6 +33,8 @@ one primary workflow, its parent lifecycle, and one actual language baseline.
 
 Load risk/security/architecture constraints before their design decisions.
 Resolve IDs exactly; missing/conflicting sources block dependent work.
+Follow references before their dependent actions; do not expand every reference
+recursively into future-phase procedures. The pack is not a summary or approval.
 
 ## Reuse And Tool Output
 
