@@ -16,6 +16,7 @@ RULE-COMMON_TEST_ASSERTION_STRUCTURE	-	common/rules/common-test-assertion-struct
 RULE-COMMON_TEST_DATA_AND_DOUBLE_PATTERNS	-	common/rules/common-test-data-and-double-patterns.md
 RULE-COMMON_TEST_FIRST_DEVELOPMENT	-	common/rules/common-test-first-development.md
 RULE-COMMON_TEST_LAYER_ISOLATION	-	common/rules/common-test-layer-isolation.md
+RULE-COMMON_TESTING_STRATEGY	-	common/rules/common-testing-strategy.md
 RULE-COMMON_WORKFLOW_TAXONOMY	-	common/rules/common-workflow-taxonomy.md
 SKILL-COMMON_SENIOR_ENGINEERING_STYLE_SKILL	common-senior-engineering-style	common/skills/common-senior-engineering-style-skill.md
 WORKFLOW-COMMON_AWS_LAMBDA_REST_WORKFLOW	common-aws-lambda-rest	common/workflows/common-aws-lambda-rest.workflow.md

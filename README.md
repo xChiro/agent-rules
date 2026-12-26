@@ -255,7 +255,9 @@ Los backends usan exactamente dos suites de runtime:
 
 Domain, Application, HTTP integration e Infrastructure integration deben poder ejecutarse por separado, desde estado limpio y sin consumir fixtures o estado mutable de otra capa. HTTP e Infrastructure siguen siendo scopes de la misma suite `integration`. Las APIs de terceros se simulan con WireMock u otra herramienta equivalente; la infraestructura local se levanta con Docker, Testcontainers o emuladores fieles.
 
-Los gates obligatorios incluyen limpieza, seguridad, documentación y cobertura de producción del proyecto de al menos 90%. Mutation testing y E2E crítico se activan según el riesgo.
+Los gates obligatorios incluyen limpieza, seguridad, documentación y cobertura de Domain de al menos 90%, medida exclusivamente con unit tests; integración y E2E siguen un plan por riesgo con procesos críticos, casos exitosos y bordes importantes, sin porcentaje obligatorio. Mutation testing y E2E crítico se activan según el riesgo. La política única está en [testing strategy](common/rules/common-testing-strategy.md).
+
+Los [paquetes por fase](tools/context/README.md) cargan fuentes completas sin repetirlas para Devin Desktop y OpenHands. No cambian permisos, aprobaciones ni el catálogo fijado por consumidores existentes.
 
 En Go, [`RULE-GO_TEST_ASSERTIONS`](./languages/go/rules/go-test-assertions.md) fija `testing` como runner y Testify (`assert`/`require`) como biblioteca de assertions del proyecto. Testify es una dependencia externa. Los tests nuevos o modificados usan `require.NoError` antes de comprobaciones que necesitan un resultado válido y `assert.NoError` cuando pueden continuar; las expectativas se expresan con assertions directas en `// Assert`, sin ramas manuales `if err != nil` con `t.Fatalf`.
 
@@ -372,6 +374,10 @@ El propio catálogo valida metadata, IDs, triggers, referencias, links, presupue
 
 ```bash
 bash tools/validate-agent-catalog.sh
+python3 -B tools/tests/testing-policy.test.py
+python3 -B tools/tests/phase-packs.test.py
+python3 -B tools/tests/devin-skills.test.py
+python3 -B tools/devin/generate-skills.py --check
 ```
 
 Los proyectos consumidores ejecutan la política SDD en CI mediante:

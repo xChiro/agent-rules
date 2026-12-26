@@ -53,11 +53,10 @@ Use the Red, Green, Refactor loop:
 
 Coverage target:
 
-- Maintain 90%+ aggregate project-wide production coverage, with domain/application unit coverage also at least 90%.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - Prioritize entities, value objects, domain services, use cases, and application ports.
 - Do not inflate coverage with shallow tests for DTO-only files, generated code, framework wiring, or trivial property holders.
 - Use integration tests for EF Core, WebApi/Lambda, messaging, local-resource, and DI wiring, but not as a substitute for core unit coverage. HTTP is the `integration/http` scope; infrastructure tests invoke the use case with real adapters/resources in `integration/infrastructure`.
-- If project-wide coverage drops below 90% or touched domain/application coverage regresses, add meaningful tests before finishing.
 
 ## Naming
 
@@ -169,7 +168,6 @@ Avoid broad catch-all files that reach 150 lines; the common clean-up gate requi
 - Failing test existed first.
 - Test exercises behavior through the smallest meaningful public contract.
 - No infrastructure appears in unit tests.
-- Project-wide production coverage and domain/application unit coverage remain at 90% or higher, with no touched-scope regression.
 - Test is deterministic and readable.
 - Domain and Application standalone commands pass with `depends_on_test_layer: none` and no shared mutable fixture or environment state.
 - Production code was refactored after green when needed.

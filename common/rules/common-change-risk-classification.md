@@ -46,7 +46,8 @@ Required:
 - BDD acceptance scenario and executable acceptance/public-boundary evidence;
 - focused unit/component test written and RED before production code;
 - HTTP integration when a public or local-resource boundary changes;
-- project-wide production coverage ≥90% and no touched-scope regression;
+- Domain production coverage ≥90% from unit tests and no affected Domain regression;
+- coherent integration/E2E process plan per `RULE-COMMON_TESTING_STRATEGY`, without a percentage target for those suites;
 - mutation gate for non-trivial business logic;
 - security review when a trust boundary changes;
 - role contracts and handoffs for multi-agent work.
@@ -66,7 +67,7 @@ Required:
 - security gate with explicit trust-boundary evidence;
 - performance/concurrency/rollback evidence when relevant;
 - independent Reviewer handoff before final validation;
-- project-wide production coverage ≥90% and affected critical scope ≥90%.
+- Domain production coverage ≥90% from unit tests and risk-selected critical-process integration/E2E evidence per `RULE-COMMON_TESTING_STRATEGY`.
 
 ## Gate Matrix
 
@@ -82,7 +83,8 @@ Required:
 | Critical E2E | no | no | no unless escalated to L3 | required |
 | Mutation testing | no | optional | non-trivial logic | required |
 | Security review | no for non-SDD catalog work | scope review; deep evidence when boundary changes | scope review; deep evidence when boundary changes | required with trust-boundary evidence |
-| Project-wide coverage | no | when selected; ≥90% before archive | ≥90% before archive | ≥90% before archive |
+| Domain unit coverage | no | ≥90% when Domain affected | ≥90% when Domain affected | ≥90% when Domain affected |
+| Integration/E2E process plan | no | boundary/risk-dependent | critical processes, success and relevant edges | critical journeys, success and relevant edges |
 | Exhaustive `traceability.yaml` | no | no | no | required |
 | Workflow routing file | no | only when ambiguous | only when ambiguous/multi-workflow | when governance requires it |
 | Parallel tracks and handoffs | no | only when used | only when used | handoff required for independent review |

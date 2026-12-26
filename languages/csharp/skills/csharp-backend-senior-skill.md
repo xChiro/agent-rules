@@ -54,7 +54,7 @@ Before changing code:
 - Use real domain objects and project-local manual fakes/stubs/spies for outgoing ports.
 - Use fresh Object Mothers/Test Data Builders for scenario data, focused SUT factories for explicit wiring, and scoped fixtures for lifecycle; helpers do not assert or contain business policy.
 - Do not add mocking frameworks such as Moq, NSubstitute, FakeItEasy, or JustMock.
-- Maintain 90%+ aggregate project-wide production coverage; domain/application unit coverage must also remain at least 90%.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - Add integration tests for public routing or message delivery, EF Core mappings/migrations, DI, and local-resource wiring when touched. HTTP/public-entry tests enter through the public boundary; Infrastructure-scope tests invoke the use case with real adapters and local resources. Keep both scopes in the same integration project.
 - Use the assertion style already present in the module.
 

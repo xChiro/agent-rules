@@ -60,6 +60,9 @@ Checklist:
 - Go integration tests use `//go:build integration` when the repository follows the shared Go test rules.
 - Flag new direct repository, adapter, handler, infrastructure, API, end-to-end, or Lambda integration suites as taxonomy violations.
 - Missing tests are reported only when a realistic regression would not be caught.
+- Apply `RULE-COMMON_TESTING_STRATEGY`: inspect Domain unit-only evidence and the
+  risk-selected critical-process success/edge plan; integration/E2E percentages
+  cannot replace missing scenarios or Domain unit coverage.
 
 ## Phase 5: Review Operational And Security Risk
 

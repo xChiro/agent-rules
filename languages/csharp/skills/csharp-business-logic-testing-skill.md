@@ -2,7 +2,7 @@
 skill_id: SKILL-CSHARP_BUSINESS_LOGIC_TESTING_SKILL
 name: csharp-business-logic-testing
 trigger: model_decision
-description: "C# business logic testing skill for implementing backend behavior through focused tests, minimal production code, refactoring, and 90%+ project-wide production coverage."
+description: "C# business logic testing skill for focused tests, minimal production code, refactoring, Domain unit coverage and risk-based process evidence."
 globs: "**/*.cs,**/*Test.cs,**/*Tests.cs"
 ---
 
@@ -35,7 +35,7 @@ Apply `RULE-COMMON_TEST_DATA_AND_DOUBLE_PATTERNS`: use fresh Object Mothers/Test
 - Prefer project-local manual fakes, stubs, or spies for outgoing ports.
 - Do not use Moq, NSubstitute, FakeItEasy, JustMock, or similar mocking libraries.
 - Do not mock entities or value objects.
-- Maintain 90%+ aggregate project-wide production coverage; domain/application unit coverage must also remain at least 90%, and integration tests do not replace core coverage.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 
 ## Test Shape
 
@@ -66,6 +66,6 @@ Then add the happy path.
 - Production change is minimal.
 - BLUE refactored production and tests without changing behavior, and post-BLUE commands are green.
 - Tests for the touched scope pass.
-- Project-wide production coverage and domain/application unit coverage remain at 90% or higher, with no touched-scope regression.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - No unused test doubles, ports, request fields, or helpers remain.
 - Every affected layer's standalone command and the combined command pass with `depends_on_test_layer: none`.

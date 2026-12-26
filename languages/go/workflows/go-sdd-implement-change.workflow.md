@@ -91,7 +91,7 @@ Use fresh Object Mothers/Test Data Builders for scenario data, focused SUT facto
 
 - Run focused unit tests without build tags.
 - Run focused integration tests with `-tags=integration` under `tests/integration/http/...` and/or `tests/integration/infrastructure/...` as applicable.
-- Invoke `common-sdd-coverage-gate.workflow.md` and record `>= 90%` aggregate coverage for the complete project production scope with no affected-scope regression.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - Invoke `common-sdd-update-documentation.workflow.md` through the common documentation gate after implementation is complete and required test evidence is green, and before final validation.
 - Run race, architecture, coverage, mutation, lint, format, build, or SAM validation gates when touched or required by the spec.
 - Record commands and evidence in `change.md`, `tasks.md`, or L3 `verification.md` according to risk.

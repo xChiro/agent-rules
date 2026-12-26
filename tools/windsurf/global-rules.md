@@ -23,7 +23,7 @@ Canonical: `~/.codeium/windsurf/common`. Specs: `specs/`.
 - Run documentation before final review. Snapshot after consolidation only for `context_scope: existing | initialize`.
 - Run clean-up before final validation; apply Fowler refactorings and keep in-scope maintained source, tests, configuration, CI, and scripts below 150 physical lines.
 - When selected by risk, run the security gate; record role, trust-boundary evidence, and no Critical/High findings.
-- Run the coverage gate when selected by risk; applicable production scope requires `>= 90%` and no affected-scope regression.
+- Testing: `RULE-COMMON_TESTING_STRATEGY` owns Domain unit >=90% and risk-based integration/E2E processes without percentage targets.
 - After gates converge, verify, consolidate the approved delta into `specs/capabilities/`, and archive it.
 - Before writes, follow `common-concurrent-feature-work.md`; register scope/worktree/resources. Default to one agent.
 
@@ -51,7 +51,7 @@ Canonical: `~/.codeium/windsurf/common`. Specs: `specs/`.
 - Use this file as bootstrap. Load one primary workflow, one language baseline, and only rules for the active phase/boundary; never load the whole catalog.
 - Common mandatory rules are the floor. Local rules may be stricter; report equal-level conflicts.
 - Resolve common IDs in `common/workflows/`; language IDs in `common/languages/<language>/workflows/`; then global/system assets. Use exact `.md`; never project `.windsurf/workflows/`.
-- Load common SDD/context, active language, and focused boundary assets only when applicable; record routes.
+- Load phase/boundary sources via `common/phase-loading.md`; reuse unchanged sources.
 - Use `go-sdd-implement-change` or `csharp-sdd-implement-change` for backend changes and the matching refactor workflow for behavior-preserving cleanup.
 - Preserve `react-create-hbk-webapp-template` for HBK React foundations and use `hbk-identity-webapp` as reference.
 

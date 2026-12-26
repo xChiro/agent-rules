@@ -45,7 +45,7 @@ Build, lint, format, typecheck, architecture validation, security scanning, temp
 - Keep `unit-tests` and `integration-tests` independent jobs with fresh state. Neither test job consumes mutable artifacts, fixtures, or side effects from the other; deploy may depend on both.
 - Run the risk-selected `sdd-mutation` quality gate for L2 non-trivial logic and every L3 change; keep it separate from the two canonical backend runtime suites.
 - Run the risk-selected `sdd-critical-e2e` quality gate for L3 journeys through the real browser or public boundary.
-- Run the project-wide coverage gate when selected by risk/local policy; fail below `90%` and on affected-scope regression.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - Build/package only when boundary integration or artifact validation requires it.
 - Use dummy cloud credentials and localhost endpoints.
 
@@ -55,7 +55,7 @@ Build, lint, format, typecheck, architecture validation, security scanning, temp
 - Do not start databases, queues, cloud emulators, or HTTP servers.
 - Preserve focused unit coverage for domain/application code.
 - Run documented focused Domain and Application commands independently; neither command relies on the other having run.
-- For the coverage gate, generate coverage with the repository's native command across the complete project production scope, enforce `>= 90%` when production code is in scope, and upload only safe reports when useful. Report affected-scope baseline/current coverage separately.
+- Generate native Domain coverage from unit-only counters; record baseline/current and denominator separately from integration/E2E. Upload only safe reports.
 
 Examples, only when they match the repository:
 
@@ -132,7 +132,7 @@ After approval, consolidate/archive normally. Invoke `WORKFLOW-COMMON_SDD_CONTEX
 - Confirm PRs cannot deploy or assume cloud roles.
 - Confirm `unit-tests` runs without infrastructure.
 - Confirm each Domain/Application focused command passes alone and the unit job does not prepare state for integration tests.
-- Confirm applicable coverage is `>= 90%` and affected scope does not regress.
+- Confirm Domain unit coverage and the risk-selected process scenarios pass independently; no combined percentage may mask a failed suite.
 - Confirm `sdd-policy` runs on every pull request and fails when required SDD artifacts or risk evidence are missing.
 - Confirm `sdd-mutation` and `sdd-critical-e2e` are required only at their classified risk levels and block merge when their evidence fails.
 - Confirm `integration-tests` runs the affected HTTP scope through the real public boundary and the affected Infrastructure scope against real local resources, with third-party APIs simulated through controlled stubs.

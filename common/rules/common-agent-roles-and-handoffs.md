@@ -116,7 +116,7 @@ Owns:
 
 - independent review of behavior, architecture, security, test quality, mutation/E2E evidence, and scope;
 - checking that the RED test preceded production code where applicable;
-- confirming project-wide coverage, touched-scope non-regression, and required gates;
+- confirming Domain unit coverage and process evidence per `RULE-COMMON_TESTING_STRATEGY`, touched-scope non-regression, and required gates;
 - confirming the active spec and latest context checkpoint are synchronized before a context handoff or resume;
 - confirming no plan/intent drift was silently absorbed and required adjustment gates were repeated;
 - recording findings by severity and approving or rejecting final validation readiness.

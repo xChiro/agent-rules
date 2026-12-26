@@ -91,7 +91,7 @@ The mandatory threshold means the gate must produce a blocker finding and refact
 
 - Run formatter, compiler/typechecker, linter, architecture/dependency checks, and repository-native complexity/CRAP checks when available.
 - Prefer CRAP <= 8 for modified high-risk functions when the repository supports CRAP measurement. A high score requires meaningful tests, reduced branching, or both.
-- Do not use coverage padding to pass this gate. The mandatory >=90% coverage gate remains separate and must be rerun after any refactor.
+- Apply `RULE-COMMON_TESTING_STRATEGY` for Domain unit coverage and risk-based integration/E2E process evidence.
 - Tests should assert observable behavior, edge partitions, authorization, errors, state transitions, events, projections, HTTP responses, or UI outcomes. Avoid private internals and brittle call-order assertions.
 - Test files and support files follow the same `< 150` physical-line threshold and ownership rules as production. Split by behavior, scenario family, fixture lifecycle, data builder, SUT factory, or outgoing port; never by arbitrary line ranges.
 - Test helpers remain in their owning test layer and may depend on inward production contracts appropriate to that layer. They must not create a parallel production architecture, import outer details into Domain/Application tests, or make one test layer execute another.
