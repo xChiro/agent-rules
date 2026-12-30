@@ -46,4 +46,11 @@ Reserve `deploy:<environment>:<target>` for the full STG/shared-environment depl
 
 Refresh registry state when ownership, scope, HEAD, resources, or lifecycle status changes. Context checkpoints include the registry location and session/resource IDs; a resumed session verifies state before continuing and explicitly takes over from the previous session. Do not infer abandonment from an old timestamp.
 
-On completion, mark the session finished, record its final SHA/PR and remaining dependencies, and release only its own unused reservations. Keep resources needed for user testing reserved and report their owner/status. After the PR merge is verified or the user explicitly closes the change, perform housekeeping: stop only processes owned by the change, inspect the owned worktree including untracked and ignored files, remove it with `git worktree remove` (never `rm -rf`; use Git's force option only after explicit confirmation that remaining files are disposable), and delete the local feature branch with `git branch -d` only after verifying its commit is merged or preserved on the remote. Preserve unrelated work, follow any stricter delivery policy such as Devin's change-branch delivery, and report exactly what was removed and what was intentionally preserved. The registry is operational coordination, not committed product documentation or a substitute for SDD evidence; it does not automatically enforce locks against nonparticipating tools or agents.
+On completion, record the final SHA/PR and release only the session's unused
+reservations. Keep resources needed for user testing reserved with an owner
+and review date. After the PR merge is verified or the operator explicitly
+closes the change, follow the
+[post-merge closeout procedure](../../devin/change-branch-delivery.md#post-merge-closeout).
+Record housekeeping results and remaining actions outside the disposable
+worktree. The registry coordinates participating tools and agents. Keep SDD
+evidence in its designated location.
